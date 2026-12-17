@@ -22,9 +22,9 @@ describe("Compare and collect", function () {
   it("marks each stat better, worse or the same", function () {
     const sword = player.getMeleeWeapon();
     const candidate = createWeapon("DefaultSword");
-    candidate.damage = sword.damage + 1;
+    candidate.damage = sword.damage * 2;
     candidate.swing = { ...sword.swing, recover: sword.swing.recover + 5 };
-    // damage, recovery, reach, and damage a second (4 damage over 5 more frames still beats 3)
+    // damage, recovery, reach, and damage a second (twice the damage over 5 more frames still wins)
     expect(compareWeapons(candidate, sword).map((row) => row.change)).toEqual([1, -1, 0, 1]);
     expect(compareWeapons(candidate, null).every((row) => row.change === 1)).toBe(true);
   });

@@ -1,5 +1,5 @@
 // Money sprites. Money.png holds one row per kind, with the frames of its spin or sparkle side by
-// side. Reads the model, never changes it. The pickup rules and values are in model/money.js.
+// side. Reads the model, never changes it. The pickup rules and values are in model/items/money.js.
 
 const MONEY_SHEET_PATH = "assets/item/Money.png";
 

@@ -1,5 +1,5 @@
 // Where the dungeon tile art is on its sheets. The tile logic that decides WHICH piece a tile
-// needs (getWallVariant, getDoorPiece and getPitVariant) is in model/tile-variants.js. This file
+// needs (getWallVariant, getDoorPiece and getPitVariant) is in model/rooms/tile-variants.js. This file
 // draws nothing, so Jasmine can load it.
 
 // Where each wall variant is on DungeonWalls.png, as [column, row] in 16x16 tiles.

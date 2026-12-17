@@ -673,11 +673,13 @@ describe("Menu accent colours", function () {
   });
 
   it("hands out copies, so easing one cannot change the table", function () {
+    const fireRed = CLASS_COLORS.Fire[0];
+    const accentRed = MENU_ACCENT[0];
     const target = getMenuAccentTarget("Fire");
-    target[0] = 0;
-    expect(CLASS_COLORS.Fire[0]).toBe(230);
-    getMenuAccentTarget(null)[0] = 0;
-    expect(MENU_ACCENT[0]).toBe(100);
+    target[0] = fireRed + 1;
+    expect(CLASS_COLORS.Fire[0]).toBe(fireRed);
+    getMenuAccentTarget(null)[0] = accentRed + 1;
+    expect(MENU_ACCENT[0]).toBe(accentRed);
   });
 
   it("make the cards a dark version of the accent, more tinted when selected", function () {

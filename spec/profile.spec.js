@@ -355,8 +355,9 @@ describe("a Player with a profile", function () {
     profile.raiseStat("resolve");
     profile.raiseStat("resolve");
     const player = new Player(0, 0, "Fire", "Tall", undefined, profile);
-    expect(player.baseStats.resolve).toBe(3); // the class alone
-    expect(player.stats.resolve).toBe(3 + 2 * STAT_LEVEL_BONUS.resolve + 3); // plus levels, plus the set
+    const classAlone = getStatsForClass("Fire").resolve;
+    expect(player.baseStats.resolve).toBe(classAlone);
+    expect(player.stats.resolve).toBe(classAlone + 2 * STAT_LEVEL_BONUS.resolve + 3); // plus levels, plus the set
   });
 
   it("scales damage with a level bought", function () {
@@ -396,7 +397,7 @@ describe("a Player with a profile", function () {
     profile.raiseStat("intelligence");
     const second = new Player(0, 0, "Ice", "Short", undefined, profile);
     expect(second.xp).toBe(80);
-    expect(second.stats.intelligence).toBe(1 + STAT_LEVEL_BONUS.intelligence);
+    expect(second.stats.intelligence).toBe(getStatsForClass("Ice").intelligence + STAT_LEVEL_BONUS.intelligence);
   });
 });
 

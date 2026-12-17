@@ -68,7 +68,7 @@ describe("purple Shadow Wizard only shoots when the player is in the line of fir
     expect(shotsFiredIn(30)).toEqual([]);
     expect(wiz.attackTimer).toBe(0); // it never spent its cooldown
     placeAt(100, 0);
-    expect(shotsFiredIn(40).length).toBe(1);
+    expect(shotsFiredIn(ENEMY_TYPES.ShadowWizardPurple.attack.windup + 20).length).toBe(1);
   });
 
   it("every shot it fires at a player standing still hits", function () {

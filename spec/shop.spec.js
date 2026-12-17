@@ -91,7 +91,7 @@ describe("Shopkeeper", function () {
     });
 
     it("can sell out of everything", function () {
-      const keeper = makeShopkeeper([{ item: "Freezer" }]);
+      const keeper = makeShopkeeper([{ item: "Freezer", price: 100 }]);
       const buyer = bagWithGold(750);
       expect(keeper.isSoldOut()).toBe(false);
       keeper.buy(buyer, "freezer");
@@ -128,7 +128,7 @@ describe("Shopkeeper", function () {
     });
 
     it("gives a buyer the actual armor or weapon, ready to equip", function () {
-      const keeper = makeShopkeeper([{ item: "ApprenticeRobe" }, { item: "Freezer" }]);
+      const keeper = makeShopkeeper([{ item: "ApprenticeRobe", price: 100 }, { item: "Freezer", price: 100 }]);
       const buyer = bagWithGold(2000);
       keeper.buy(buyer, "apprentice-robe");
       keeper.buy(buyer, "freezer");
@@ -137,7 +137,7 @@ describe("Shopkeeper", function () {
     });
 
     it("sells every copy of something that does not stack, each one a different object", function () {
-      const keeper = makeShopkeeper([{ item: "Freezer", quantity: 2 }]);
+      const keeper = makeShopkeeper([{ item: "Freezer", quantity: 2, price: 100 }]);
       const buyer = bagWithGold(1500);
       keeper.buy(buyer, "freezer");
       keeper.buy(buyer, "freezer");
@@ -167,7 +167,7 @@ describe("Shopkeeper", function () {
     });
 
     it("says \"bagFull\" and changes nothing when the bag has no slot to show the item in", function () {
-      const keeper = makeShopkeeper([{ item: "Freezer" }]);
+      const keeper = makeShopkeeper([{ item: "Freezer", price: 100 }]);
       const buyer = bagWithGold(750);
       for (let i = 0; i < visibleBagSlots(); i++) {
         buyer.add(createWeapon("DefaultSword"));

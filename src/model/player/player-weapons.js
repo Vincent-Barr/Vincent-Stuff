@@ -1,0 +1,293 @@
+// The weapons the player holds and uses: switching, firing, charging and making shots.
+// Part of the Player class: player.js holds the constructor and update(), and loads first. These methods
+// are added to Player by addPlayerMethods(), so they are used exactly as if they were written in the class.
+
+class PlayerWeaponsMethods {
+  // The equipped sword (or other melee weapon) and ranged weapon, or null.
+  getMeleeWeapon() {
+    const slot = this.inventory.equipment.melee;
+    return slot === null ? null : slot.item;
+  }
+
+  getRangedWeapon() {
+    const slot = this.inventory.equipment.projectile;
+    return slot === null ? null : slot.item;
+  }
+
+  // True when the melee weapon is the one out (and the player actually has one).
+  isMeleeActive() {
+    return this.activeSlot === "melee" && this.getMeleeWeapon() !== null;
+  }
+
+  // The weapon that is out, or null when the player has none.
+  getActiveWeapon() {
+    return this.isMeleeActive() ? this.getMeleeWeapon() : this.getRangedWeapon();
+  }
+
+  // Swaps between the melee weapon and the projectile weapon. Does nothing (and returns false)
+  // unless both are equipped, or in the middle of a sword swing, dead or falling.
+  switchWeapon() {
+    if (this.getMeleeWeapon() === null || this.getRangedWeapon() === null
+        || this.isSlashing() || this.isDead() || this.isFalling()) {
+      return false;
+    }
+    this.activeSlot = this.isMeleeActive() ? "projectile" : "melee";
+    this.holding = false;
+    this.cancelCharge();
+    this.swordCharge = 0;
+    this.swingBuffer = 0;
+    return true;
+  }
+
+  isCharging() {
+    return this.chargeFrames > 0 || this.swordCharge > 0;
+  }
+
+  // How charged the shot or melee special is, from 0 to 1.
+  getChargeRatio() {
+    if (this.swordCharge > 0 && this.getMeleeWeapon() !== null) {
+      const sword = this.getMeleeWeapon();
+      const chargeFrames = sword.chargeAttack
+        ? sword.chargeAttack.chargeFrames
+        : sword.spin === null ? 0 : sword.spin.chargeFrames;
+      if (chargeFrames === 0) {
+        return 0;
+      }
+      return Math.min(1, this.swordCharge / chargeFrames);
+    }
+    const weapon = this.getRangedWeapon();
+    if (weapon === null || weapon.charge === null || this.chargeFrames === 0) {
+      return 0;
+    }
+    return Math.min(1, this.chargeFrames / weapon.charge.frames);
+  }
+
+  // Attacks toward dir with the weapon that is out. A melee weapon turns the player and starts a
+  // swing, and returns null. A projectile weapon shoots a normal shot as soon as the key is pressed,
+  // and only once per press, so there is no rapid fire. One with a charge also builds up if the key
+  // is then held on, and shoots a second, charged shot when the key is let go with a full charge.
+  // A weapon with a count above 1 returns an array of shots instead of one.
+  // melee is true while the melee key is held. It swings the sword whichever weapon is out, toward
+  // dir, or the way the player faces when dir is zero.
+  fire(dir, melee = false) {
+    const aiming = dir.magSq() > 0;
+    const latched = this.shotLatch; // did this key press already shoot?
+    if (!aiming) {
+      this.shotLatch = false;
+    }
+    if (this.isStunned() || this.isDead() || this.isFalling() || this.isDashing()) {
+      this.holding = false;
+      this.cancelCharge();
+      this.swordCharge = 0;
+      return null; // can't attack, so don't turn either
+    }
+    if (this.isAirborne() || this.isDrilling()) {
+      // A held attack key through a jump does not trigger on landing; release and press again.
+      this.holding = false;
+      this.cancelCharge();
+      this.swordCharge = 0;
+      this.shotLatch = aiming;
+      this.swordLatch = aiming;
+      return null;
+    }
+    // Keep the sword in use until its swing and charge are over.
+    if (melee || this.isMeleeActive() || this.swordLatch || this.swingBuffer > 0) {
+      this.cancelCharge();
+      let swordHeld = melee;
+      if (this.isMeleeActive() && aiming) {
+        swordHeld = true;
+      }
+      let swordDir = dir;
+      if (!aiming) {
+        swordDir = this.facingVector();
+      }
+      this.useSword(swordDir, swordHeld);
+      // The sword stays out, and the player cannot turn, from the swing until the key is let go. The
+      // run moves the player before it reads the attack key, so this has to be true on the very
+      // frame the swing ends, before the charge has started.
+      this.holding = swordHeld && (this.swordLatch || this.swordCharge > 0);
+      return null;
+    }
+    this.swordCharge = 0;
+    this.holding = aiming;
+    if (this.isSlashing()) {
+      this.cancelCharge();
+      return null;
+    }
+    const weapon = this.getRangedWeapon();
+    if (weapon !== null && weapon.charge !== null) {
+      return this.chargeShot(dir, weapon, latched);
+    }
+    if (!aiming || this.fireCooldown > 0) {
+      return null; // can't shoot yet, so don't turn either
+    }
+    this.faceToward(dir);
+    this.fireCooldown = weapon === null ? FIRE_COOLDOWN : weapon.cooldown;
+    return this.makeShots(dir, weapon);
+  }
+
+  // One frame of the attack key with a melee weapon out. Pressing starts a swing or special move;
+  // some weapons charge after a swing, and weapons marked repeatWhileHeld start another swing.
+  useSword(dir, aiming) {
+    const sword = this.getMeleeWeapon();
+    const chargeAttack = sword === null ? null : sword.chargeAttack;
+    if (aiming) {
+      if (!this.swordLatch) {
+        if (this.isSlashing()) {
+          this.swingBuffer = MELEE_BUFFER_FRAMES;
+          this.swingDir = dir.copy();
+          return;
+        }
+        this.faceToward(dir);
+        if (chargeAttack !== null && chargeAttack.kind === "fireDash") {
+          if (this.burnBallCooldown === 0) {
+            this.chargeDir = dir.copy();
+            this.swordCharge = 1;
+            this.swordLatch = true;
+            this.swingBuffer = 0;
+          }
+        } else if (this.startSlash()) {
+          this.swordLatch = true;
+          this.swingBuffer = 0;
+        }
+      } else if (!this.isSlashing() && chargeAttack !== null && chargeAttack.kind === "fireDash"
+          && this.burnBallCooldown === 0) {
+        this.swordCharge = Math.min(this.swordCharge + 1, chargeAttack.chargeFrames);
+      } else if (!this.isSlashing() && (sword.spin !== null || chargeAttack !== null)) {
+        // The player cannot turn while the spin charges: it starts from the way the swing went.
+        const chargeFrames = chargeAttack === null ? sword.spin.chargeFrames : chargeAttack.chargeFrames;
+        this.swordCharge = Math.min(this.swordCharge + 1, chargeFrames);
+      } else if (!this.isSlashing() && sword.repeatWhileHeld) {
+        this.startSlash();
+      }
+      return;
+    }
+    if (chargeAttack !== null && chargeAttack.kind === "fireDash" && this.swordCharge > 0) {
+      this.startBurnBallDash();
+    } else if (chargeAttack !== null && chargeAttack.kind === "iceStab"
+        && this.swordCharge >= chargeAttack.chargeFrames) {
+      this.startIceStab();
+    } else if (sword !== null && sword.spin !== null && this.swordCharge >= sword.spin.chargeFrames) {
+      this.startSpin();
+    }
+    this.swordCharge = 0;
+    this.swordLatch = false;
+    if (this.swingBuffer > 0) {
+      if (this.isSlashing()) {
+        this.swingBuffer--;
+      } else {
+        this.swingBuffer = 0;
+        this.faceToward(this.swingDir);
+        this.startSlash();
+      }
+    }
+  }
+
+  // One frame of a charge weapon. Pressing the key shoots a normal shot at once (once the cooldown
+  // allows: a press during the cooldown waits for it). Holding the key on after that builds the
+  // charge, but only after holding for charge.delay frames, so a tap never shows a bar. Letting go
+  // with a full charge shoots the charged shot, with the weapon's effect. Letting go early shoots
+  // nothing more.
+  chargeShot(dir, weapon, latched) {
+    const charge = weapon.charge;
+    if (dir.magSq() > 0) {
+      if (!latched) {
+        if (this.fireCooldown === 0) {
+          this.faceToward(dir);
+          this.chargeDir = dir.copy(); // the charged shot goes this way, whatever is pressed later
+          this.shotLatch = true;
+          this.fireCooldown = weapon.cooldown;
+          return this.makeShots(dir, weapon);
+        }
+        return null;
+      }
+      // Held on after the shot: the player cannot turn now, and the charge keeps the shot's way.
+      this.holdFrames++;
+      if (this.holdFrames > charge.delay) {
+        this.chargeFrames = Math.min(this.chargeFrames + 1, charge.frames);
+      }
+      return null;
+    }
+    let shot = null;
+    if (latched && this.chargeFrames >= charge.frames && this.fireCooldown === 0) {
+      shot = this.makeShots(this.chargeDir, weapon);
+      for (const one of [].concat(shot)) {
+        applyChargeEffect(one, charge.effect);
+      }
+      this.fireCooldown = weapon.cooldown;
+    }
+    this.cancelCharge();
+    return shot;
+  }
+
+  // Throws away the charge built up so far.
+  cancelCharge() {
+    this.chargeFrames = 0;
+    this.holdFrames = 0;
+  }
+
+  // The shots of one press: a single shot, or an array of them fanned evenly across the weapon's
+  // spread (radians, the whole fan) when its count is above 1. A weapon's onFire hook may then
+  // change the shots or add more.
+  makeShots(dir, weapon) {
+    if (weapon === null) {
+      return this.makeShot(dir, weapon);
+    }
+    const shots = [];
+    if (weapon.count <= 1) {
+      shots.push(this.makeShot(dir, weapon));
+    } else {
+      for (let i = 0; i < weapon.count; i++) {
+        const turn = weapon.spread * (i / (weapon.count - 1) - 0.5);
+        const angle = Math.atan2(dir.y, dir.x) + turn;
+        shots.push(this.makeShot(new p5.Vector(Math.cos(angle), Math.sin(angle)), weapon));
+      }
+    }
+    if (weapon.onFire) {
+      weapon.onFire(shots, this, dir, weapon);
+    }
+    if (shots.length === 1) {
+      return shots[0];
+    }
+    return shots;
+  }
+
+  // A new shot from the player toward dir. The equipped ranged weapon decides its damage, speed,
+  // element and picture. With none, the class shoots a plain bolt.
+  makeShot(dir, weapon) {
+    const shot = new Projectile(
+      this.pos.x + this.length / 2,
+      this.pos.y + this.width / 2,
+      dir,
+      weapon === null
+        ? this.getDamage(PROJECTILE_DAMAGE, this.mageClass)
+        : this.getDamage(weapon.damage, weapon.element),
+      weapon === null ? PROJECTILE_SPEED : weapon.projectileSpeed
+    );
+    shot.element = weapon === null ? this.mageClass : weapon.element;
+    shot.statusElement = this.matchesClass(shot.element) ? shot.element : null;
+    shot.art = weapon === null ? null : weapon.art;
+    shot.statusBonus = this.getStatusBonus(shot.element);
+    if (weapon !== null) {
+      shot.range = weapon.range;
+      shot.pierce = weapon.pierce;
+      shot.lifeSteal = weapon.lifeSteal || 0;
+    }
+    return shot;
+  }
+
+  // The inventory can take a weapon away halfway through its swing or charge.
+  forgetRemovedWeapons() {
+    if (this.getMeleeWeapon() === null) {
+      this.slashFrames = 0;
+      this.swordCharge = 0;
+      this.swordLatch = false;
+      this.swingBuffer = 0;
+    }
+    if (this.getRangedWeapon() === null) {
+      this.cancelCharge();
+    }
+  }
+}
+
+addPlayerMethods(PlayerWeaponsMethods);

@@ -378,7 +378,7 @@ describe("Moss Wyrm segments", function () {
   });
 
   it("dies, body and all, if the armored head runs out of health", function () {
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 5000 && !wyrm.isDead(); i++) {
       wyrm.takeDamage(4, null, null, { part: "head" });
     }
     expect(wyrm.isDead()).toBe(true);

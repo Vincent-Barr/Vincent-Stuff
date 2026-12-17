@@ -1,0 +1,20 @@
+{
+  "name": "mage-quest",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mage Quest: a p5.js dungeon crawler (JMU CS 345, team 5)",
+  "scripts": {
+    "test": "node tools/run-specs.mjs",
+    "sync": "node tools/sync-html.mjs",
+    "check": "node tools/sync-html.mjs --check && node tools/run-specs.mjs",
+    "play": "node tools/play-through.mjs",
+    "dungeons": "node tools/dungeon-golden.mjs",
+    "sim": "node tools/sim-golden.mjs"
+  },
+  "devDependencies": {
+    "canvas": "^3.2.5",
+    "jasmine-core": "5.1.2",
+    "jsdom": "^26.0.0"
+  }
+}

@@ -1,4 +1,4 @@
-// Drawing code for the completion screen. The timing and themes are in model/completion.js.
+// Drawing code for the completion screen. The timing and themes are in model/game/completion.js.
 
 const CROWN_PIXEL = 7; // size of one crown pixel
 // The crown, one string per row: G gold, J a jewel in the class colour, . empty.

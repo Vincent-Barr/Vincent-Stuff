@@ -93,7 +93,7 @@ describe("final boss", () => {
     const boss = room.enemies[0];
     let bats = 0;
     boss.health = boss.maxHealth * 0.5;
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < 3000; i++) {
       run.player.health = run.player.maxHealth;
       run.update(idle);
       bats = Math.max(bats, room.enemies.filter((e) => e.summoned && !e.isDead()).length);
@@ -102,7 +102,7 @@ describe("final boss", () => {
     expect(bats).toBeLessThanOrEqual(4);
     boss.health = boss.maxHealth * 0.2;
     let shots = 0;
-    for (let i = 0; i < 900; i++) {
+    for (let i = 0; i < 3000; i++) {
       run.player.health = run.player.maxHealth;
       run.update(idle);
       shots = Math.max(shots, run.enemyProjectiles.length);

@@ -185,7 +185,7 @@ function debugSpawnLockedChest(ctx, color) {
   return "Spawned a " + color + " locked chest";
 }
 
-// Armor and potions for the menu, from the item catalog (model/item-catalog.js). make() builds a
+// Armor and potions for the menu, from the item catalog (model/items/item-catalog.js). make() builds a
 // fresh item each time it is used.
 const DEBUG_ITEMS = Object.freeze([
   { label: "Small Health Potion", quantity: 1, make: () => createCatalogItem("HealthPotion") },

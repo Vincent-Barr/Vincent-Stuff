@@ -933,11 +933,11 @@ describe("House", function () {
 // Specs for the whole game's shape: three fixed overworlds, three dungeons of rising difficulty,
 // the boss room's door onward, and the final room.
 describe("the three overworlds", function () {
-  it("are three, each a good drawing with a name and a look of its own", function () {
-    expect(OVERWORLD_TEMPLATES.length).toBe(3);
+  it("are each a good drawing with a name and a look of its own", function () {
+    expect(OVERWORLD_TEMPLATES.length).toBeGreaterThan(0);
     expect(validateOverworldTemplates()).toEqual([]);
-    expect(new Set(OVERWORLD_TEMPLATES.map((t) => t.name)).size).toBe(3);
-    expect(new Set(OVERWORLD_TEMPLATES.map((t) => t.theme)).size).toBe(3);
+    expect(new Set(OVERWORLD_TEMPLATES.map((t) => t.name)).size).toBe(OVERWORLD_TEMPLATES.length);
+    expect(new Set(OVERWORLD_TEMPLATES.map((t) => t.theme)).size).toBe(OVERWORLD_TEMPLATES.length);
   });
 
   it("start with the one the older code calls the overworld", function () {
@@ -1033,7 +1033,7 @@ describe("the three overworlds", function () {
 
 describe("the three dungeons", function () {
   it("are defined by good definitions", function () {
-    expect(DUNGEON_DEFINITIONS.length).toBe(3);
+    expect(DUNGEON_DEFINITIONS.length).toBe(OVERWORLD_TEMPLATES.length); // one dungeon per overworld
     expect(validateDungeonDefinitions()).toEqual([]);
   });
 

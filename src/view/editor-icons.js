@@ -1,0 +1,169 @@
+// The little pictures on the editor's palette buttons: tiles, enemies, chests, keys and props.
+// One of the editor's drawing files; editor-view.js has the whole screen and the library. No p5 setup here, only drawing.
+
+const editorIconEnemies = {}; // letter -> an enemy kept just to be drawn
+const editorIconChests = {}; // letter -> a chest kept just to be drawn
+const editorIconProps = {}; // barrel and keg pictures kept for the palette
+let editorExitIcon = null; // the way-out tile, drawn once
+let editorKeyIcon = null; // a key kept just to be drawn
+
+// A red key standing still on the floor at 0, 0, with nothing bobbing it up and down.
+function editorIconKey() {
+  if (editorKeyIcon === null) {
+    editorKeyIcon = new ItemDrop(0, 0, createKey("red"));
+    editorKeyIcon.bobOffset = 0;
+    editorKeyIcon.z = 0;
+  }
+  return editorKeyIcon;
+}
+
+// The enemy for a letter, standing still with its feet at 0, 0 and fully there (not fading in).
+function editorIconEnemy(char) {
+  if (!editorIconEnemies[char]) {
+    const enemy = createEnemy(ENEMY_CHARS[char], 0, 0);
+    enemy.spawnTimer = 0;
+    enemy.pos.x = -enemy.length / 2;
+    enemy.pos.y = -enemy.width;
+    editorIconEnemies[char] = enemy;
+  }
+  return editorIconEnemies[char];
+}
+
+function editorIconProp(char) {
+  if (!editorIconProps[char]) {
+    const graphic = createGraphics(TILE_SIZE, TILE_SIZE);
+    graphic.noSmooth();
+    drawBarrelTile(graphic, 0, 0, char === "q" ? TILE.KEG : TILE.BARREL);
+    editorIconProps[char] = graphic;
+  }
+  return editorIconProps[char];
+}
+
+// How many pixels the enemy's picture covers on its longer side, which sets how far it is shrunk.
+function editorEnemyPictureSize(enemy) {
+  const art = ENEMY_ART[enemy.typeName];
+  if (!art || !art.sprite) {
+    return Math.max(enemy.length, enemy.width);
+  }
+  const frame = enemySpriteFrame(enemy, art.sprite, 0);
+  const pixelSize = art.sprite.scale || enemy.length / ENEMY_SPRITE_SIZE;
+  return Math.max((frame.w || ENEMY_SPRITE_SIZE) * pixelSize, (frame.h || ENEMY_SPRITE_SIZE) * pixelSize);
+}
+
+// One thing from the palette as the game draws it, fitted into a size x size square at x, y.
+function drawEditorIcon(char, x, y, size) {
+  if (!editorArtReady()) {
+    drawEditorFlatSwatch(char, x, y, size, 255);
+    return;
+  }
+  if (char === "b" || char === "q") {
+    image(editorIconProp(char), x, y, size, size);
+  } else if (char === "^" || char === "!") {
+    push();
+    translate(x, y);
+    scale(size / TILE_SIZE);
+    drawTrapTile(char === "^" ? "spikes" : "fire", "active", 0, 0, frameCount);
+    pop();
+  } else if (char === WALL_SPIKE_TOOL) {
+    push();
+    translate(x, y);
+    scale(size / TILE_SIZE);
+    image(tileImages.ceiling, 0, 0);
+    drawWallSpikes({ x: 0, y: 0, tileSize: TILE_SIZE, wallSpikes: [{ side: "N", col: 0, row: 0 }] });
+    pop();
+  } else if (SHRINE_CHARS[char] !== undefined) {
+    push();
+    translate(x + size / 2, y + size / 2);
+    scale(size / TILE_SIZE);
+    drawShrine({
+      kind: SHRINE_CHARS[char],
+      x: TILE_SIZE / 2,
+      y: TILE_SIZE / 2,
+      used: false
+    }, frameCount);
+    pop();
+  } else if (ENEMY_CHARS[char] !== undefined) {
+    const enemy = editorIconEnemy(char);
+    push();
+    translate(x + size / 2, y + size - 1);
+    scale(size / editorEnemyPictureSize(enemy));
+    drawEnemy(enemy);
+    pop();
+  } else if (char === PLAYER_START_CHAR) {
+    push();
+    translate(x, y);
+    scale(size / (TILE_SIZE * 2));
+    // the tall player rises above the tile it stands on, so the tile is the bottom half of the square
+    if (!drawEditorPlayer(TILE_SIZE / 2, TILE_SIZE)) {
+      drawEditorFlatSwatch(char, 0, 0, TILE_SIZE * 2, 255);
+    }
+    pop();
+  } else if (char === KEY_CHAR) {
+    const key = editorIconKey();
+    push();
+    translate(x, y);
+    scale(size / key.size);
+    drawItemDrop(key);
+    pop();
+  } else if (char === CHEST_CHAR || char === LOCKED_CHEST_CHAR) {
+    if (chestSheet === null) {
+      drawEditorFlatSwatch(char, x, y, size, 255);
+      return;
+    }
+    if (!editorIconChests[char]) {
+      editorIconChests[char] = new Chest(0, 0, char === LOCKED_CHEST_CHAR ? "red" : null);
+    }
+    push();
+    translate(x, y);
+    scale(size / editorIconChests[char].size);
+    drawChestSprite(editorIconChests[char]);
+    pop();
+  } else {
+    drawEditorTileIcon(char, x, y, size);
+  }
+}
+
+// A wall, floor, pit, interior wall, door or exit tile, cut from the game's tile pictures.
+function drawEditorTileIcon(char, x, y, size) {
+  const ts = TILE_SIZE;
+  if (char === "#") {
+    image(tileImages.ceiling, x, y, size, size);
+  } else if (char === ".") {
+    image(tileImages.floor, x, y, size, size);
+  } else if (char === "x") {
+    image(tileImages.interiorWall, x, y, size, size);
+  } else if (char === "o") {
+    image(tileImages.pit, x, y, size, size, 0, 0, ts, ts); // the first column is pit all round
+  } else if (char === DOOR_CHAR || char === ONWARD_DOOR_CHAR) {
+    const [col, row] = doorArtCell({ side: "N", closed: char === ONWARD_DOOR_CHAR, index: 0 });
+    image(tileImages.door, x, y, size, size, col * ts, row * ts, ts, ts);
+  } else if (char === OVERWORLD_EXIT_CHAR) {
+    if (editorExitIcon === null) {
+      editorExitIcon = createGraphics(ts, ts);
+      editorExitIcon.noSmooth();
+      editorExitIcon.noStroke();
+      drawOverworldExitTile(editorExitIcon, { tileSize: ts, overworldExit: { side: "S" } }, 0, 0);
+    }
+    image(editorExitIcon, x, y, size, size);
+  } else {
+    drawEditorFlatSwatch(char, x, y, size, 255);
+  }
+}
+
+// A flat colored square with a letter, for where there is no art.
+function drawEditorFlatSwatch(char, x, y, size, alpha) {
+  const color = editorColor(char);
+  push();
+  stroke(...PALETTE.black, alpha);
+  strokeWeight(1);
+  fill(...color, alpha);
+  rect(x, y, size, size);
+  noStroke();
+  if (!EDITOR_PLAIN_CHARS.includes(char)) {
+    fill(...editorTextColor(color), alpha);
+    textAlign(CENTER, CENTER);
+    textSize(Math.max(8, Math.floor(size * 0.55)));
+    text(char, x + size / 2, y + size / 2 + 1);
+  }
+  pop();
+}

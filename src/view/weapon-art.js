@@ -1,4 +1,4 @@
-// What each weapon looks like, keyed by a weapon's `art` (see WEAPON_DEFS in model/weapons.js).
+// What each weapon looks like, keyed by a weapon's `art` (see WEAPON_DEFS in model/items/weapons.js).
 // This file draws nothing, so Jasmine can load it. Put the pictures in assets/weapon/.
 //
 //   icon         the picture in the inventory and on the ground; iconFrame can select a frame

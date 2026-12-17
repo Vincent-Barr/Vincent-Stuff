@@ -164,7 +164,7 @@ describe("debug menu spawning", function () {
     const drop = run.room.items[0];
     expect(drop instanceof MoneyDrop).toBe(true);
     expect(drop.money.id).toBe("blueGem");
-    expect(drop.quantity).toBe(50);
+    expect(drop.quantity).toBe(MONEY_TYPES.blueGem.value);
     expect(drop.landed).toBe(false);
   });
 

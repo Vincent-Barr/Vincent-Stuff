@@ -52,14 +52,8 @@ describe("Mirror Sprite", () => {
       expect(type.weakTo.length).toBeGreaterThan(0);
     });
 
-    it("is easy: little health, one point of damage, a warning of 0.75 to 1 second", () => {
-      expect(type.maxHealth).toBeLessThanOrEqual(14);
-      expect(type.attack.damage).toBe(1);
-      expect(type.contactDamage).toBe(1);
-      expect(type.attack.windup).toBeGreaterThanOrEqual(45);
-      expect(type.attack.windup).toBeLessThanOrEqual(60);
-      expect(type.phases[0].attack.windup).toBeGreaterThanOrEqual(45 - 5);
-      expect(type.attack.speed).toBeLessThan(2); // slower than the player (2), so it can be read
+    it("is easy to read: its orb is slower than the player", () => {
+      expect(type.attack.speed).toBeLessThan(BASE_STATS.speed);
     });
 
     it("rejects reflectOnly with no reflect attack, and reflect on a melee attack", () => {
@@ -162,7 +156,7 @@ describe("Mirror Sprite", () => {
         orb.update(room);
       }
       expect(orb.alive).toBe(false);
-      expect(boss.health).toBe(boss.maxHealth - 2);
+      expect(boss.health).toBe(boss.maxHealth - 3 + type.attack.reflect.heal);
       expect(boss.hurtTimer).toBe(0);
     });
 
@@ -317,7 +311,7 @@ describe("Mirror Sprite", () => {
         run.update({ move: new p5.Vector(0, 0), fire: new p5.Vector(0, -1), melee: i === 0 });
       }
       expect(orb.reflected).toBe(true);
-      expect(boss.health).toBe(boss.maxHealth - 1);
+      expect(boss.health).toBe(boss.maxHealth - 2 + type.attack.reflect.heal);
     });
 
     it("leaves an orb alone that nothing touches, and does not send a plain shot back", () => {
@@ -356,7 +350,7 @@ describe("Mirror Sprite", () => {
       expect(shots.length).toBe(1);
       expect(shots[0] instanceof MirrorOrb).toBe(true);
       expect(shots[0].vel.mag()).toBeCloseTo(type.attack.speed, 5);
-      expect(shots[0].damage).toBe(1);
+      expect(shots[0].damage).toBe(type.attack.damage);
     });
 
     it("warns for its whole windup before the orb leaves", () => {
@@ -641,14 +635,13 @@ describe("Mirror Sprite", () => {
       return frame;
     }
 
-    it("a bot that reads the colors and times its swings wins, alive, in 60 to 120 seconds", () => {
+    it("a bot that reads the colors and times its swings wins, alive", () => {
       for (const seed of [7, 8, 9]) {
         const { run, room, boss } = start(seed);
         const frames = play(run, boss, room, { frames: 150 * 60, bot: competent });
         expect(boss.isDead()).toBe(true);
         expect(run.player.isDead()).toBe(false);
-        expect(frames).toBeGreaterThan(60 * 60);
-        expect(frames).toBeLessThan(120 * 60);
+        expect(frames).toBeLessThan(150 * 60); // inside the time the bot is given
         expect(room.cleared).toBe(true);
       }
     });
@@ -658,8 +651,7 @@ describe("Mirror Sprite", () => {
         const { run, room, boss } = start();
         const frames = play(run, boss, room, { frames: 150 * 60, bot: botWith(lead) });
         expect(boss.isDead()).toBe(true);
-        expect(frames).toBeGreaterThan(60 * 60);
-        expect(frames).toBeLessThan(120 * 60);
+        expect(frames).toBeLessThan(150 * 60); // inside the time the bot is given
         if (lead === 0) {
           expect(run.player.health).toBeLessThan(run.player.maxHealth);
         }

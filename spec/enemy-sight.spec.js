@@ -3,7 +3,7 @@
 describe("enemy sight lanes for the debug overlay", function () {
   let room;
   beforeEach(function () {
-    room = new NormalRoom(0, 0, 640, 400);
+    room = new NormalRoom(0, 0, 2400, 1600);
   });
 
   function bounds(lane) {
@@ -13,17 +13,17 @@ describe("enemy sight lanes for the debug overlay", function () {
   }
 
   it("gives an enemy that sees in a circle no lanes", function () {
-    const bat = createEnemy("Bat", 300, 200);
+    const bat = createEnemy("Bat", 1200, 800);
     expect(bat.getSightLanes(room)).toEqual([]);
   });
 
   it("gives the purple wizard one lane per direction he can shoot", function () {
-    const wiz = createEnemy("ShadowWizardPurple", 300, 200);
+    const wiz = createEnemy("ShadowWizardPurple", 1200, 800);
     expect(wiz.getSightLanes(room).length).toBe(4);
   });
 
   it("makes each purple lane as wide as the line the shot has to hit the player in, and as long as his range", function () {
-    const wiz = createEnemy("ShadowWizardPurple", 300, 200);
+    const wiz = createEnemy("ShadowWizardPurple", 1200, 800);
     const c = wiz.getCenter();
     const half = (16 + PROJECTILE_WIDTH) / 2 - ENEMY_LINE_MARGIN;
     const right = bounds(wiz.getSightLanes(room, 16)[0]); // angle 0: to the right
@@ -43,7 +43,7 @@ describe("enemy sight lanes for the debug overlay", function () {
   });
 
   it("a player in a purple lane is one the wizard would shoot at", function () {
-    const wiz = createEnemy("ShadowWizardPurple", 300, 200);
+    const wiz = createEnemy("ShadowWizardPurple", 1200, 800);
     const c = wiz.getCenter();
     const lane = bounds(wiz.getSightLanes(room, 16)[0]);
     const player = new Player(0, 0);
@@ -55,7 +55,7 @@ describe("enemy sight lanes for the debug overlay", function () {
   });
 
   it("gives a line vision enemy one tile wide lane along the way it faces, and none for a circle", function () {
-    const ghoul = createEnemy("Ghoul", 300, 200);
+    const ghoul = createEnemy("Ghoul", 1200, 800);
     ghoul.facingDir = "right";
     const lanes = ghoul.getSightLanes(room);
     expect(lanes.length).toBe(1);
@@ -68,7 +68,7 @@ describe("enemy sight lanes for the debug overlay", function () {
   });
 
   it("turns the line vision lane with his facing", function () {
-    const ghoul = createEnemy("Ghoul", 300, 200);
+    const ghoul = createEnemy("Ghoul", 1200, 800);
     const c = ghoul.getCenter();
     ghoul.facingDir = "up";
     const up = bounds(ghoul.getSightLanes(room)[0]);
@@ -152,7 +152,7 @@ describe("yellow Shadow Wizard only zaps a player who is in one of his four bolt
   });
 
   it("does not zap a player past the end of the bolt", function () {
-    placeAt(52, 0); // inside his detection range of 56, but beyond the bolt's reach
+    placeAt(wiz.type.attack.reach + 12, 0); // inside his detection range, but beyond the bolt's reach
     expect(wiz.canSee(player, room)).toBe(true);
     wiz.tryAttack(player, room);
     expect(wiz.state).toBe("idle");

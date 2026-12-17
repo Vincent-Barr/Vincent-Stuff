@@ -1,4 +1,4 @@
-// The shadow a body casts on the ground while it is off it (see model/height.js). Drawn where the
+// The shadow a body casts on the ground while it is off it (see model/core/height.js). Drawn where the
 // body stands, before the body, so the picture sits above it. x is the middle of the body and y the
 // ground under its feet, in room coordinates; width is how wide the body is.
 function drawShadow(x, y, width, z) {

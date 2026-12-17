@@ -1,0 +1,147 @@
+// Moving about: walking, facing, the jump, falling into pits and the player's bounds and center.
+// Part of the Player class: player.js holds the constructor and update(), and loads first. These methods
+// are added to Player by addPlayerMethods(), so they are used exactly as if they were written in the class.
+
+class PlayerMovementMethods {
+  // The unit vector of the way the player faces.
+  facingVector() {
+    const vectors = { down: [0, 1], up: [0, -1], right: [1, 0], left: [-1, 0] };
+    const v = vectors[this.facing];
+    return new p5.Vector(v[0], v[1]);
+  }
+
+  // Sets facing from a direction vector. On an exact diagonal, faces up/down.
+  faceToward(dir) {
+    if (Math.abs(dir.x) > Math.abs(dir.y)) {
+      this.facing = dir.x > 0 ? "right" : "left";
+    } else {
+      this.facing = dir.y > 0 ? "down" : "up";
+    }
+  }
+
+  // The weapon is raised while a fire key is held and for the cooldown after a shot.
+  isArmUp() {
+    return !this.isAirborne() && !this.isDrilling() && (this.holding || this.fireCooldown > 0);
+  }
+
+  isFalling() {
+    return this.fallFrames > 0;
+  }
+
+  // True from the moment a jump starts until the player lands.
+  isAirborne() {
+    return this.z > 0 || this.vz > 0;
+  }
+
+  // How tall the player is, from their feet up: 32 pixels for the tall model, 16 for the short one.
+  get height() {
+    return PLAYER_MODEL_HEIGHTS[this.modelName];
+  }
+
+  // How far through the jump the player is, from 0 at takeoff to just under 1 at landing. The
+  // jumping animation spreads its frames over this.
+  getJumpProgress() {
+    return Math.min(this.airFrames / JUMP_FRAMES, 0.999);
+  }
+
+  // A jump needs the player standing on the ground, free to move: not dead, falling, shoved or
+  // in the middle of a sword swing.
+  canJump() {
+    return !this.isStunned() && !this.isDead() && !this.isFalling() && !this.isKnockedBack()
+      && !this.isSlashing() && !this.isAirborne() && !this.isDrilling();
+  }
+
+  // Starts a jump. Returns false when the player cannot jump right now.
+  jump() {
+    if (!this.canJump()) {
+      return false;
+    }
+    this.vz = JUMP_VELOCITY;
+    return true;
+  }
+
+  // Starts falling into a pit. It costs health. While falling the player cannot steer, shoot or be
+  // hit. When it is over, hasFinishedFalling() is true and the game calls respawnAt.
+  startFall() {
+    if (this.isDead() || this.isFalling()) {
+      return;
+    }
+    // A pit is not a hit: neither armor nor the safe time after a hit saves the player from it.
+    this.health = Math.max(0, this.health - PIT_FALL_DAMAGE);
+    this.cancelCharge();
+    this.swordCharge = 0;
+    this.swingBuffer = 0;
+    this.dashFrames = 0;
+    this.burnBallAttack = false;
+    this.fallFrames = 1;
+    this.z = 0;
+    this.vz = 0;
+    this.airFrames = 0;
+    this.knockbackTimer = 0;
+    this.slashFrames = 0;
+    this.vel.set(0, 0);
+    this.walkFrames = 0;
+  }
+
+  hasFinishedFalling() {
+    return this.fallFrames >= PLAYER_FALL_FRAMES;
+  }
+
+  // Puts the player's center at (x, y) and ends the fall.
+  respawnAt(x, y) {
+    this.pos.set(x - this.length / 2, y - this.width / 2);
+    this.fallFrames = 0;
+    this.z = 0;
+    this.vz = 0;
+    this.airFrames = 0;
+    this.knockbackTimer = 0;
+    this.vel.set(0, 0);
+  }
+
+  // Whoever ends up with their middle over a pit falls in, however they got there. Not while
+  // jumping: the player falls if they come down on one.
+  fallIntoPit(room) {
+    if (!room || typeof room.isPitAt !== "function" || this.isDead() || this.isFalling()
+        || this.isAirborne() || this.isDrilling()) {
+      return;
+    }
+    const center = this.getCenter();
+    if (room.isPitAt(center.x, center.y)) {
+      this.startFall();
+    }
+  }
+
+  // strafe keeps the player facing the same way while walking.
+  move(dir, room, strafe = false) {
+    this.forgetRemovedWeapons();
+    this.vel.set(0, 0);
+    if (this.isStunned() || this.isDead() || this.isFalling() || this.isKnockedBack() || this.isDashing()
+        || dir.magSq() === 0) {
+      this.walkFrames = 0; // a shove takes the steering away until it fades
+      return;
+    }
+    if (this.isDrilling() && !this.isUnderground()) {
+      this.walkFrames = 0; // spinning down into the ground, or back up: no walking yet
+      return;
+    }
+    if (!strafe && !this.isArmUp() && !this.isSlashing()) {
+      this.faceToward(dir); // keep the shot or swing direction while the arm is up
+    }
+    this.walkFrames++;
+    const step = dir.copy().setMag(this.speed * this.getSkillSpeedFactor());
+    const startX = this.pos.x;
+    const startY = this.pos.y;
+    moveWithCollision(this, step.x, step.y, room);
+    this.vel.set(this.pos.x - startX, this.pos.y - startY);
+  }
+
+  getBounds() {
+    return { x: this.pos.x, y: this.pos.y, w: this.length, h: this.width };
+  }
+
+  getCenter() {
+    return new p5.Vector(this.pos.x + this.length / 2, this.pos.y + this.width / 2);
+  }
+}
+
+addPlayerMethods(PlayerMovementMethods);

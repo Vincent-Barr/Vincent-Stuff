@@ -88,10 +88,11 @@ describe("KeyBindings", function () {
 
   it("swaps keys when rebinding onto a used key, without changing the preset", function () {
     const bindings = new KeyBindings("classic");
+    const oldMelee = [...bindings.keys.melee];
     expect(bindings.rebind("melee", 75)).toBe(true);
     expect(bindings.keys.melee).toEqual([75]);
-    expect(bindings.keys.fire).toEqual([74]);
-    expect(KEY_PRESETS.classic.melee).toEqual([74]);
+    expect(bindings.keys.fire).toEqual(oldMelee); // the key that was taken goes to the other action
+    expect(KEY_PRESETS.classic.melee).toEqual(oldMelee);
   });
 
   it("hands an action its rival's old key when its only key is taken", function () {

@@ -165,20 +165,22 @@ describe("applyStatBonuses", function () {
 });
 
 describe("a player wearing armor", function () {
-  it("starts with the class stat plus the set: 3 + 3 = 6", function () {
-    expect(new Player(0, 0, "Fire").stats.resolve).toBe(6);
-    expect(new Player(0, 0, "Ice").stats.constitution).toBe(6);
-    expect(new Player(0, 0, "Mind").stats.intelligence).toBe(6);
-    expect(new Player(0, 0, "Fire").stats.constitution).toBe(1);
+  it("starts with the class stat plus the set: one point a piece, three pieces", function () {
+    expect(new Player(0, 0, "Fire").stats.resolve).toBe(getStatsForClass("Fire").resolve + 3);
+    expect(new Player(0, 0, "Ice").stats.constitution).toBe(getStatsForClass("Ice").constitution + 3);
+    expect(new Player(0, 0, "Mind").stats.intelligence).toBe(getStatsForClass("Mind").intelligence + 3);
+    expect(new Player(0, 0, "Fire").stats.constitution).toBe(getStatsForClass("Fire").constitution);
   });
 
   it("loses a bonus the moment a piece comes off, and gets it back when it goes on", function () {
     const player = new Player(0, 0, "Fire");
+    const withSet = player.stats.resolve;
     const robe = player.inventory.unequip("body");
-    expect(player.stats.resolve).toBe(5);
-    expect(player.getDamage(1, "Fire")).toBeCloseTo((1 + 4 * DAMAGE_PER_STAT_POINT) * CLASS_DAMAGE_BONUS);
+    expect(player.stats.resolve).toBe(withSet - robe.statBonuses.resolve);
+    const points = player.stats.resolve - BASE_STATS.resolve;
+    expect(player.getDamage(1, "Fire")).toBeCloseTo((1 + points * DAMAGE_PER_STAT_POINT) * CLASS_DAMAGE_BONUS);
     player.inventory.equip(robe);
-    expect(player.stats.resolve).toBe(6);
+    expect(player.stats.resolve).toBe(withSet);
   });
 
   it("walks faster and has more health from armor that gives them", function () {

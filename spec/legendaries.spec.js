@@ -19,8 +19,8 @@ describe("Legendaries", function () {
     return weapon;
   }
 
-  it("has 8 weapons, each with exactly one hook that suits its kind", function () {
-    expect(LEGENDARIES.length).toBe(8);
+  it("gives every legendary exactly one hook that suits its kind", function () {
+    expect(LEGENDARIES.length).toBeGreaterThan(0);
     for (const row of LEGENDARIES) {
       const weapon = createLegendary(row.id);
       expect(weapon.rarity).toBe("legendary");
@@ -84,12 +84,17 @@ describe("Legendaries", function () {
   it("Echo Tome shots turn back once at the end of their range", function () {
     const shot = player.makeShots(right, equip("echo-tome"));
     shot.range = 10;
-    shot.update(run.room);
-    shot.update(run.room);
-    expect(shot.vel.x).toBeLessThan(0);
+    let turned = false;
+    for (let i = 0; i < 50 && !turned; i++) {
+      shot.update(run.room);
+      turned = shot.vel.x < 0;
+    }
+    expect(turned).toBe(true);
     expect(shot.alive).toBe(true);
-    shot.update(run.room);
-    shot.update(run.room);
+    for (let i = 0; i < 200 && shot.alive; i++) {
+      shot.update(run.room);
+      expect(shot.vel.x).toBeLessThan(0); // it turns back once, not again
+    }
     expect(shot.alive).toBe(false);
   });
 

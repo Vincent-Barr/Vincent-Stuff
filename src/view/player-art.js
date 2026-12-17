@@ -1,5 +1,5 @@
 // What each playermodel looks like: sprite sheets, frame sizes and walk cycles, keyed by model
-// name (PLAYER_MODEL_NAMES in model/player-models.js). This file draws nothing, so Jasmine can
+// name (PLAYER_MODEL_NAMES in model/player/player-models.js). This file draws nothing, so Jasmine can
 // load it. Load it after player-models.js.
 
 // Every sheet has the same row order: walking down, up, right, left, then the same

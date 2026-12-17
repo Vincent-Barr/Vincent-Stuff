@@ -86,9 +86,11 @@ describe("Affixes", function () {
   });
 
   it("never changes the default sword's frozen moves", function () {
+    const reaches = [...SWORD_SWING.reaches];
+    const ramReach = SWORD_RAM.reach;
     const weapon = makeGeneratedWeapon(createRng(1), spear, RARITIES[0]);
     affix("of Reach").apply(weapon);
-    expect(SWORD_SWING.reaches).toEqual([14, 20, 24, 24, 20, 16]);
-    expect(SWORD_RAM.reach).toBe(14);
+    expect(SWORD_SWING.reaches).toEqual(reaches);
+    expect(SWORD_RAM.reach).toBe(ramReach);
   });
 });

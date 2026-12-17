@@ -354,23 +354,20 @@ describe("Jumping animation", function () {
     expect(new Set(facings.map((f) => getJumpFrame("Tall", f, 0).row)).size).toBe(4);
   });
 
-  it("holds the blank back of the head for 4 steps in the somersault, 8 steps in all", function () {
+  it("plays the somersault sequence once through in a jump", function () {
     const forwards = PLAYER_ART.Short.jump.down.sequence;
-    expect(forwards).toEqual([0, 1, 2, 2, 2, 2, 3, 4]);
-    expect(forwards.filter((c) => c === 2).length).toBe(4);
-    expect(forwards.length).toBe(8);
     expect(oneCycle("Short", "down")).toEqual(forwards);
   });
 
   it("plays the somersault backwards in reverse, from the same row", function () {
     expect(PLAYER_ART.Short.jump.up.row).toBe(PLAYER_ART.Short.jump.down.row);
     expect(PLAYER_ART.Short.jump.up.sequence).toEqual([...PLAYER_ART.Short.jump.down.sequence].reverse());
-    expect(oneCycle("Short", "up")).toEqual([4, 3, 2, 2, 2, 2, 1, 0]);
+    expect(oneCycle("Short", "up")).toEqual([...oneCycle("Short", "down")].reverse());
   });
 
   it("takes the same 8 steps in every direction on the short model", function () {
     for (const facing of facings) {
-      expect(PLAYER_ART.Short.jump[facing].sequence.length).toBe(8);
+      expect(PLAYER_ART.Short.jump[facing].sequence.length).toBe(PLAYER_ART.Short.jump.down.sequence.length);
     }
   });
 

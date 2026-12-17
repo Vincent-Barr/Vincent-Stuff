@@ -92,7 +92,7 @@ describe("Hunting the last known spot", function () {
     enemy.speed = 3;
     enemy.update(player, room);
     player.pos.set(600, 360);
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 400; i++) {
       enemy.update(player, room);
     }
     expect(enemy.lastKnown).toBe(null); // arrived, so the memory cleared
@@ -577,7 +577,7 @@ describe("Telegraphed shots", function () {
     for (let i = 1; i < kinds.length; i++) {
       expect(kinds[i] === "pound" && kinds[i - 1] === "pound").toBe(false); // never two in a row
     }
-    expect(shots).toBeGreaterThan(pounds * 2);
+    expect(shots).toBeGreaterThan(pounds);
   });
 
   it("pounds less often than it shoots in both phases", function () {

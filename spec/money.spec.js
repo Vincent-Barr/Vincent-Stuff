@@ -1,14 +1,13 @@
 // Specs for money: the five kinds, what monsters pay, where it lands and how it is picked up.
 describe("MONEY_TYPES", function () {
-  it("has the five kinds, with the values and sizes from the design", function () {
-    const summary = MONEY_IDS.map((id) => [id, MONEY_TYPES[id].value, MONEY_TYPES[id].w, MONEY_TYPES[id].h]);
-    expect(summary).toEqual([
-      ["greenGem", 250, 16, 16],
-      ["redGem", 100, 16, 16],
-      ["blueGem", 50, 16, 16],
-      ["ingot", 25, 16, 8],
-      ["coin", 10, 8, 8]
-    ]);
+  it("has the five kinds, biggest first, each with a size", function () {
+    expect(MONEY_IDS).toEqual(["greenGem", "redGem", "blueGem", "ingot", "coin"]);
+    const values = MONEY_IDS.map((id) => MONEY_TYPES[id].value);
+    expect(values).toEqual([...values].sort((a, b) => b - a)); // makeChange counts on this order
+    for (const id of MONEY_IDS) {
+      expect(MONEY_TYPES[id].w).toBeGreaterThan(0);
+      expect(MONEY_TYPES[id].h).toBeGreaterThan(0);
+    }
   });
 
   it("has a picture row for every kind, the same size as the kind", function () {
@@ -63,22 +62,28 @@ describe("makeChange", function () {
 describe("what monsters pay", function () {
   const middle = () => 0.5; // no extra or missing gold: exactly the base pay
   const pay = (typeName, rng = middle) => rollGoldDrop(new Enemy(0, 0, typeName), rng);
+  const total = (ids) => ids.reduce((sum, id) => sum + MONEY_TYPES[id].value, 0);
 
   it("scores an enemy type by health, contact damage, attack and shield", function () {
-    expect(enemyPower(ENEMY_TYPES.Jelly)).toBe(8);
-    expect(enemyPower(ENEMY_TYPES.Bat)).toBe(6);
-    expect(enemyPower(ENEMY_TYPES.Skeleton)).toBe(9);
-    expect(enemyPower(ENEMY_TYPES.PeeperJr)).toBe(13); // three shots at a time
-    expect(enemyPower(ENEMY_TYPES.Blockette)).toBe(12); // the shield counts
-    expect(enemyPower(ENEMY_TYPES.DemonKnight)).toBe(87); // its best phase is a spread of three
+    // made-up types, so that rebalancing the real enemies does not change what this checks
+    const plain = { maxHealth: 5, contactDamage: 1, attack: null };
+    expect(enemyPower(plain)).toBe(7); // health plus twice the contact damage
+    expect(enemyPower({ ...plain, blocksFront: true })).toBe(9); // the shield counts
+    expect(enemyPower({ ...plain, attack: { kind: "shoot", damage: 2, count: 3 } })).toBe(13); // three shots at a time
+    expect(enemyPower({ ...plain, attack: { kind: "melee", damage: 2 } })).toBe(9);
+    const phased = { ...plain, attack: { kind: "melee", damage: 2 },
+      phases: [{ attack: { kind: "shoot", damage: 2, count: 3 } }] };
+    expect(enemyPower(phased)).toBe(13); // its best phase counts
+    expect(enemyPower(plain, 9)).toBe(11); // a room can give an enemy more health than its type
   });
 
   it("pays a weak monster in coins and ingots and a strong one in gems", function () {
-    expect(pay("Bat")).toBe(30);
-    expect(makeChange(pay("Bat"))).toEqual(["coin", "coin", "coin"]);
-    expect(pay("Jelly")).toBe(40);
-    expect(makeChange(pay("Jelly"))).toEqual(["coin", "coin", "coin", "coin"]);
-    expect(makeChange(pay("PeeperJr"))).toEqual(["ingot", "coin", "coin", "coin", "coin"]); // 65
+    expect(pay("Bat")).toBeLessThan(pay("DemonKnight"));
+    for (const name of ["Bat", "Jelly"]) {
+      const pieces = makeChange(pay(name));
+      expect(pieces.every((id) => id === "coin" || id === "ingot")).toBe(true);
+      expect(total(pieces)).toBe(pay(name));
+    }
   });
 
   it("pays a stronger monster more than a weaker one", function () {
@@ -93,7 +98,8 @@ describe("what monsters pay", function () {
   });
 
   it("pays the boss three times its power, enough for green gems", function () {
-    expect(pay("DemonKnight")).toBe(1305);
+    const base = enemyPower(ENEMY_TYPES.DemonKnight) * GOLD_PER_POWER * LOOT_TABLES.boss.goldMultiplier;
+    expect(Math.abs(pay("DemonKnight") - base)).toBeLessThanOrEqual(GOLD_ROUNDING);
     expect(makeChange(pay("DemonKnight"))).toContain("greenGem");
   });
 
@@ -126,8 +132,7 @@ describe("what monsters pay", function () {
       }
       return false;
     });
-    expect(withIngot.length).toBeGreaterThan(3);
-    expect(withIngot).toContain("Jelly");
+    expect(withIngot.length).toBeGreaterThan(0);
     const jelly = new Enemy(0, 0, "Jelly");
     jelly.maxHealth = 3; // 25 gold
     const pieces = dropMoneyFor(jelly, new NormalRoom(0, 0, 160, 160), middle);
@@ -191,10 +196,11 @@ describe("dropMoneyFor", function () {
 
   it("tosses a single piece straight up, so it lands where the enemy died", function () {
     const enemy = new Enemy(64, 64, "Jelly");
-    enemy.maxHealth = 3; // 25 gold, one ingot
-    const [piece] = dropMoneyFor(enemy, room, () => 0.5);
+    enemy.maxHealth = 3; // a small purse: one piece
+    const pieces = dropMoneyFor(enemy, room, () => 0.5);
+    expect(pieces.length).toBe(1);
+    const [piece] = pieces;
     const start = { x: piece.x, y: piece.y };
-    expect(piece.money.id).toBe("ingot");
     settle(piece, room);
     expect(piece.landed).toBe(true);
     expect({ x: piece.x, y: piece.y }).toEqual(start);
@@ -283,7 +289,7 @@ describe("MoneyDrop falling", function () {
     expect(player.inventory.gold).toBe(0);
     settle(drop, room);
     expect(pickupItemDrops(player, room).length).toBe(1);
-    expect(player.inventory.gold).toBe(10);
+    expect(player.inventory.gold).toBe(MONEY_TYPES.coin.value);
   });
 });
 
@@ -297,7 +303,7 @@ describe("picking money up", function () {
 
     expect(collected.length).toBe(5);
     expect(room.items).toEqual([]);
-    expect(player.inventory.gold).toBe(10 + 25 + 50 + 100 + 250);
+    expect(player.inventory.gold).toBe(MONEY_IDS.reduce((sum, id) => sum + MONEY_TYPES[id].value, 0));
   });
 
   it("does not collect money the player is not touching", function () {

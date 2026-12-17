@@ -3,8 +3,6 @@
 const INVENTORY_PANEL = Object.freeze({ x: 140, y: 50, w: 1000, h: 620 });
 const INVENTORY_SLOT_SIZE = 76;
 const INVENTORY_SLOT_GAP = 16;
-const INVENTORY_BAG_COLUMNS = 4;
-const INVENTORY_BAG_ROWS = 4;
 const INVENTORY_DRAG_THRESHOLD = 5;
 const INVENTORY_CONTEXT_WIDTH = 210;
 const INVENTORY_CONTEXT_ROW_HEIGHT = 34;
@@ -137,15 +135,6 @@ function inventorySelectionAt(inventory, x, y) {
     w: slot.w,
     h: slot.h
   });
-}
-
-function equipmentNameForItem(item) {
-  for (const [equipmentName, acceptedType] of Object.entries(PLAYER_EQUIPMENT_TYPES)) {
-    if (item instanceof acceptedType) {
-      return equipmentName;
-    }
-  }
-  return null;
 }
 
 function inventoryContextActions(inventory, player, selection) {

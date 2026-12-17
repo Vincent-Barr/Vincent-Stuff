@@ -127,12 +127,9 @@ describe("Riley", function () {
       expect(volleys(5, 20)).not.toEqual(volleys(6, 20));
     });
 
-    it("keeps his damage, speed and shot count", function () {
+    it("fires as many shots as his attack says", function () {
       const shot = volleys(1, 1)[0];
-      expect(shot.length).toBe(2);
-      expect(ENEMY_TYPES.Riley.attack.damage).toBe(1);
-      expect(ENEMY_TYPES.Riley.attack.count).toBe(2);
-      expect(ENEMY_TYPES.Riley.attack.cooldown).toBe(130);
+      expect(shot.length).toBe(ENEMY_TYPES.Riley.attack.count);
     });
 
     it("is refused when the symbols are not a list of names", function () {

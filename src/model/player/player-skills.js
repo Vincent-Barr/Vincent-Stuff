@@ -1,0 +1,147 @@
+// The equipped skill (the drill, the flash and the rest): using it, switching it, and how it changes the player.
+// Part of the Player class: player.js holds the constructor and update(), and loads first. These methods
+// are added to Player by addPlayerMethods(), so they are used exactly as if they were written in the class.
+
+class PlayerSkillsMethods {
+  // The skill on the E key: its id, or null when there is none (or the profile names one this
+  // game does not have).
+  getEquippedSkill() {
+    const id = this.profile.equippedSkill;
+    return id !== null && Object.prototype.hasOwnProperty.call(SKILL_DEFS, id) ? id : null;
+  }
+
+  getSkillCooldown(skillId = this.getEquippedSkill()) {
+    return skillId === null ? 0 : this.skillCooldowns[skillId] || 0;
+  }
+
+  // True while drilling underground. The walls inside a room do not stop the player, nothing can
+  // hit them and they cannot attack (see skills.js).
+  isDrilling() {
+    return this.activeSkill === "drill";
+  }
+
+  // True once the player is fully buried: they are not drawn then, only the dirt and an arrow.
+  isUnderground() {
+    return this.isDrilling() && this.drillPhase === "under";
+  }
+
+  // How deep the drill has taken the player: 0 on the surface, 1 when fully buried. It grows as
+  // they spin down, and shrinks as they spin back up.
+  getDrillDepth() {
+    if (!this.isDrilling()) {
+      return 0;
+    }
+    if (this.drillPhase === "burying") {
+      return Math.min(this.drillFrames / SKILL_DEFS.drill.buryFrames, 1);
+    }
+    if (this.drillPhase === "surfacing") {
+      return 1 - Math.min(this.drillFrames / SKILL_DEFS.drill.surfaceFrames, 1);
+    }
+    return 1;
+  }
+
+  // How much of their walking speed the player has while a skill is going on (the drill is slow).
+  getSkillSpeedFactor() {
+    return this.activeSkill !== null ? SKILL_DEFS[this.activeSkill].speedFactor || 1 : 1;
+  }
+
+  // A skill needs one equipped and ready, and the player free to act: not dead, falling, shoved,
+  // swinging the sword or already using a skill, and whatever the skill itself asks for.
+  canUseSkill() {
+    if (this.isStunned()) return false;
+    const id = this.getEquippedSkill();
+    if (id === null || this.getSkillCooldown(id) > 0 || this.activeSkill !== null) {
+      return false;
+    }
+    if (this.isDead() || this.isFalling() || this.isKnockedBack()) {
+      return false;
+    }
+    const def = SKILL_DEFS[id];
+    if (this.isSlashing() && !def.interruptsSwing) {
+      return false; // only the dash breaks off a swing
+    }
+    return def.canUse === undefined || def.canUse(this);
+  }
+
+  // Uses the skill on the E key, in this room. Returns false when it cannot be used right now.
+  // Pressing it again while a skill is going on does what that skill does on a second press (the
+  // drill digs the player back up), or nothing.
+  useSkill(room) {
+    if (this.isStunned()) return false;
+    if (this.activeSkill !== null) {
+      const active = SKILL_DEFS[this.activeSkill];
+      return active.reuse !== undefined && active.reuse(this, room) === true;
+    }
+    if (!this.canUseSkill()) {
+      return false;
+    }
+    const id = this.getEquippedSkill();
+    const def = SKILL_DEFS[id];
+    if (!def.cooldownFromEnd) {
+      this.skillCooldowns[id] = def.cooldown;
+    }
+    if (def.duration > 0) {
+      this.activeSkill = id;
+      this.skillTimer = def.duration;
+      this.skillRoom = room;
+    }
+    def.start(this, room);
+    return true;
+  }
+
+  // Moves the E key on to the next skill the player knows, going round. Returns false when there
+  // is nothing to switch to, or a skill is going on right now.
+  switchSkill() {
+    if (this.activeSkill !== null) {
+      return false;
+    }
+    const known = this.profile.unlockedSkills.filter((id) => Object.prototype.hasOwnProperty.call(SKILL_DEFS, id));
+    if (known.length < 2) {
+      return false;
+    }
+    const next = known[(known.indexOf(this.getEquippedSkill()) + 1) % known.length];
+    return this.profile.equipSkill(next);
+  }
+
+  // Ends the active skill. A skill that cannot end yet (the drill, with its middle in the rock)
+  // is held on a frame at a time until it can.
+  endSkill(room) {
+    const def = SKILL_DEFS[this.activeSkill];
+    if (def.end !== undefined && room && def.end(this, room) === false) {
+      this.skillTimer = 1;
+      return;
+    }
+    if (def.cooldownFromEnd) {
+      this.skillCooldowns[this.activeSkill] = def.cooldown; // the recharge starts when it ends
+    }
+    this.activeSkill = null;
+    this.skillTimer = 0;
+    this.skillRoom = null;
+  }
+
+  // Counts the cooldown down and runs the active skill. Called every frame from update.
+  updateSkill(room) {
+    for (const id of Object.keys(this.skillCooldowns)) {
+      this.skillCooldowns[id] = Math.max(0, this.skillCooldowns[id] - 1);
+    }
+    this.skillEffectTimer = Math.max(0, this.skillEffectTimer - 1);
+    if (this.activeSkill === null) {
+      return;
+    }
+    if (this.isDead() || (this.skillRoom !== null && room !== this.skillRoom)) {
+      this.endSkill(room);
+      return;
+    }
+    this.skillTimer--;
+    if (this.skillTimer <= 0) {
+      this.endSkill(room);
+      return;
+    }
+    const def = SKILL_DEFS[this.activeSkill];
+    if (def.update !== undefined) {
+      def.update(this, room);
+    }
+  }
+}
+
+addPlayerMethods(PlayerSkillsMethods);

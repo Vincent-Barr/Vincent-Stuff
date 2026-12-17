@@ -1,5 +1,5 @@
 // What each NPC looks like: one still picture, keyed by the NPC's name as written in
-// model/overworld-map.js. This file draws nothing, so Jasmine can load it.
+// model/world/overworld-map.js. This file draws nothing, so Jasmine can load it.
 //
 // To give an NPC art, save a PNG at assets/npc/<name in kebab case>.png (npcSpritePath gives the
 // path: "Trader" is assets/npc/trader.png, "Old Tom" is assets/npc/old-tom.png) and add a line
