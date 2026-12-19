@@ -1,6 +1,6 @@
 # Art style
 
-All new art should look like one 16-bit game.
+All new art should look like one 8-bit game.
 
 ## Grid and view
 
