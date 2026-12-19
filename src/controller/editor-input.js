@@ -70,6 +70,7 @@ class EditorSession {
     this.storage = storage;
     this.builtIns = builtIns;
     this.library = loadCustomRooms(storage);
+    this.musicId = loadEditorMusic(storage); // what plays while editing: "editor", another track's id or "none"
     this.libraryVersion = 0;
     this.rowsCache = null;
     this.mode = "edit"; // "edit" or "library"
@@ -258,6 +259,9 @@ function editorLayout(session) {
   DUNGEON_DEFINITIONS.forEach((definition, i) => {
     add("stage:" + i, x, 366 + i * 32, 212, 28, definition.name, { on: session.stages[i] === true, checkbox: true });
   });
+  add("music-prev", x, 620, 28, 32, "<");
+  add("music", x + 32, 620, 148, 32, editorMusicName(session.musicId));
+  add("music-next", x + 184, 620, 28, 32, ">");
   add("back", x, 660, 212, 32, "Back to title");
 
   if (session.testLoadoutOpen) {

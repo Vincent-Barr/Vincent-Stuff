@@ -48,16 +48,13 @@ describe("Compare and collect", function () {
 
   describe("damage as the player would deal it", function () {
     it("compares what each weapon does in the player's hands, not its raw number", function () {
-      // A Fire mage's Fireballer is boosted by class and stats; a weapon with no element is not.
+      // Damage comes from the weapon alone, but a shrine's boost still changes what the player deals.
       const fireballer = player.getRangedWeapon();
-      const plain = createWeapon("Fireballer");
-      plain.element = null;
-      plain.damage = fireballer.damage + 1; // looks better on paper
-      expect(compareWeapons(plain, fireballer)[0].change).toBe(1);
-      expect(compareWeapons(plain, fireballer, player)[0].change).toBe(-1);
-      expect(compareWeapons(plain, fireballer, player)[0].value).toBe(plain.damage);
-      expect(compareWeapons(fireballer, fireballer, player)[0].value)
-        .toBe(player.getDamage(fireballer.damage, fireballer.element));
+      player.shrineBuff = { kind: "fury", frames: 100 };
+      const value = compareWeapons(fireballer, fireballer, player)[0].value;
+      expect(value).toBeCloseTo(fireballer.damage * SHRINES.fury.damage);
+      expect(value).toBe(player.getDamage(fireballer.damage, fireballer.element));
+      expect(compareWeapons(fireballer, fireballer)[0].value).toBe(fireballer.damage); // raw with no player
     });
 
     it("adds damage a second, which counts shots and the time between them", function () {
@@ -96,8 +93,9 @@ describe("Compare and collect", function () {
   describe("the item info for a weapon", function () {
     it("shows the damage the player would deal, with the base beside it", function () {
       const fireballer = player.getRangedWeapon();
+      player.shrineBuff = { kind: "fury", frames: 100 };
       const dealt = formatStat(player.getDamage(fireballer.damage, fireballer.element));
-      expect(dealt).not.toBe(formatStat(fireballer.damage)); // training makes the number differ
+      expect(dealt).not.toBe(formatStat(fireballer.damage)); // a shrine's boost makes the number differ
       const lines = inventoryItemInformation(fireballer, player);
       expect(lines).toContain("Damage: " + dealt + " (base " + formatStat(fireballer.damage) + ")");
       expect(lines.some((line) => line.startsWith("Damage/sec: "))).toBe(true);

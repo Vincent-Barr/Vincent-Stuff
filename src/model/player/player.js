@@ -20,11 +20,10 @@ const DASH_SPEED = 7; // pixels per frame
 const DASH_FRAMES = 8;
 const DASH_IFRAMES = 10;
 const DASH_COOLDOWN = 40; // frames from the start of a dash to the next one
-const CLASS_DAMAGE_BONUS = 1.25; // a weapon of the player's own element hits harder
-const CLASS_DURATION_BONUS = 1.25; // and its effect lasts longer
+const CLASS_DURATION_BONUS = 1.25; // a weapon of the player's own element builds its effect up for longer
 
 class Player {
-  // mageClass is "Fire", "Ice" or "Mind". It picks the starting stats (see player-stats.js).
+  // mageClass is "Fire", "Ice" or "Mind". It picks the starting weapons and the element whose effects last longer.
   // appearance is the look from the customization screen (see appearance.js). Cosmetic only.
   constructor(x, y, mageClass = null, modelName = "Tall", appearance = DEFAULT_APPEARANCE, profile = new Profile()) {
     this.pos = new p5.Vector(x, y);
@@ -34,12 +33,11 @@ class Player {
     this.length = PLAYER_LENGTH;
     this.width = PLAYER_WIDTH;
     this.blockedByNpcs = true; // the player cannot walk through townsfolk, see moveWithCollision
-    this.profile = profile; // what carries over between runs: experience, levels, skills (profile.js)
-    this.baseStats = getStatsForClass(mageClass); // class stats; levels and worn armor add to them
+    this.profile = profile; // what carries over between runs: experience, hearts, skills (profile.js)
     this.inventory = new PlayerInventory(PLAYER_BAG_SIZE);
     giveStartingWeapons(this.inventory, mageClass);
-    giveStartingArmor(this.inventory, mageClass);
-    this._health = this.maxHealth; // after the armor, which can raise it
+    // No starting armor: every mage begins in street clothes.
+    this._health = this.maxHealth;
     this.deathFrames = 0; // frames spent dead
     this.fireCooldown = 0; // frames until the player can fire again
     this.vel = new p5.Vector(0, 0); // pixels moved by the last walk step, for enemies that lead shots

@@ -15,6 +15,9 @@ async function loadItemSprites() {
   const potionSheet = await loadImageFile("assets/item/Potions.png");
   itemSprites.consumable = potionSheet.get(0, 0, 16, 16);
   itemSprites.normalPotion = potionSheet.get(16, 0, 16, 16);
+  const healthUpSheet = await loadImageFile("assets/item/Health_Up_Items.png");
+  itemSprites.heartBerry = healthUpSheet.get(0, 0, 16, 16);
+  itemSprites.smallHeartBerry = healthUpSheet.get(0, 16, 16, 16);
   itemSprites.weapon = await loadImageFile("assets/item/weapon.png");
   itemSprites.armor = await loadImageFile("assets/item/armor.png");
 }
@@ -31,6 +34,9 @@ function itemSpriteImage(item) {
   }
   if (item instanceof Armor) {
     return itemSprites.armor;
+  }
+  if (item instanceof HeartBerry) {
+    return item.small ? itemSprites.smallHeartBerry : itemSprites.heartBerry;
   }
   if (item instanceof Gold) {
     return goldIconImage(); // the coin from the money sheet (money-art.js)

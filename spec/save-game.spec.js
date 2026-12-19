@@ -225,8 +225,7 @@ describe("Saved game", function () {
       return held !== null && held.item.id === hood.id;
     });
     inventory.add(rolled);
-    inventory.equip(hood.id); // replacing the starting hat returns it to the bag
-    inventory.remove("frost-hat"); // leave a real gap before the rolled weapon
+    inventory.equip(hood.id); // leaves a real gap in the bag before the rolled weapon
     expect(bagOf(run)[hoodIndex]).toBeNull();
     inventory.add(new Gold(), 75);
     run.stats.bestItem = rolled;

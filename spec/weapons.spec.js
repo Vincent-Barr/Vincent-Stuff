@@ -159,7 +159,7 @@ describe("Elemental melee weapons", function () {
     fullyCharged.fire(zero());
     expect(fullyCharged.burnBallDashDuration).toBe(fullWeapon.chargeAttack.maxDashFrames);
     expect(fullyCharged.burnBallDashDuration).toBeGreaterThan(shortDash);
-    expect(fullyCharged.getRamDamage()).toBeGreaterThan(weapon.damage);
+    expect(fullyCharged.getRamDamage()).toBeGreaterThanOrEqual(weapon.damage);
   });
 
   it("waits for the Burn Ball attack cooldown before charging another dash", function () {
@@ -284,11 +284,10 @@ describe("Firing the equipped weapon", function () {
     expect(shot.art).toBe("freezer");
   });
 
-  it("scales the damage by the stat for the weapon's element", function () {
+  it("deals the weapon's own damage, with no scaling by stat or class", function () {
     const player = new Player(0, 0, "Fire");
     const shot = player.fire(new p5.Vector(1, 0));
-    expect(shot.damage)
-      .toBeCloseTo(scaleDamage(player.getRangedWeapon().damage, "Fire", player.stats) * CLASS_DAMAGE_BONUS);
+    expect(shot.damage).toBeCloseTo(player.getRangedWeapon().damage);
   });
 
   it("uses the weapon's cooldown", function () {

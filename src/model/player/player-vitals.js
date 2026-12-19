@@ -1,4 +1,4 @@
-// Stats, health, damage taken and given, defense, stuns, shoves, hypnosis and experience.
+// Health, damage taken and given, defense, stuns, shoves, hypnosis and experience.
 // Part of the Player class: player.js holds the constructor and update(), and loads first. These methods
 // are added to Player by addPlayerMethods(), so they are used exactly as if they were written in the class.
 
@@ -26,15 +26,8 @@ class PlayerVitalsMethods {
     this.stunSource = null;
   }
 
-  // Stats combine class values, profile levels and the bonuses of currently worn armor.
-  get stats() {
-    const worn = ["head", "body", "legs"].map((slot) => this.inventory.getEquipped(slot));
-    const leveled = applyStatLevels(this.baseStats, this.profile.statLevels);
-    return applyStatBonuses(leveled, worn.filter((piece) => piece !== null));
-  }
-
   get speed() {
-    return this.stats.speed * this.shrineFactor("speed");
+    return BASE_SPEED * this.shrineFactor("speed");
   }
 
   // How much a shrine's boost multiplies a stat ("damage" or "speed") by: 1 without one.
@@ -45,11 +38,12 @@ class PlayerVitalsMethods {
     return SHRINES[this.shrineBuff.kind][stat];
   }
 
+  // The starting health plus what the heart berries have added (see Profile).
   get maxHealth() {
-    return this.stats.health;
+    return BASE_HEALTH + this.profile.bonusHealth;
   }
 
-  // Health never shows above max health: taking off armor that gave health trims it down.
+  // Health never shows above max health.
   get health() {
     if (this._health > this.maxHealth) {
       this._health = this.maxHealth;
@@ -61,20 +55,18 @@ class PlayerVitalsMethods {
     this._health = value;
   }
 
-  // Damage is scaled by the matching stat, with a bonus for the player's own element.
+  // Damage comes from the weapon alone. Only a shrine's boost changes it, and the element
+  // argument stays so callers need not change: elements add status effects, not damage.
   getDamage(baseDamage, element) {
-    const damage = scaleDamage(baseDamage, element, this.stats) * this.shrineFactor("damage");
-    if (this.matchesClass(element)) {
-      return damage * CLASS_DAMAGE_BONUS;
-    }
-    return damage;
+    return baseDamage * this.shrineFactor("damage");
   }
 
   matchesClass(element) {
     return element !== null && element === this.mageClass;
   }
 
-  // How much longer than normal an element's effect lasts when this player causes it.
+  // How much longer than normal an element's effect lasts when this player causes it: the player's
+  // own element builds up its effect faster.
   getStatusBonus(element) {
     if (this.matchesClass(element)) {
       return CLASS_DURATION_BONUS;

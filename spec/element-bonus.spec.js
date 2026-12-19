@@ -1,9 +1,8 @@
 describe("Class-match bonus", function () {
   const fire = new Player(0, 0, "Fire");
-  const plain = (element) => scaleDamage(2, element, fire.stats);
 
-  it("raises damage and effect time for the class element", function () {
-    expect(fire.getDamage(2, "Fire")).toBeCloseTo(plain("Fire") * CLASS_DAMAGE_BONUS);
+  it("lengthens the effect time for the class element, and leaves damage alone", function () {
+    expect(fire.getDamage(2, "Fire")).toBe(2);
     const shot = fire.makeShot(new p5.Vector(1, 0), fire.getRangedWeapon());
     expect(shot.statusBonus).toBe(CLASS_DURATION_BONUS);
     const enemy = new Enemy(shot.pos.x, shot.pos.y);
@@ -12,9 +11,9 @@ describe("Class-match bonus", function () {
       .toBe(Math.round(STATUS_EFFECTS.Fire.frames * CLASS_DURATION_BONUS));
   });
 
-  it("gives a mismatched or plain weapon nothing", function () {
+  it("gives a mismatched or plain weapon no longer effect, and every weapon the same damage", function () {
     for (const element of ["Ice", "Mind", null]) {
-      expect(fire.getDamage(2, element)).toBeCloseTo(plain(element));
+      expect(fire.getDamage(2, element)).toBe(2);
       expect(fire.getStatusBonus(element)).toBe(1);
     }
     expect(new Player(0, 0).getStatusBonus(null)).toBe(1);

@@ -7,6 +7,10 @@ describe("Brass Widow", function () {
     room.spawnEnemies();
     boss = room.enemies[0];
     player = new Player(room.x + 190, room.y + 200, "Fire");
+    // Street clothes have no defense, so these grab numbers are worked out for a player in light armor.
+    const robe = new ChestArmor({ id: "test-robe", name: "Test Robe", defense: 3 });
+    player.inventory.add(robe);
+    player.inventory.equip(robe);
     for(let i=0;i<200&&boss.rig.ai.state==="startup";i++)boss.update(player,room);
     boss.rig.ai.time=0;
     boss.rig.ai.elapsed=0;

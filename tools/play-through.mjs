@@ -114,8 +114,9 @@ export async function playThrough() {
       py: typeof run !== "undefined" && run ? Math.round(run.player.pos.y) : null,
       hp: typeof run !== "undefined" && run ? run.player.health : null,
       gold: typeof run !== "undefined" && run ? run.player.inventory.gold : null,
-      shop: activeShop.isActive(), training: activeTraining.isActive(), skills: activeSkillChoice.isActive(),
-      dialogue: activeDialogue.isActive(), debug: debugMenu.open
+      shop: activeShop.isActive(), skills: activeSkillChoice.isActive(),
+      dialogue: activeDialogue.isActive(), debug: debugMenu.open,
+      music: gameAudio.wantedTrackId === undefined ? null : gameAudio.wantedTrackId
     })`));
     const hash = createHash("md5").update(canvas().toDataURL()).digest("hex").slice(0, 12);
     trace.push({ label, ...info, hash });
@@ -188,17 +189,11 @@ export async function playThrough() {
   press("Escape"); snap("back to pause");
   press("Escape"); snap("resumed");
 
-  // --- dialogue, shop, training (teleport the player to an NPC of the first overworld, then use real keys)
+  // --- dialogue, shop (teleport the player to an NPC of the first overworld, then use real keys)
   const goToNpc = (kind) => ev(`(() => {
     const npc = run.room.npcs.find((n) => n instanceof ${kind});
     if (!npc) return false;
     run.player.pos.x = npc.pos ? npc.pos.x : npc.x; run.player.pos.y = (npc.pos ? npc.pos.y : npc.y) + 8; return true; })()`);
-  if (goToNpc("Trainer")) {
-    frames(2); press("F");
-    for (let i = 0; i < 12; i++) press("F");
-    snap("training opened?");
-    press("S"); press("Enter"); press("Escape"); snap("training closed");
-  } else trace.push({ label: "no trainer found" });
   ev(`(() => {
     const house = overworlds.flatMap((o) => o.houses).find((h) => h.npcs.some((n) => n instanceof Shopkeeper));
     if (house) run.enterHouse(house);

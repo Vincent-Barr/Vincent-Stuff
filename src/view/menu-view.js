@@ -11,6 +11,13 @@ const MODEL_CARD = { w: 270, h: 340 };
 const CLASS_CARD = { w: 300, h: 400 };
 const MODEL_PREVIEW_SCALE = 6;
 
+// What each element does to enemies, shown at the bottom of the class cards.
+const CLASS_BLURBS = Object.freeze({
+  Fire: "Burns enemies over time",
+  Ice: "Slows enemies down",
+  Mind: "Stuns enemies"
+});
+
 // What a full charge does for each wand, shown on the class cards.
 const CHARGE_BLURB = {
   power: "Charge: a huge fireball",
@@ -256,7 +263,7 @@ function drawClassMenu(game) {
     textStyle(BOLD);
     textSize(15);
     fill(255, 255, 255, selected ? 255 : 160);
-    text(getClassStatLine(mageClass), 0, 182);
+    text(CLASS_BLURBS[mageClass] || "", 0, 182);
     endMenuCard();
   });
   drawMenuHints(accentOfHighlighted);

@@ -148,6 +148,14 @@ class EditorSessionToolsMethods {
   toggleStage(index) {
     this.stages[index] = !this.stages[index];
   }
+
+  // The music button: the next (step 1) or previous (step -1) choice, kept for next time.
+  cycleMusic(step) {
+    const choices = editorMusicChoices();
+    const at = Math.max(0, choices.indexOf(this.musicId));
+    this.musicId = choices[(at + step + choices.length) % choices.length];
+    saveEditorMusic(this.storage, this.musicId);
+  }
 }
 
 addEditorSessionMethods(EditorSessionToolsMethods);

@@ -396,132 +396,36 @@ describe("Player falling into pits", function () {
 
 
 // ===== from player-stats.spec.js =====
-describe("getStatsForClass", () => {
-  it("gives the base stats when there is no class", () => {
-    expect(getStatsForClass(null)).toEqual({ ...BASE_STATS });
-  });
-
-  it("gives the Fire mage extra resolve only", () => {
-    const stats = getStatsForClass("Fire");
-    expect(stats.resolve).toBeGreaterThan(BASE_STATS.resolve);
-    expect(stats.constitution).toBe(BASE_STATS.constitution);
-    expect(stats.intelligence).toBe(BASE_STATS.intelligence);
-  });
-
-  it("gives the Ice mage extra constitution only", () => {
-    const stats = getStatsForClass("Ice");
-    expect(stats.constitution).toBeGreaterThan(BASE_STATS.constitution);
-    expect(stats.resolve).toBe(BASE_STATS.resolve);
-    expect(stats.intelligence).toBe(BASE_STATS.intelligence);
-  });
-
-  it("gives the Mind mage extra intelligence only", () => {
-    const stats = getStatsForClass("Mind");
-    expect(stats.intelligence).toBeGreaterThan(BASE_STATS.intelligence);
-    expect(stats.resolve).toBe(BASE_STATS.resolve);
-    expect(stats.constitution).toBe(BASE_STATS.constitution);
-  });
-
-  it("keeps health and speed the same for every class", () => {
-    for (const mageClass of MAGE_CLASSES) {
-      const stats = getStatsForClass(mageClass);
-      expect(stats.health).toBe(BASE_STATS.health);
-      expect(stats.speed).toBe(BASE_STATS.speed);
+describe("Player health, speed and damage", () => {
+  it("starts with the base health and speed, whatever the class", () => {
+    for (const mageClass of ELEMENTS) {
+      const player = new Player(0, 0, mageClass);
+      expect(player.maxHealth).toBe(BASE_HEALTH);
+      expect(player.health).toBe(BASE_HEALTH);
+      expect(player.speed).toBe(BASE_SPEED);
     }
   });
 
-  it("falls back to the base stats for an unknown class", () => {
-    expect(getStatsForClass("Wind")).toEqual(getStatsForClass(null));
+  it("has more max health from heart berries, and starts at full health with them", () => {
+    const profile = new Profile();
+    profile.addHeartBerry();
+    const player = new Player(0, 0, "Fire", "Tall", undefined, profile);
+    expect(player.maxHealth).toBe(BASE_HEALTH + HEART_HEALTH);
+    expect(player.health).toBe(player.maxHealth);
   });
 
-  it("returns a new object each time, so changing one does not affect the base", () => {
-    const classResolve = getStatsForClass("Fire").resolve;
-    const baseResolve = BASE_STATS.resolve;
-    const a = getStatsForClass("Fire");
-    a.resolve = 99;
-    expect(getStatsForClass("Fire").resolve).toBe(classResolve);
-    expect(BASE_STATS.resolve).toBe(baseResolve);
-  });
-});
-
-describe("ELEMENT_STAT", () => {
-  it("maps each element to the stat that scales its damage", () => {
-    expect(ELEMENT_STAT.Fire).toBe("resolve");
-    expect(ELEMENT_STAT.Ice).toBe("constitution");
-    expect(ELEMENT_STAT.Mind).toBe("intelligence");
-  });
-
-  it("has a stat for every mage class", () => {
-    for (const mageClass of MAGE_CLASSES) {
-      expect(BASE_STATS[ELEMENT_STAT[mageClass]]).toBeDefined();
-    }
-  });
-});
-
-describe("scaleDamage", () => {
-  it("does not change damage when the matching stat is 1", () => {
-    expect(scaleDamage(1, "Fire", { resolve: 1, constitution: 1, intelligence: 1 })).toBe(1);
-  });
-
-  it("adds DAMAGE_PER_STAT_POINT of base damage per stat point above 1", () => {
-    const stats = { ...BASE_STATS, resolve: 3 };
-    expect(scaleDamage(1, "Fire", stats)).toBeCloseTo(1 + 2 * DAMAGE_PER_STAT_POINT);
-    expect(scaleDamage(2, "Fire", stats)).toBeCloseTo(2 * (1 + 2 * DAMAGE_PER_STAT_POINT));
-  });
-
-  it("uses the stat that matches the element", () => {
-    const stats = { ...BASE_STATS, resolve: 5, constitution: 1, intelligence: 3 };
-    expect(scaleDamage(1, "Fire", stats)).toBeCloseTo(1 + 4 * DAMAGE_PER_STAT_POINT);
-    expect(scaleDamage(1, "Ice", stats)).toBeCloseTo(1);
-    expect(scaleDamage(1, "Mind", stats)).toBeCloseTo(1 + 2 * DAMAGE_PER_STAT_POINT);
-  });
-
-  it("does not scale an unknown or missing element", () => {
-    const stats = { ...BASE_STATS, resolve: 5 };
-    expect(scaleDamage(1, "Wind", stats)).toBe(1);
-    expect(scaleDamage(1, null, stats)).toBe(1);
-  });
-
-  it("returns zero for zero base damage", () => {
-    expect(scaleDamage(0, "Fire", getStatsForClass("Fire"))).toBe(0);
-  });
-});
-
-describe("Player stats", () => {
-  it("takes max health and speed from the stats", () => {
+  it("deals the weapon's damage as it is, for every class and element", () => {
     const player = new Player(0, 0, "Fire");
-    expect(player.maxHealth).toBe(player.stats.health);
-    expect(player.health).toBe(player.stats.health);
-    expect(player.speed).toBe(player.stats.speed);
+    expect(player.getDamage(2, "Fire")).toBe(2);
+    expect(player.getDamage(2, "Ice")).toBe(2);
+    expect(player.getDamage(2, null)).toBe(2);
   });
 
-  it("builds its base stats from its class", () => {
-    expect(new Player(0, 0, "Ice").baseStats.constitution).toBe(getStatsForClass("Ice").constitution);
-    expect(new Player(0, 0, "Mind").baseStats.intelligence).toBe(getStatsForClass("Mind").intelligence);
-  });
-
-  it("does not share its stats object with other players", () => {
-    const a = new Player(0, 0, "Fire");
-    const b = new Player(0, 0, "Fire");
-    a.baseStats.resolve = 99;
-    expect(b.baseStats.resolve).toBe(getStatsForClass("Fire").resolve);
-  });
-
-  it("scales damage by the matching stat", () => {
-    const player = new Player(0, 0, "Fire");
-    // every point of resolve above the base adds a little, then the class-match bonus applies.
-    const points = player.stats.resolve - BASE_STATS.resolve;
-    expect(player.getDamage(1, "Fire")).toBeCloseTo((1 + points * DAMAGE_PER_STAT_POINT) * CLASS_DAMAGE_BONUS);
-    expect(player.getDamage(1, "Ice")).toBeCloseTo(1);
-  });
-
-  it("fires projectiles with damage scaled to its class", () => {
-    const fire = new Player(0, 0, "Fire").fire(new p5.Vector(1, 0));
-    const ice = new Player(0, 0, "Ice").fire(new p5.Vector(1, 0));
+  it("fires projectiles with the weapon's own damage, whatever the class", () => {
     const base = WEAPON_DEFS.Fireballer.options.damage; // all three starters hit for the same
-    const points = new Player(0, 0, "Fire").stats.resolve - BASE_STATS.resolve;
-    expect(fire.damage).toBeCloseTo(base * (1 + points * DAMAGE_PER_STAT_POINT) * CLASS_DAMAGE_BONUS);
-    expect(ice.damage).toBeCloseTo(base * (1 + points * DAMAGE_PER_STAT_POINT) * CLASS_DAMAGE_BONUS);
+    for (const mageClass of ELEMENTS) {
+      expect(new Player(0, 0, mageClass).fire(new p5.Vector(1, 0)).damage).toBeCloseTo(base);
+    }
   });
 });
 

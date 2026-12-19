@@ -163,3 +163,197 @@ describe("Run sounds", function () {
     expect(run.sounds).toContain("hurt");
   });
 });
+
+describe("GameAudio music tracks", function () {
+  // A stand-in for the browser's Audio that, like the real one, says when it can play or has failed.
+  let made;
+  let settings;
+  let audio;
+
+  function fakeSound(path) {
+    const listeners = {};
+    const sound = {
+      path,
+      volume: 1,
+      loop: false,
+      paused: true,
+      currentTime: 7,
+      addEventListener(name, callback) {
+        listeners[name] = callback;
+      },
+      fire(name) {
+        listeners[name]();
+      },
+      play() {
+        this.paused = false;
+        return Promise.resolve();
+      },
+      pause() {
+        this.paused = true;
+      }
+    };
+    made.push(sound);
+    return sound;
+  }
+  const loaded = (sound) => sound.fire("canplay");
+  const soundFor = (id) => made.find((sound) => sound.path === MUSIC_TRACKS[id].file);
+  const frames = (n) => {
+    for (let i = 0; i < n; i++) audio.tick();
+  };
+
+  beforeEach(function () {
+    made = [];
+    settings = { ...DEFAULT_SETTINGS, musicVolume: 0.8 };
+    audio = new GameAudio(settings, fakeSound);
+  });
+
+  it("plays the file of the track it is asked for, looped, once the file has loaded", function () {
+    audio.setMusicTrack("title");
+    audio.playMusic();
+    expect(made.length).toBe(1);
+    expect(made[0].path).toBe(MUSIC_TRACKS.title.file);
+    expect(made[0].loop).toBe(true);
+    expect(made[0].paused).toBe(true); // still loading
+    loaded(made[0]);
+    audio.tick();
+    expect(made[0].paused).toBe(false);
+    expect(made[0].volume).toBeCloseTo(0.8);
+    expect(audio.currentTrackId).toBe("title");
+  });
+
+  it("plays the default loop when no track has been asked for", function () {
+    audio.playMusic();
+    expect(made[0].path).toBe(MUSIC_TRACKS[FALLBACK_MUSIC_TRACK].file);
+  });
+
+  it("keeps the old piece playing until the new one has loaded, then fades from one to the other", function () {
+    audio.setMusicTrack("title");
+    audio.playMusic();
+    loaded(made[0]);
+    audio.tick();
+    audio.setMusicTrack("dungeon");
+    frames(5);
+    const title = soundFor("title");
+    const dungeon = soundFor("dungeon");
+    expect(audio.currentTrackId).toBe("title"); // the new file is still loading
+    expect(title.paused).toBe(false);
+
+    loaded(dungeon);
+    audio.tick();
+    expect(audio.currentTrackId).toBe("dungeon");
+    expect(dungeon.paused).toBe(false);
+    frames(MUSIC_FADE_FRAMES / 2);
+    expect(dungeon.volume).toBeGreaterThan(0);
+    expect(dungeon.volume).toBeLessThan(0.8);
+    expect(title.volume).toBeGreaterThan(0);
+    expect(title.volume).toBeLessThan(0.8);
+    expect(title.paused).toBe(false);
+    frames(MUSIC_FADE_FRAMES);
+    expect(dungeon.volume).toBeCloseTo(0.8);
+    expect(title.volume).toBe(0);
+    expect(title.paused).toBe(true); // faded out, so stopped
+  });
+
+  it("carries on from where a piece was left when it comes back, with the same sound", function () {
+    audio.setMusicTrack("title");
+    audio.playMusic();
+    loaded(made[0]);
+    frames(2);
+    audio.setMusicTrack("dungeon");
+    audio.tick();
+    loaded(soundFor("dungeon"));
+    frames(MUSIC_FADE_FRAMES + 2);
+    soundFor("title").currentTime = 42;
+    audio.setMusicTrack("title");
+    frames(2);
+    expect(made.filter((sound) => sound.path === MUSIC_TRACKS.title.file).length).toBe(1);
+    expect(soundFor("title").currentTime).toBe(42);
+    expect(audio.currentTrackId).toBe("title");
+  });
+
+  it("starts a track marked restart from the beginning each time", function () {
+    audio.setMusicTrack("boss");
+    audio.playMusic();
+    loaded(soundFor("boss"));
+    audio.tick();
+    expect(soundFor("boss").currentTime).toBe(0);
+    soundFor("boss").currentTime = 30;
+    audio.setMusicTrack("dungeon");
+    audio.tick();
+    loaded(soundFor("dungeon"));
+    frames(MUSIC_FADE_FRAMES + 2);
+    audio.setMusicTrack("boss");
+    frames(2);
+    expect(soundFor("boss").currentTime).toBe(0);
+  });
+
+  it("notes a file that will not load, so the game can pick another track", function () {
+    audio.setMusicTrack("dungeon-cave");
+    audio.playMusic();
+    expect(audio.unavailable.has("dungeon-cave")).toBe(false);
+    soundFor("dungeon-cave").fire("error");
+    expect(audio.unavailable.has("dungeon-cave")).toBe(true);
+    expect(audio.currentTrackId).toBe(null); // nothing was playing yet
+  });
+
+  it("goes on with the old piece when the new one's file is missing", function () {
+    audio.setMusicTrack("title");
+    audio.playMusic();
+    loaded(made[0]);
+    audio.tick();
+    audio.setMusicTrack("dungeon-cave");
+    frames(3);
+    soundFor("dungeon-cave").fire("error");
+    frames(3);
+    expect(audio.currentTrackId).toBe("title");
+    expect(soundFor("title").paused).toBe(false);
+    expect(soundFor("title").volume).toBeCloseTo(0.8);
+  });
+
+  it("fades out to silence, and a key press does not bring the music back", function () {
+    audio.setMusicTrack("title");
+    audio.playMusic();
+    loaded(made[0]);
+    audio.tick();
+    audio.setMusicTrack(null);
+    frames(MUSIC_FADE_FRAMES + 2);
+    expect(made[0].paused).toBe(true);
+    audio.retryMusic();
+    expect(made[0].paused).toBe(true);
+    expect(made.length).toBe(1);
+  });
+
+  it("pauses every piece, and plays the current one again on resume", function () {
+    audio.setMusicTrack("title");
+    audio.setMusicPlaying(true);
+    loaded(made[0]);
+    audio.tick();
+    audio.setMusicPlaying(false);
+    expect(made[0].paused).toBe(true);
+    audio.setMusicPlaying(true);
+    expect(made[0].paused).toBe(false);
+    frames(MUSIC_FADE_FRAMES);
+    expect(made[0].volume).toBeCloseTo(0.8);
+  });
+
+  it("puts a changed volume to use on every piece at once", function () {
+    audio.setMusicTrack("title");
+    audio.playMusic();
+    loaded(made[0]);
+    frames(2);
+    audio.setMusicTrack("dungeon");
+    audio.tick();
+    loaded(soundFor("dungeon"));
+    frames(MUSIC_FADE_FRAMES + 2);
+    settings.musicVolume = 0.4;
+    audio.applyVolume();
+    expect(soundFor("dungeon").volume).toBeCloseTo(0.4);
+    expect(soundFor("title").volume).toBe(0);
+  });
+
+  it("ignores a track id it does not have", function () {
+    audio.setMusicTrack("no-such-track");
+    expect(audio.playMusic()).toBe(false);
+    expect(made.length).toBe(0);
+  });
+});

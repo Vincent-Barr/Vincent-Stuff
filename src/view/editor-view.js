@@ -46,7 +46,8 @@ function drawEditorScreen(session, pointer) {
   text(editor.rows + " tall", 942, 28);
   textAlign(LEFT, TOP);
   textSize(16);
-  text("Use in dungeons:", 1056, 308);
+  text("Use in dungeons:", 1056, 344);
+  text("Music:", 1056, 598);
   if (session.isDirty()) {
     fill(PALETTE.prompt);
     textAlign(RIGHT, CENTER);

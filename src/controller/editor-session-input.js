@@ -10,7 +10,11 @@ class EditorSessionInputMethods {
       this.nameFocused = false;
       this.nameSelected = false;
     }
-    if (id === "test-loadout") {
+    if (id === "music-prev") {
+      this.cycleMusic(-1);
+    } else if (id === "music" || id === "music-next") {
+      this.cycleMusic(1);
+    } else if (id === "test-loadout") {
       this.openTestLoadout();
     } else if (id === "test-loadout-close") {
       this.closeTestLoadout();

@@ -338,7 +338,7 @@ describe("Enemy type table", function () {
   });
 
   it("keeps the Bouncer slower than the player", function () {
-    expect(ENEMY_TYPES.Bouncer.speed).toBeLessThan(BASE_STATS.speed);
+    expect(ENEMY_TYPES.Bouncer.speed).toBeLessThan(BASE_SPEED);
   });
 
   it("makes the Ghoul slower and tougher than the Jelly", function () {

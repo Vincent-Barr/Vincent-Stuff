@@ -146,18 +146,6 @@ class Armor extends Item {
     const defense = options.defense === undefined ? 0 : options.defense;
     requireNonNegativeNumber(defense, "defense");
     this.defense = defense;
-    // Stats this armor adds while it is worn, like { resolve: 1 }. The names are the stats in
-    // player-stats.js (BASE_STATS); the player adds them up (see applyStatBonuses).
-    const statBonuses = options.statBonuses === undefined ? {} : options.statBonuses;
-    if (statBonuses === null || typeof statBonuses !== "object" || Array.isArray(statBonuses)) {
-      throw new TypeError("statBonuses must be an object like { resolve: 1 }");
-    }
-    for (const [statName, amount] of Object.entries(statBonuses)) {
-      if (!Number.isFinite(amount)) {
-        throw new TypeError("the " + statName + " bonus must be a number");
-      }
-    }
-    this.statBonuses = Object.freeze({ ...statBonuses });
   }
 }
 
@@ -189,6 +177,38 @@ class Consumable extends Item {
       return false;
     }
     target.health = Math.min(target.maxHealth, target.health + this.healthRestore);
+    return true;
+  }
+}
+
+// A heart berry makes max health bigger for good. It never goes in the bag: picking one up gives it to
+// the player's profile at once (see pickupItemDrops), so a death before a checkpoint cannot take it. A
+// regular berry is one new heart, and BERRIES_PER_HEART small ones make one (see Profile).
+class HeartBerry extends Item {
+  // options.small is true for a small berry. options.sourceKey names a fixed source, like "boss:MossWyrm";
+  // the profile remembers it, so that source gives its berry only once.
+  constructor(options = {}) {
+    const small = options.small === true;
+    super({
+      id: small ? "small-heart-berry" : "heart-berry",
+      name: small ? "Small Heart Berry" : "Heart Berry",
+      maxStackSize: 1,
+      description: small ? "Four of these make a new heart." : "Makes a new heart."
+    });
+    this.small = small;
+    this.sourceKey = typeof options.sourceKey === "string" && options.sourceKey !== "" ? options.sourceKey : null;
+  }
+
+  // Gives the berry to a profile. Returns true when it counted, false when its source was found before.
+  giveTo(profile) {
+    if (this.sourceKey !== null && !profile.claimBerry(this.sourceKey)) {
+      return false;
+    }
+    if (this.small) {
+      profile.addSmallBerry();
+    } else {
+      profile.addHeartBerry();
+    }
     return true;
   }
 }

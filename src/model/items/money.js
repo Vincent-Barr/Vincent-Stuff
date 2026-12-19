@@ -229,6 +229,21 @@ function dropGearFor(enemy, depth, rng = Math.random, room = null) {
   return [makeChoiceDrop(center.x - half, center.y - half, weapon)];
 }
 
+// The regular heart berry a boss leaves behind. Each kind of boss gives its berry only once for the whole
+// save: the profile remembers, and a boss whose berry was found leaves nothing. [] for anything else.
+function dropHeartBerryFor(enemy, room, profile) {
+  if (!enemy.type.boss || enemy.fell) {
+    return [];
+  }
+  const sourceKey = "boss:" + enemy.typeName;
+  if (profile.hasFoundBerry(sourceKey)) {
+    return [];
+  }
+  const center = dropPoint(enemy, room);
+  const half = ITEM_DROP_SIZE / 2;
+  return [new ItemDrop(center.x - half, center.y - half, new HeartBerry({ sourceKey }))];
+}
+
 // Makes drops for the given money ids (a list from makeChange), all starting in the air on the point
 // (cx, cy) and tossed out in different directions. One piece goes straight up and lands in place.
 function tossMoney(ids, cx, cy, rng = Math.random, startHeight = MONEY_START_HEIGHT) {

@@ -23,16 +23,16 @@ describe("Profile", function () {
     expect(profile.unlockedSkills).toEqual(["dash"]);
     expect(profile.equippedSkill).toBe("dash");
     expect(profile.wins).toBe(0);
-    expect(profile.totalLevels).toBe(0);
-    expect(Object.keys(profile.statLevels)).toEqual(Object.keys(BASE_STATS));
-    expect(Object.values(profile.statLevels).every((level) => level === 0)).toBe(true);
+    expect(profile.bonusHearts).toBe(0);
+    expect(profile.smallBerries).toBe(0);
+    expect(profile.bonusHealth).toBe(0);
   });
 
   it("is not shared between profiles", function () {
-    profile.raiseStat("resolve");
+    profile.addHeartBerry();
     profile.unlockSkill("flash");
     const other = new Profile();
-    expect(other.statLevels.resolve).toBe(0);
+    expect(other.bonusHearts).toBe(0);
     expect(other.unlockedSkills).toEqual(["dash"]);
   });
 
@@ -61,19 +61,23 @@ describe("Profile", function () {
     });
   });
 
-  describe("stat levels", function () {
-    it("go up one at a time and add up to the overall level", function () {
-      expect(profile.raiseStat("resolve")).toBe(1);
-      expect(profile.raiseStat("resolve")).toBe(2);
-      expect(profile.raiseStat("health")).toBe(1);
-      expect(profile.statLevels.resolve).toBe(2);
-      expect(profile.totalLevels).toBe(3);
+  describe("heart berries", function () {
+    it("a regular berry makes one new heart", function () {
+      expect(profile.addHeartBerry()).toBe(1);
+      expect(profile.addHeartBerry()).toBe(2);
+      expect(profile.bonusHearts).toBe(2);
+      expect(profile.bonusHealth).toBe(2 * HEART_HEALTH);
     });
 
-    it("cannot be raised for a stat that does not exist, or one every object has", function () {
-      expect(() => profile.raiseStat("luck")).toThrowError(RangeError);
-      expect(() => profile.raiseStat("toString")).toThrowError(RangeError);
-      expect(profile.totalLevels).toBe(0);
+    it("four small berries make one new heart", function () {
+      for (let i = 1; i < BERRIES_PER_HEART; i++) {
+        expect(profile.addSmallBerry()).toBe(false);
+      }
+      expect(profile.bonusHearts).toBe(0);
+      expect(profile.smallBerries).toBe(BERRIES_PER_HEART - 1);
+      expect(profile.addSmallBerry()).toBe(true);
+      expect(profile.bonusHearts).toBe(1);
+      expect(profile.smallBerries).toBe(0);
     });
   });
 
@@ -120,7 +124,7 @@ describe("Profile", function () {
       profile.onChange = (p) => seen.push(p);
       profile.gainXp(10);
       profile.spendXp(5);
-      profile.raiseStat("speed");
+      profile.addHeartBerry();
       profile.addSkillPoints(1);
       profile.spendSkillPoint();
       profile.unlockSkill("flash");
@@ -148,17 +152,18 @@ describe("Profile", function () {
   describe("winning the game", function () {
     beforeEach(function () {
       profile.gainXp(120);
-      profile.raiseStat("resolve");
-      profile.raiseStat("health");
+      profile.addHeartBerry();
+      profile.addHeartBerry();
       profile.addSkillPoints(2);
       profile.unlockSkill("flash");
       profile.equipSkill("flash");
     });
 
-    it("wipes experience, levels and skills", function () {
+    it("wipes experience, hearts and skills", function () {
       profile.resetAfterWin();
       expect(profile.xp).toBe(0);
-      expect(profile.totalLevels).toBe(0);
+      expect(profile.bonusHearts).toBe(0);
+      expect(profile.smallBerries).toBe(0);
       expect(profile.skillPoints).toBe(0);
       expect(profile.unlockedSkills).toEqual(["dash"]); // back to the starting skill
       expect(profile.equippedSkill).toBe("dash");
@@ -173,7 +178,7 @@ describe("Profile", function () {
 
     it("leaves the profile working afterwards", function () {
       profile.resetAfterWin();
-      expect(profile.raiseStat("resolve")).toBe(1);
+      expect(profile.addHeartBerry()).toBe(1);
       expect(profile.unlockSkill("flash")).toBe(true);
     });
   });
@@ -183,16 +188,16 @@ describe("Profile saving", function () {
   function busyProfile() {
     const profile = new Profile();
     profile.gainXp(250);
-    profile.raiseStat("resolve");
-    profile.raiseStat("resolve");
-    profile.raiseStat("speed");
+    profile.addHeartBerry();
+    profile.addHeartBerry();
+    profile.addHeartBerry();
     profile.addSkillPoints(3);
     profile.unlockSkill("flash");
     profile.unlockSkill("drill");
     profile.equipSkill("drill");
     profile.resetAfterWin();
     profile.gainXp(75);
-    profile.raiseStat("health");
+    profile.addHeartBerry();
     profile.unlockSkill("flash");
     profile.equipSkill("flash");
     return profile;
@@ -204,7 +209,7 @@ describe("Profile saving", function () {
     expect(copy.toJSON()).toEqual(original.toJSON());
     expect(copy.xp).toBe(75);
     expect(copy.wins).toBe(1);
-    expect(copy.statLevels.health).toBe(1);
+    expect(copy.bonusHearts).toBe(1);
     expect(copy.equippedSkill).toBe("flash");
   });
 
@@ -246,8 +251,8 @@ describe("Profile saving", function () {
     profile.onChange = () => saveProfile(profile, storage);
     profile.gainXp(40);
     expect(loadProfile(storage).xp).toBe(40);
-    profile.raiseStat("health");
-    expect(loadProfile(storage).statLevels.health).toBe(1);
+    profile.addHeartBerry();
+    expect(loadProfile(storage).bonusHearts).toBe(1);
   });
 
   describe("reading damaged data", function () {
@@ -260,23 +265,21 @@ describe("Profile saving", function () {
     it("replaces a wrong number with 0 and keeps the rest", function () {
       const profile = Profile.fromJSON({
         xp: -5, skillPoints: 2.5, wins: "many",
-        statLevels: { resolve: 3, health: -1, speed: "fast", luck: 9 },
+        bonusHearts: -1, smallBerries: 9,
         unlockedSkills: ["flash"], equippedSkill: "flash"
       });
       expect(profile.xp).toBe(0);
       expect(profile.skillPoints).toBe(0);
       expect(profile.wins).toBe(0);
-      expect(profile.statLevels.resolve).toBe(3);
-      expect(profile.statLevels.health).toBe(0);
-      expect(profile.statLevels.speed).toBe(0);
-      expect(Object.keys(profile.statLevels)).not.toContain("luck");
+      expect(profile.bonusHearts).toBe(0);
+      expect(profile.smallBerries).toBe(BERRIES_PER_HEART - 1); // too many for a heart is kept below one
       expect(profile.equippedSkill).toBe("flash");
     });
 
     it("fills in whatever is missing", function () {
       const profile = Profile.fromJSON({ xp: 12 });
       expect(profile.xp).toBe(12);
-      expect(profile.statLevels.resolve).toBe(0);
+      expect(profile.bonusHearts).toBe(0);
       expect(profile.unlockedSkills).toEqual(["dash"]);
       expect(profile.equippedSkill).toBe("dash");
     });
@@ -306,33 +309,6 @@ describe("Profile saving", function () {
   });
 });
 
-describe("applyStatLevels", function () {
-  const base = { health: 5, speed: 2, resolve: 3, constitution: 1, intelligence: 1 };
-
-  it("adds each stat's level times its bonus per level", function () {
-    const result = applyStatLevels(base, { health: 2, speed: 3, resolve: 1, constitution: 0, intelligence: 4 });
-    expect(result.health).toBe(5 + 2 * STAT_LEVEL_BONUS.health);
-    expect(result.speed).toBeCloseTo(2 + 3 * STAT_LEVEL_BONUS.speed);
-    expect(result.resolve).toBe(3 + STAT_LEVEL_BONUS.resolve);
-    expect(result.constitution).toBe(1);
-    expect(result.intelligence).toBe(1 + 4 * STAT_LEVEL_BONUS.intelligence);
-  });
-
-  it("leaves the stats it was given alone, and skips a stat that does not exist", function () {
-    const result = applyStatLevels(base, { luck: 5, resolve: 1 });
-    expect(base.resolve).toBe(3);
-    expect(Object.keys(result)).not.toContain("luck");
-  });
-
-  it("has a bonus for every stat", function () {
-    expect(Object.keys(STAT_LEVEL_BONUS).sort()).toEqual(Object.keys(BASE_STATS).sort());
-  });
-
-  it("gives speed small steps, so a few levels do not change how the game plays", function () {
-    expect(STAT_LEVEL_BONUS.speed).toBeLessThanOrEqual(0.2);
-  });
-});
-
 describe("a Player with a profile", function () {
   it("has its own new profile when it is not given one", function () {
     const a = new Player(0, 0, "Fire");
@@ -350,43 +326,23 @@ describe("a Player with a profile", function () {
     expect(player.xp).toBe(30);
   });
 
-  it("is stronger for the levels in the profile: class, plus levels, plus armor", function () {
-    const profile = new Profile();
-    profile.raiseStat("resolve");
-    profile.raiseStat("resolve");
-    const player = new Player(0, 0, "Fire", "Tall", undefined, profile);
-    const classAlone = getStatsForClass("Fire").resolve;
-    expect(player.baseStats.resolve).toBe(classAlone);
-    expect(player.stats.resolve).toBe(classAlone + 2 * STAT_LEVEL_BONUS.resolve + 3); // plus levels, plus the set
-  });
-
-  it("scales damage with a level bought", function () {
-    const profile = new Profile();
-    const player = new Player(0, 0, "Fire", "Tall", undefined, profile);
-    const before = player.getDamage(1, "Fire");
-    profile.raiseStat("resolve");
-    expect(player.getDamage(1, "Fire")).toBeCloseTo(
-      before + DAMAGE_PER_STAT_POINT * STAT_LEVEL_BONUS.resolve * CLASS_DAMAGE_BONUS
-    );
-  });
-
-  it("has more health and walks faster as those levels are bought", function () {
+  it("has more max health as heart berries are found, and the damage it deals does not change", function () {
     const profile = new Profile();
     const player = new Player(0, 0, "Fire", "Tall", undefined, profile);
     const health = player.maxHealth;
-    const speed = player.speed;
-    profile.raiseStat("health");
-    profile.raiseStat("speed");
-    expect(player.maxHealth).toBe(health + STAT_LEVEL_BONUS.health);
-    expect(player.speed).toBeCloseTo(speed + STAT_LEVEL_BONUS.speed);
+    const damage = player.getDamage(1, "Fire");
+    profile.addHeartBerry();
+    profile.addHeartBerry();
+    expect(player.maxHealth).toBe(health + 2 * HEART_HEALTH);
+    expect(player.getDamage(1, "Fire")).toBe(damage);
   });
 
-  it("starts at full health, counting the health levels already bought", function () {
+  it("starts at full health, counting the hearts already found", function () {
     const profile = new Profile();
-    profile.raiseStat("health");
-    profile.raiseStat("health");
+    profile.addHeartBerry();
+    profile.addHeartBerry();
     const player = new Player(0, 0, "Fire", "Tall", undefined, profile);
-    expect(player.maxHealth).toBe(BASE_STATS.health + 2 * STAT_LEVEL_BONUS.health);
+    expect(player.maxHealth).toBe(BASE_HEALTH + 2 * HEART_HEALTH);
     expect(player.health).toBe(player.maxHealth);
   });
 
@@ -394,10 +350,10 @@ describe("a Player with a profile", function () {
     const profile = new Profile();
     const first = new Player(0, 0, "Fire", "Tall", undefined, profile);
     first.gainXp(80);
-    profile.raiseStat("intelligence");
+    profile.addHeartBerry();
     const second = new Player(0, 0, "Ice", "Short", undefined, profile);
     expect(second.xp).toBe(80);
-    expect(second.stats.intelligence).toBe(getStatsForClass("Ice").intelligence + STAT_LEVEL_BONUS.intelligence);
+    expect(second.maxHealth).toBe(BASE_HEALTH + HEART_HEALTH);
   });
 });
 
@@ -432,17 +388,17 @@ describe("a Run with a profile", function () {
     expect(loadProfile(storage).xp).toBe(xpForEnemy(enemy));
   });
 
-  it("keeps experience, levels and skills into the next run, and not gold or gear", function () {
+  it("keeps experience, hearts and skills into the next run, and not gold or gear", function () {
     const profile = new Profile();
     const first = makeRun(profile);
     first.player.gainXp(60);
-    profile.raiseStat("resolve");
+    profile.addHeartBerry();
     profile.unlockSkill("flash");
     first.player.inventory.add(new Gold(), 200);
     first.player.inventory.add(createCatalogItem("HealthPotion"));
     const second = makeRun(profile);
     expect(second.player.xp).toBe(60);
-    expect(second.player.profile.statLevels.resolve).toBe(1);
+    expect(second.player.profile.bonusHearts).toBe(1);
     expect(second.player.profile.hasSkill("flash")).toBe(true);
     expect(second.player.inventory.gold).toBe(0);
     expect(second.player.inventory.quantityOf("health-potion")).toBe(0);

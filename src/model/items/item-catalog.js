@@ -65,8 +65,7 @@ const ITEM_CATALOG = Object.freeze({
       id: "ember-hat",
       name: "Ember Hat",
       defense: 1,
-      statBonuses: { resolve: 1 },
-      description: "The Fire mage's starting hat."
+      description: "The Fire mage's hat."
     })
   },
   EmberRobe: {
@@ -75,8 +74,7 @@ const ITEM_CATALOG = Object.freeze({
       id: "ember-robe",
       name: "Ember Robe",
       defense: 1,
-      statBonuses: { resolve: 1 },
-      description: "The Fire mage's starting robe."
+      description: "The Fire mage's robe."
     })
   },
   EmberLeggings: {
@@ -85,8 +83,7 @@ const ITEM_CATALOG = Object.freeze({
       id: "ember-leggings",
       name: "Ember Leggings",
       defense: 1,
-      statBonuses: { resolve: 1 },
-      description: "The Fire mage's starting leggings."
+      description: "The Fire mage's leggings."
     })
   },
   FrostHat: {
@@ -95,8 +92,7 @@ const ITEM_CATALOG = Object.freeze({
       id: "frost-hat",
       name: "Frost Hat",
       defense: 1,
-      statBonuses: { constitution: 1 },
-      description: "The Ice mage's starting hat."
+      description: "The Ice mage's hat."
     })
   },
   FrostRobe: {
@@ -105,8 +101,7 @@ const ITEM_CATALOG = Object.freeze({
       id: "frost-robe",
       name: "Frost Robe",
       defense: 1,
-      statBonuses: { constitution: 1 },
-      description: "The Ice mage's starting robe."
+      description: "The Ice mage's robe."
     })
   },
   FrostLeggings: {
@@ -115,8 +110,7 @@ const ITEM_CATALOG = Object.freeze({
       id: "frost-leggings",
       name: "Frost Leggings",
       defense: 1,
-      statBonuses: { constitution: 1 },
-      description: "The Ice mage's starting leggings."
+      description: "The Ice mage's leggings."
     })
   },
   DreamHat: {
@@ -125,8 +119,7 @@ const ITEM_CATALOG = Object.freeze({
       id: "dream-hat",
       name: "Dream Hat",
       defense: 1,
-      statBonuses: { intelligence: 1 },
-      description: "The Mind mage's starting hat."
+      description: "The Mind mage's hat."
     })
   },
   DreamRobe: {
@@ -135,8 +128,7 @@ const ITEM_CATALOG = Object.freeze({
       id: "dream-robe",
       name: "Dream Robe",
       defense: 1,
-      statBonuses: { intelligence: 1 },
-      description: "The Mind mage's starting robe."
+      description: "The Mind mage's robe."
     })
   },
   DreamLeggings: {
@@ -145,8 +137,7 @@ const ITEM_CATALOG = Object.freeze({
       id: "dream-leggings",
       name: "Dream Leggings",
       defense: 1,
-      statBonuses: { intelligence: 1 },
-      description: "The Mind mage's starting leggings."
+      description: "The Mind mage's leggings."
     })
   },
   DefaultSword: { price: 300, make: () => createWeapon("DefaultSword") },
@@ -179,25 +170,4 @@ function catalogPriceOf(item) {
     }
   }
   return catalogPricesById.has(item.id) ? catalogPricesById.get(item.id) : null;
-}
-
-// The hat, robe and leggings each class starts the run wearing, as names in ITEM_CATALOG.
-const STARTING_ARMOR = Object.freeze({
-  Fire: Object.freeze(["EmberHat", "EmberRobe", "EmberLeggings"]),
-  Ice: Object.freeze(["FrostHat", "FrostRobe", "FrostLeggings"]),
-  Mind: Object.freeze(["DreamHat", "DreamRobe", "DreamLeggings"])
-});
-
-// Puts a class's starting armor on the player. A player with no class (or an unknown one) gets
-// nothing. Like the starting weapons, each piece is added to the bag and then equipped.
-function giveStartingArmor(inventory, mageClass) {
-  const names = STARTING_ARMOR[mageClass];
-  if (names === undefined) {
-    return;
-  }
-  for (const name of names) {
-    const piece = createCatalogItem(name);
-    inventory.add(piece);
-    inventory.equip(piece);
-  }
 }

@@ -1,5 +1,5 @@
-// The profile: what the player keeps from one run to the next. Experience points, the levels
-// bought in each stat, skills and skill points stay through dying, restarting and Continue, and are
+// The profile: what the player keeps from one run to the next. Experience points, heart berries,
+// skills and skill points stay through dying, restarting and Continue, and are
 // wiped by New Run on the title screen (reset) and by winning (resetAfterWin). Gold, weapons and gear are not
 // here: they belong to one run.
 // No p5 drawing calls and no direct use of the browser, so Jasmine can test it. Saving takes a
@@ -21,10 +21,9 @@ const STARTING_SKILL = "dash";
 class Profile {
   constructor() {
     this.xp = 0; // experience points not spent yet
-    this.statLevels = {}; // levels bought in each stat, by stat name. Starts at 0 for every stat
-    for (const statName of Object.keys(BASE_STATS)) {
-      this.statLevels[statName] = 0;
-    }
+    this.bonusHearts = 0; // hearts added to max health by heart berries
+    this.smallBerries = 0; // small heart berries toward the next heart, 0 to BERRIES_PER_HEART - 1
+    this.foundBerries = []; // keys of the berries found at a fixed source (like a boss), so each is found only once
     this.skillPoints = 0; // points not spent yet, from treasure chests
     this.unlockedSkills = [STARTING_SKILL]; // ids of the skills the player has, in the order they got them
     this.equippedSkill = STARTING_SKILL; // the id of the skill the E key uses, or null for none
@@ -62,20 +61,42 @@ class Profile {
     return true;
   }
 
-  // Raises a stat by one level and returns its new level. This does not charge anything: whoever
-  // sells the level takes the experience first (see spendXp).
-  raiseStat(statName) {
-    if (!Object.prototype.hasOwnProperty.call(this.statLevels, statName)) {
-      throw new RangeError("unknown stat: " + statName);
-    }
-    this.statLevels[statName]++;
+  // A regular-sized heart berry: one new heart. Returns the bonus hearts the player has now.
+  addHeartBerry() {
+    this.bonusHearts++;
     this._changed();
-    return this.statLevels[statName];
+    return this.bonusHearts;
   }
 
-  // The player's overall level: every level bought in every stat, added up.
-  get totalLevels() {
-    return Object.values(this.statLevels).reduce((sum, level) => sum + level, 0);
+  // A small heart berry. Four of them make one new heart. Returns true when this one finished a heart.
+  addSmallBerry() {
+    this.smallBerries++;
+    const madeHeart = this.smallBerries >= BERRIES_PER_HEART;
+    if (madeHeart) {
+      this.smallBerries = 0;
+      this.bonusHearts++;
+    }
+    this._changed();
+    return madeHeart;
+  }
+
+  hasFoundBerry(sourceKey) {
+    return this.foundBerries.includes(sourceKey);
+  }
+
+  // Marks a berry source as found. Returns false when it already was, and changes nothing.
+  claimBerry(sourceKey) {
+    if (typeof sourceKey !== "string" || sourceKey === "" || this.hasFoundBerry(sourceKey)) {
+      return false;
+    }
+    this.foundBerries.push(sourceKey);
+    this._changed();
+    return true;
+  }
+
+  // The extra max health the berries have given, in health points.
+  get bonusHealth() {
+    return this.bonusHearts * HEART_HEALTH;
   }
 
   addSkillPoints(amount) {
@@ -128,11 +149,13 @@ class Profile {
     this.reset();
   }
 
-  // Back to a new player's experience, levels and skills (New Run). Only the count of wins is kept.
+  // Back to a new player's experience, hearts and skills (New Run). Only the count of wins is kept.
   reset() {
     const fresh = new Profile();
     this.xp = fresh.xp;
-    this.statLevels = fresh.statLevels;
+    this.bonusHearts = fresh.bonusHearts;
+    this.smallBerries = fresh.smallBerries;
+    this.foundBerries = fresh.foundBerries;
     this.skillPoints = fresh.skillPoints;
     this.unlockedSkills = fresh.unlockedSkills;
     this.equippedSkill = fresh.equippedSkill;
@@ -144,7 +167,9 @@ class Profile {
     return {
       version: PROFILE_VERSION,
       xp: this.xp,
-      statLevels: { ...this.statLevels },
+      bonusHearts: this.bonusHearts,
+      smallBerries: this.smallBerries,
+      foundBerries: [...this.foundBerries],
       skillPoints: this.skillPoints,
       unlockedSkills: [...this.unlockedSkills],
       equippedSkill: this.equippedSkill,
@@ -162,9 +187,14 @@ class Profile {
     profile.xp = wholeNumberOrZero(data.xp);
     profile.skillPoints = wholeNumberOrZero(data.skillPoints);
     profile.wins = wholeNumberOrZero(data.wins);
-    const levels = data.statLevels !== null && typeof data.statLevels === "object" ? data.statLevels : {};
-    for (const statName of Object.keys(profile.statLevels)) {
-      profile.statLevels[statName] = wholeNumberOrZero(levels[statName]);
+    profile.bonusHearts = wholeNumberOrZero(data.bonusHearts);
+    profile.smallBerries = Math.min(wholeNumberOrZero(data.smallBerries), BERRIES_PER_HEART - 1);
+    if (Array.isArray(data.foundBerries)) {
+      for (const key of data.foundBerries) {
+        if (typeof key === "string" && key !== "" && !profile.hasFoundBerry(key)) {
+          profile.foundBerries.push(key);
+        }
+      }
     }
     if (Array.isArray(data.unlockedSkills)) {
       for (const skillId of data.unlockedSkills) {

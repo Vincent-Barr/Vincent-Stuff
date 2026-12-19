@@ -43,6 +43,20 @@ Both tools also take `--root <folder>` to run on another copy of the project (fo
 
 New spec files are picked up automatically: just name them `spec/<name>.spec.js`.
 
+## Music
+
+Each place and moment in the game can have its own music: the title screen, each overworld, each kind of dungeon
+room (start, normal, key, chest, boss, cave), each boss, the final room and the room editor. Drop music files in
+`assets/music/` (the file names are listed in `assets/music/README.md`) and they play where they belong, with a
+fade from one piece to the next. A missing file is skipped, so you can add pieces one at a time; until then the
+original loop plays everywhere.
+
+What plays where is a table in `src/model/music/music-tracks.js`: add a track and one line to say where it plays,
+as specific as one boss or one kind of room in one dungeon. The room editor has its own music button (under the
+dungeon check boxes): it steps through the editor theme, every track in the game and Off, and remembers the choice.
+The rules that pick the track are in `src/model/music/music-context.js`; the fading is in `GameAudio`
+(`src/view/audio.js`).
+
 ## Layout
 
 - `src/model/`: game state and rules. Should not draw or read input, and should not use anything from `view/` or `controller/`. Subfolders:
@@ -55,6 +69,7 @@ New spec files are picked up automatically: just name them `spec/<name>.spec.js`
   - `rooms/`: room classes, tiles, houses, lighting and room decoration. Pre-made rooms: what a template's characters mean (`room-chars.js`), parsing (`room-template-parse.js`), checking (`room-template-validation.js`) and the `TemplateRoom` class (`template-room.js`). The drawings are in `rooms/templates/`, split into parts and joined by `room-templates.js` (the join order is fixed: see the comment there).
   - `world/`: the overworlds (`overworld-map.js` joins `overworld-first-meadow/autumn-hollow/ashen-peak.js` and the NPC talk in `overworld-story.js`), dungeon generation and definitions, hazards, area themes, camera.
   - `npcs/`: NPCs, dialogue, shopkeepers and trainers.
+  - `music/`: which music plays where: the track table and the rules that pick a track for the situation the game is in.
   - `menus/`: the menu model and the shop, training and skill-choice menus.
   - `editor/`: the room editor (`room-editor.js` plus `room-editor-history/doors/paint.js`), its help text and custom rooms.
 - `src/view/`: drawing code and art (p5 calls). Enemy art is in `enemy-art-sheets.js`, `enemy-art.js` (the table), `enemy-art-frames.js` and `enemy-art-validation.js`; the room editor's drawing is `editor-view-base/icons/preview/widgets/grid.js` plus `editor-view.js`.

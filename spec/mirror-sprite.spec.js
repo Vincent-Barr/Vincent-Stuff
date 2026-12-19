@@ -53,7 +53,7 @@ describe("Mirror Sprite", () => {
     });
 
     it("is easy to read: its orb is slower than the player", () => {
-      expect(type.attack.speed).toBeLessThan(BASE_STATS.speed);
+      expect(type.attack.speed).toBeLessThan(BASE_SPEED);
     });
 
     it("rejects reflectOnly with no reflect attack, and reflect on a melee attack", () => {

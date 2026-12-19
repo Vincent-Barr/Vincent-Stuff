@@ -562,6 +562,7 @@ class Run {
       room.items.push(...dropMoneyFor(enemy, room)); // coins, ingots and gems for the kill
       player.gainXp(xpForEnemy(enemy)); // experience goes straight to the player
       room.items.push(...dropGearFor(enemy, this.stage + 1, Math.random, room)); // elites and bosses
+      room.items.push(...dropHeartBerryFor(enemy, room, player.profile)); // a boss's heart berry, once
     }
     const inFinalRoom = this.inFinalRoom();
     if (findDeadBosses(dead).some((boss) => !inFinalRoom || boss.typeName === FINAL_BOSS_TYPE)) {

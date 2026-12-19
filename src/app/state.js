@@ -28,7 +28,6 @@ let worldFrame = 0; // frames the world has moved, so animations stop with it
 const inventoryUi = { cursor: 0, drag: null, selection: null, infoLines: [] };
 let resumeInputBlocked = false;
 let activeDialogue;
-let activeTraining; // the training screen, open while the player is buying levels from a trainer (model/menus/training-menu.js)
 let activeShop; // the shop screen, open while the player is buying from a shopkeeper (model/menus/shop-menu.js)
 let activeSkillChoice; // the skill choice screen, open while the player picks a skill from a locked chest (model/menus/skill-choice-menu.js)
 const debugMenu = new DebugMenu(); // F4 or ` (controller/debug-menu.js)

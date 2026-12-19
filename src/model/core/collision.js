@@ -49,6 +49,11 @@ function pickupItemDrops(player, room) {
       drop.heldBack = false; // a dropped item can be picked up once the player has stepped off it
     }
     const overlaps = !player.isDrilling() && horizontalOverlap && overlapsInHeight(player, drop);
+    if (drop.item instanceof HeartBerry && drop.collectible !== false && !drop.heldBack && overlaps) {
+      drop.item.giveTo(player.profile); // a berry goes straight to the profile, not into the bag
+      collected.push(drop);
+      continue;
+    }
     if (drop.collectible === false || drop.heldBack || !overlaps
         || !player.inventory.canAdd(drop.item, drop.quantity)) {
       remaining.push(drop);

@@ -140,10 +140,9 @@ function compareWeapons(candidate, equipped, player = null) {
 
 // Like compareWeapons, for a piece of gear against the one worn in its slot.
 function compareArmor(candidate, equipped) {
-  const list = (piece) => piece === null ? [0, 0, 0, 0, 0] : [piece.defense,
-    ...["resolve", "constitution", "intelligence", "speed"].map((s) => piece.statBonuses[s] || 0)];
+  const list = (piece) => piece === null ? [0] : [piece.defense];
   const old = list(equipped);
-  const labels = ["Defense", "Resolve", "Constitution", "Intelligence", "Speed"];
+  const labels = ["Defense"];
   return list(candidate).map((value, i) => (
     { label: labels[i], value, change: Math.sign(value - old[i]) }
   ));

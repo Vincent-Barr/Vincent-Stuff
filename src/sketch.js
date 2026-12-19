@@ -29,7 +29,6 @@ async function setup() {
   bankedGold = loadBank();
   activeDialogue = new DialogueBox();
   activeShop = new ShopMenu();
-  activeTraining = new TrainingMenu();
   activeSkillChoice = new SkillChoiceMenu();
   settings = loadSettings(getBrowserStorage());
   bindings = new KeyBindings(settings.preset);
@@ -53,6 +52,7 @@ function draw() {
     return;
   }
   gameAudio.setMusicPlaying(!game.isRunOnHold());
+  updateMusic();
   background(0);
   updateBackground();
   drawBackground();

@@ -42,20 +42,3 @@ function performShopAction(menu, buyer, action) {
   }
   return true;
 }
-
-// Does what a key does on the open training screen. Same keys as the shop (see getShopAction),
-// except that there is no buying and selling to switch between. player is who is training. Returns
-// true when the key meant something here.
-function performTrainingAction(menu, player, action) {
-  if (action === null) {
-    return false;
-  }
-  if (action.type === "row") {
-    menu.moveCursor(action.step, player);
-  } else if (action.type === "buy") {
-    menu.trainHighlighted(player);
-  } else if (action.type === "close") {
-    menu.close();
-  }
-  return true;
-}

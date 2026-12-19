@@ -11,10 +11,6 @@ function modalKeyHandlers() {
       onKey: (key, keyCode) => performShopAction(activeShop, run.player.inventory, getShopAction(key, keyCode))
     },
     {
-      menu: activeTraining,
-      onKey: (key, keyCode) => performTrainingAction(activeTraining, run.player, getShopAction(key, keyCode))
-    },
-    {
       // the only way out of the skill choice is to pick
       menu: activeSkillChoice,
       onKey: (key, keyCode) => performSkillChoiceAction(

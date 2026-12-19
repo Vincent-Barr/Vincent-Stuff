@@ -325,6 +325,9 @@ function editorWidgetHelp(id) {
     "test-loadout": ["Test Loadout", "Choose the class, starting weapon and skills used for this room's throwaway Play Test. These choices do not change your saved profile or run."],
     "test-loadout-close": ["Close", "Close the test loadout panel and return to the room editor."],
     "test-all-skills": ["All skills", "Give every skill to the throwaway Play Test player. Turn this off for a plain player with only the dash skill."],
+    "music-prev": ["Previous music", "Play the previous piece of music while you edit. Pick Off for silence. Your choice is kept for next time."],
+    music: ["Music", "The music playing while you edit. Click to go to the next piece: the editor theme, then every track in the game, then Off. Your choice is kept for next time."],
+    "music-next": ["Next music", "Play the next piece of music while you edit. Pick Off for silence. Your choice is kept for next time."],
     back: ["Back to title", "Leave the editor. If this room has unsaved changes it asks you to press again first."]
   };
   if (fixed[id]) {
