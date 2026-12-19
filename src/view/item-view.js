@@ -15,7 +15,7 @@ async function loadItemSprites() {
   const potionSheet = await loadImageFile("assets/item/Potions.png");
   itemSprites.consumable = potionSheet.get(0, 0, 16, 16);
   itemSprites.normalPotion = potionSheet.get(16, 0, 16, 16);
-  const healthUpSheet = await loadImageFile("assets/item/Health-Up Items.png");
+  const healthUpSheet = await loadImageFile("assets/item/Health Up Items.png");
   itemSprites.heartBerry = healthUpSheet.get(0, 0, 16, 16);
   itemSprites.smallHeartBerry = healthUpSheet.get(0, 16, 16, 16);
   itemSprites.weapon = await loadImageFile("assets/item/weapon.png");
