@@ -117,6 +117,17 @@ const OVERWORLD_ASHEN_PEAK = {
         ]
       },
       skillStation: true },
+    { name: "Tinkerer", col: 45, row: 53,
+      dialogue: {
+        first: [
+          "You climbed all the way up here with that gear? Let me improve it before it falls apart.",
+          "Bring me Thrills and I will teach your things new tricks."
+        ],
+        repeat: [
+          "Got something that needs tinkering?"
+        ]
+      },
+      gearStation: true },
     { name: "Hermit", col: 74, row: 66,
       dialogue: {
         first: [

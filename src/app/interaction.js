@@ -82,6 +82,8 @@ function advanceDialogue() {
     openShopScreen(speaker);
   } else if (speaker instanceof SkillStation) {
     activeSkillStation.open(speaker);
+  } else if (speaker instanceof GearStation) {
+    activeGearStation.open(speaker);
   }
 }
 

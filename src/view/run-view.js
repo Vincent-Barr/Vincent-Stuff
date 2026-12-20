@@ -132,6 +132,7 @@ function drawRunHud(run) {
   pop();
   drawShopMenu(activeShop, player.inventory, player); // over everything else, like the inventory screen
   drawSkillStationMenu(activeSkillStation, player);
+  drawGearStationMenu(activeGearStation, player);
   drawSkillChoiceMenu(activeSkillChoice);
 }
 

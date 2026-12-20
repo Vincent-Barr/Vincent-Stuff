@@ -30,6 +30,7 @@ async function setup() {
   activeDialogue = new DialogueBox();
   activeShop = new ShopMenu();
   activeSkillStation = new SkillStationMenu();
+  activeGearStation = new GearStationMenu();
   activeSkillChoice = new SkillChoiceMenu();
   settings = loadSettings(getBrowserStorage());
   bindings = new KeyBindings(settings.preset);

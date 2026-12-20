@@ -37,12 +37,66 @@ describe("StatusEffects", function () {
     expect(statuses.isStunned()).toBe(false);
   });
 
-  it("restarts the time on a new hit without adding it up", function () {
+  it("restarts the time on a new hit without adding it up, for an effect that does not stack", function () {
+    statuses.apply("Mind");
+    run(10);
+    statuses.apply("Mind");
+    expect(statuses.active.Mind.frames).toBe(STATUS_EFFECTS.Mind.frames);
+    expect(statuses.active.Mind.stacks).toBe(1);
+  });
+
+  it("chills with the first Ice hit: slowed, not frozen", function () {
     statuses.apply("Ice");
-    run(100);
-    statuses.apply("Ice");
-    expect(statuses.active.Ice.frames).toBe(STATUS_EFFECTS.Ice.frames);
-    expect(statuses.active.Ice.stacks).toBe(1);
+    expect(statuses.getSpeedFactor()).toBe(SLOW_FACTOR);
+    expect(statuses.isFrozen()).toBe(false);
+    expect(statuses.isStunned()).toBe(false);
+  });
+
+  it("freezes on the third Ice hit: it cannot move or act", function () {
+    for (let i = 0; i < STATUS_EFFECTS.Ice.maxStacks; i++) {
+      statuses.apply("Ice");
+    }
+    expect(statuses.isFrozen()).toBe(true);
+    expect(statuses.isStunned()).toBe(true);
+    expect(statuses.getSpeedFactor()).toBe(0);
+  });
+
+  it("stays frozen for the whole freeze however much more cold it gets, then thaws with the chill gone", function () {
+    for (let i = 0; i < 3; i++) {
+      statuses.apply("Ice");
+    }
+    run(FREEZE_FRAMES - 1);
+    statuses.apply("Ice"); // more cold: nothing changes
+    expect(statuses.isFrozen()).toBe(true);
+    run(1);
+    expect(statuses.isFrozen()).toBe(false);
+    expect(statuses.has("Ice")).toBe(false);
+    expect(statuses.getSpeedFactor()).toBe(1);
+  });
+
+  it("can be chilled but not frozen again straight after a thaw", function () {
+    for (let i = 0; i < 3; i++) {
+      statuses.apply("Ice");
+    }
+    run(FREEZE_FRAMES);
+    for (let i = 0; i < 6; i++) {
+      statuses.apply("Ice");
+    }
+    expect(statuses.isFrozen()).toBe(false);
+    expect(statuses.active.Ice.stacks).toBe(STATUS_EFFECTS.Ice.maxStacks - 1);
+    expect(statuses.getSpeedFactor()).toBe(SLOW_FACTOR);
+    run(FREEZE_IMMUNITY); // the chill ran out long since, and the immunity with it
+    for (let i = 0; i < 3; i++) {
+      statuses.apply("Ice");
+    }
+    expect(statuses.isFrozen()).toBe(true);
+  });
+
+  it("freezes for longer when the effect lasts longer", function () {
+    for (let i = 0; i < 3; i++) {
+      statuses.apply("Ice", 1.25);
+    }
+    expect(statuses.active.Ice.frozen).toBe(Math.round(FREEZE_FRAMES * 1.25));
   });
 
   it("stacks the burn only up to its cap", function () {

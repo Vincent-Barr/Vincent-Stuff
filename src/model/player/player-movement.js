@@ -56,7 +56,7 @@ class PlayerMovementMethods {
     if (!this.canJump()) {
       return false;
     }
-    this.vz = JUMP_VELOCITY;
+    this.vz = JUMP_VELOCITY * (this.hasGearUpgrade("springLegs") ? SPRING_LEGS_JUMP : 1);
     return true;
   }
 

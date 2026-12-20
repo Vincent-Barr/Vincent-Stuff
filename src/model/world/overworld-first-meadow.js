@@ -116,6 +116,17 @@ const OVERWORLD_FIRST_MEADOW = {
         ]
       },
       skillStation: true },
+    { name: "Tinkerer", col: 54, row: 64,
+      dialogue: {
+        first: [
+          "Oh! A customer! I fix things, and I make them better.",
+          "Bring me your weapons and your gear, and some Thrills, and I will teach them new tricks."
+        ],
+        repeat: [
+          "Got something that needs tinkering?"
+        ]
+      },
+      gearStation: true },
     { name: "Wanderer", col: 46, row: 58,
       dialogue: {
         first: [

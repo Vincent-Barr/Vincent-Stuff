@@ -304,8 +304,8 @@ class Run {
       damage: player.getSlashDamage(),
       knockback: player.getSlashKnockback(),
       element: sword.element,
-      statusElement: player.matchesClass(sword.element) ? sword.element : null,
-      duration: player.getStatusBonus(sword.element),
+      statusElement: player.statusElementFor(sword, sword.element),
+      duration: player.getStatusBonus(player.statusElementFor(sword, sword.element)),
       onHit: null
     });
     if (sword.onHit) {
@@ -331,8 +331,8 @@ class Run {
     for (const e of this.room.enemies) {
       const before = e.health;
       if (e.damageFromRam(hitbox, player.getRamDamage(), dir, sword.element, sword.ram.cooldown,
-        player.getStatusBonus(sword.element),
-        player.matchesClass(sword.element) ? sword.element : null, player)) {
+        player.getStatusBonus(player.statusElementFor(sword, sword.element)),
+        player.statusElementFor(sword, sword.element), player)) {
         bounced = true;
         this.recordHit(e, before - e.health, true, sword.lifeSteal);
       }

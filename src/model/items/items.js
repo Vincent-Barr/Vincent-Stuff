@@ -47,6 +47,21 @@ class Item {
       throw new TypeError("description must be a string");
     }
     this.instanceId = resolvedMax === 1 ? `item-instance-${nextItemInstanceId++}` : null;
+    this.upgrades = []; // ids of the upgrades bought for this item at a weapon and gear station (item-upgrades.js)
+  }
+
+  hasUpgrade(upgradeId) {
+    return this.upgrades.includes(upgradeId);
+  }
+
+  // Adds an upgrade. This does not charge anything: whoever sells it takes the experience first.
+  // Returns false (and changes nothing) when the item has it already.
+  addUpgrade(upgradeId) {
+    if (this.hasUpgrade(upgradeId)) {
+      return false;
+    }
+    this.upgrades.push(upgradeId);
+    return true;
   }
 
   get stackable() {

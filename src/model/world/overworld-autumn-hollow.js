@@ -116,6 +116,17 @@ const OVERWORLD_AUTUMN_HOLLOW = {
         ]
       },
       skillStation: true },
+    { name: "Tinkerer", col: 47, row: 43,
+      dialogue: {
+        first: [
+          "Ah, you must be the one with the dented wand. Let me see it.",
+          "Thrills and a good tool: that is all a tinkerer needs. Hand over whatever you carry."
+        ],
+        repeat: [
+          "Got something that needs tinkering?"
+        ]
+      },
+      gearStation: true },
     { name: "Harvester", col: 18, row: 60,
       dialogue: [
         "Back from the cellars? You do not look worse for wear.",

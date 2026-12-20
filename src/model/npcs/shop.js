@@ -214,11 +214,14 @@ class Shopkeeper extends Npc {
 }
 
 // Makes the NPC a template line describes (see the npcs lists in overworld-map.js): a Shopkeeper
-// when it has a shop, a SkillStation when it has skillStation: true, an ordinary Npc when it has
-// neither. x and y are its position in pixels.
+// when it has a shop, a SkillStation when it has skillStation: true, a GearStation when it has
+// gearStation: true, an ordinary Npc when it has none of these. x and y are its position in pixels.
 function createNpcFromTemplate(def, x, y, rng = Math.random) {
   if (def.skillStation === true) {
     return new SkillStation(x, y, def.name, def.dialogue);
+  }
+  if (def.gearStation === true) {
+    return new GearStation(x, y, def.name, def.dialogue);
   }
   if (def.shop !== undefined) {
     return new Shopkeeper(x, y, def.name, def.dialogue, def.shop, rng);

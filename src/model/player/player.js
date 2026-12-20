@@ -82,6 +82,7 @@ class Player {
     this.dashFrames = 0; // frames of dash left
     this.dashCooldown = 0; // frames until the player can dash again
     this.dashVel = new p5.Vector(0, 0); // pixels per frame while dashing
+    this.thornsPending = false; // true after a hit with the Thorns upgrade, until update gives the enemies the element
     this.dashTouched = null; // the enemies this dash has already passed through (a Set while dashing), see applyDashElement
     this.burnBallAttack = false;
     this.burnBallDashDuration = 0;
@@ -99,6 +100,7 @@ class Player {
     if (this.isDead() || this.isFalling()) this.clearStun();
     if (this.stunFrames > 0 && --this.stunFrames === 0) this.clearStun();
     this.updateSkill(room);
+    this.applyThorns(room);
     if (this.isDead()) {
       this.deathFrames = Math.min(this.deathFrames + 1, DEATH_FRAMES);
       this.knockbackTimer = 0;

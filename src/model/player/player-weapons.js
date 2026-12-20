@@ -265,15 +265,26 @@ class PlayerWeaponsMethods {
       weapon === null ? PROJECTILE_SPEED : weapon.projectileSpeed
     );
     shot.element = weapon === null ? this.mageClass : weapon.element;
-    shot.statusElement = this.matchesClass(shot.element) ? shot.element : null;
+    shot.statusElement = this.statusElementFor(weapon, shot.element);
     shot.art = weapon === null ? null : weapon.art;
-    shot.statusBonus = this.getStatusBonus(shot.element);
+    shot.statusBonus = this.getStatusBonus(shot.statusElement);
     if (weapon !== null) {
       shot.range = weapon.range;
       shot.pierce = weapon.pierce;
       shot.lifeSteal = weapon.lifeSteal || 0;
+      applyWeaponUpgrades(shot, weapon);
     }
     return shot;
+  }
+
+  // The element whose effect a hit of this weapon applies: the weapon's own element, whichever it is (the
+  // player's own element builds up longer, see getStatusBonus). A weapon with no element takes the
+  // player's when it has the Attuned upgrade, and otherwise applies nothing.
+  statusElementFor(weapon, element) {
+    if (element !== null && element !== undefined && Object.prototype.hasOwnProperty.call(STATUS_EFFECTS, element)) {
+      return element;
+    }
+    return weapon !== null && weapon !== undefined && weapon.hasUpgrade("attuned") ? this.mageClass : null;
   }
 
   // The inventory can take a weapon away halfway through its swing or charge.

@@ -50,7 +50,7 @@ function itemToSave(item) {
     return { kind: "key", color: item.color };
   }
   if (item instanceof Weapon) {
-    return weaponToSave(item);
+    return withUpgradesSaved(item, weaponToSave(item));
   }
   if (item instanceof Armor) {
     const slot = Object.keys(SAVE_ARMOR_TYPES).find((s) => item.constructor === SAVE_ARMOR_TYPES[s]);
@@ -58,13 +58,21 @@ function itemToSave(item) {
       return null;
     }
     const { id, name, value, defense, description } = item;
-    return { kind: "armor", slot, id, name, value, defense, description, rarity: item.rarity };
+    return withUpgradesSaved(item, { kind: "armor", slot, id, name, value, defense, description, rarity: item.rarity });
   }
   if (item instanceof Consumable && Number.isFinite(item.maxStackSize)) {
     const { id, name, value, maxStackSize, healthRestore, description } = item;
     return { kind: "consumable", id, name, value, maxStackSize, healthRestore, description };
   }
   return null;
+}
+
+// Adds the upgrades an item has (item-upgrades.js) to the plain object a save keeps for it.
+function withUpgradesSaved(item, saved) {
+  if (saved !== null && item.upgrades.length > 0) {
+    saved.upgrades = [...item.upgrades];
+  }
+  return saved;
 }
 
 function weaponToSave(weapon) {
@@ -84,9 +92,21 @@ function weaponToSave(weapon) {
   return name === undefined ? null : { kind: "weapon", name };
 }
 
-// The item a saved object stands for, built new, or null when the object is not one a save makes
-// (unknown kind, base, affix or id, or bad numbers). Never throws.
+// The item a saved object stands for, built new, with the upgrades it had that still fit it, or null
+// when the object is not one a save makes (unknown kind, base, affix or id, or bad numbers). Never throws.
 function itemFromSave(entry) {
+  const item = itemFromSaveWithoutUpgrades(entry);
+  if (item !== null && Array.isArray(entry.upgrades)) {
+    for (const upgradeId of entry.upgrades) {
+      if (canUpgradeItem(item, upgradeId)) {
+        item.addUpgrade(upgradeId);
+      }
+    }
+  }
+  return item;
+}
+
+function itemFromSaveWithoutUpgrades(entry) {
   if (entry === null || typeof entry !== "object") {
     return null;
   }

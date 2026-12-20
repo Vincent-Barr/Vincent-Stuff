@@ -68,10 +68,19 @@ class PlayerVitalsMethods {
   // How much longer than normal an element's effect lasts when this player causes it: the player's
   // own element builds up its effect faster.
   getStatusBonus(element) {
-    if (this.matchesClass(element)) {
-      return CLASS_DURATION_BONUS;
+    let bonus = this.matchesClass(element) ? CLASS_DURATION_BONUS : 1;
+    if (element !== null && element !== undefined && this.hasGearUpgrade("brightHat")) {
+      bonus *= BRIGHT_HAT_BONUS;
     }
-    return 1;
+    return bonus;
+  }
+
+  // True when a piece of armor the player is wearing has this upgrade (see item-upgrades.js).
+  hasGearUpgrade(upgradeId) {
+    return ["head", "body", "legs"].some((slot) => {
+      const piece = this.inventory.getEquipped(slot);
+      return piece !== null && piece.hasUpgrade(upgradeId);
+    });
   }
 
   // The defense of the armor worn, added up.
@@ -117,6 +126,9 @@ class PlayerVitalsMethods {
     this.cancelCharge(); // a hit breaks the charge
     this.swordCharge = 0;
     this.shove(fromDir);
+    if (this.hasGearUpgrade("thornRobe")) {
+      this.thornsPending = true; // the burst happens in update, which knows the room
+    }
   }
 
   // An already-landed grab can apply scheduled damage during its own stun.

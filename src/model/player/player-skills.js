@@ -38,6 +38,15 @@ class PlayerSkillsMethods {
     }
   }
 
+  // With the Thorns upgrade on the robe, a hit gives the enemies around the player the player's element.
+  applyThorns(room) {
+    if (!this.thornsPending) {
+      return;
+    }
+    this.thornsPending = false;
+    this.applyElementAround(room, ELEMENT_BURST_RADIUS);
+  }
+
   // With the Element Dash upgrade, an enemy the player dashes through catches the player's element,
   // once for each dash.
   applyDashElement(room) {

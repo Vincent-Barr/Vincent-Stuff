@@ -195,6 +195,9 @@ function inventoryItemInformation(item, player = null) {
     }
     lines.push(`Value: ${item.value}`);
   }
+  if (item.upgrades.length > 0) {
+    lines.push("Upgrades: " + item.upgrades.map((id) => ITEM_UPGRADES[id].name).join(", "));
+  }
   return Object.freeze(lines);
 }
 

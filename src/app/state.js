@@ -29,6 +29,7 @@ const inventoryUi = { cursor: 0, drag: null, selection: null, infoLines: [] };
 let resumeInputBlocked = false;
 let activeDialogue;
 let activeShop; // the shop screen, open while the player is buying from a shopkeeper (model/menus/shop-menu.js)
+let activeGearStation; // the weapon and gear station screen, open while the player is buying upgrades for their items (model/menus/gear-station-menu.js)
 let activeSkillStation; // the skill station screen, open while the player is buying skill upgrades (model/menus/skill-station-menu.js)
 let activeSkillChoice; // the skill choice screen, open while the player picks a skill from a locked chest (model/menus/skill-choice-menu.js)
 const debugMenu = new DebugMenu(); // F4 or ` (controller/debug-menu.js)

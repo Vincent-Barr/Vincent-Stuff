@@ -1,4 +1,4 @@
-// The three full-screen menus that open over a run: the shop, the skill station and the skill choice.
+// The three full-screen menus that open over a run: the shop, the two stations and the skill choice.
 // While one is open it takes every key (so the player stays put and Q, I and the like do nothing
 // behind it) and ignores the mouse. Add a new modal here and every place that has to stop for one
 // (the world halting, the mouse, the debug menu, a death) picks it up.
@@ -13,6 +13,10 @@ function modalKeyHandlers() {
     {
       menu: activeSkillStation,
       onKey: (key, keyCode) => performSkillStationAction(activeSkillStation, run.player, getShopAction(key, keyCode))
+    },
+    {
+      menu: activeGearStation,
+      onKey: (key, keyCode) => performGearStationAction(activeGearStation, run.player, getShopAction(key, keyCode))
     },
     {
       // the only way out of the skill choice is to pick
