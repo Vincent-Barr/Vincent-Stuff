@@ -145,6 +145,6 @@ describe("the XP counter", function () {
   it("reads XP and the amount", function () {
     const player = new Player(0, 0, "Fire");
     player.gainXp(42);
-    expect(xpHudText(player)).toBe("XP: 42");
+    expect(xpHudText(player)).toBe("Thrills: 42");
   });
 });

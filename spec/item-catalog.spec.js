@@ -4,12 +4,12 @@
 describe("ITEM_CATALOG", function () {
   const names = Object.keys(ITEM_CATALOG);
 
-  it("defines a normal potion distinct from the small health potion", function () {
+  it("defines a large juice distinct from the regular heart berry juice", function () {
     const small = createCatalogItem("HealthPotion");
     const normal = createCatalogItem("NormalPotion");
     expect(normal.id).toBe("normal-potion");
-    expect(normal.name).toBe("Health Potion");
-    expect(small.name).toBe("Small Health Potion");
+    expect(normal.name).toBe("Large Heart Berry Juice");
+    expect(small.name).toBe("Heart Berry Juice");
     expect(normal.healthRestore).toBeGreaterThan(small.healthRestore);
     expect(ITEM_CATALOG.NormalPotion.price).toBeGreaterThan(ITEM_CATALOG.HealthPotion.price);
   });

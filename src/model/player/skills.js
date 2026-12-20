@@ -22,6 +22,7 @@
 
 const FLASH_EFFECT_FRAMES = 20; // how long the ring of light is drawn
 const MEND_EFFECT_FRAMES = 40; // how long the green glow of a mend is drawn
+const ELEMENT_BURST_RADIUS = 80; // pixels from the player's middle that the Element Drill and Element Mend reach
 const SKILL_CHOICE_COUNT = 3; // how many skills a locked chest offers to pick from (see rollSkillChoices)
 
 // The way the player faces during a frame of the drill's spin: two full turns over the frames.
@@ -40,6 +41,8 @@ const SKILL_DEFS = Object.freeze({
     cooldown: DASH_COOLDOWN,
     duration: 0,
     interruptsSwing: true,
+    // Not in the air, unless the player has bought the Air Dash upgrade.
+    canUse: (player) => !player.isAirborne() || player.hasSkillUpgrade("airDash"),
     start(player) {
       player.dash(player.moveIntent);
     }
@@ -51,6 +54,8 @@ const SKILL_DEFS = Object.freeze({
     duration: 0,
     radius: 140, // pixels from the player's middle
     stunFrames: 150,
+    // Not in the air, unless the player has bought the Air Flash upgrade.
+    canUse: (player) => !player.isAirborne() || player.hasSkillUpgrade("airFlash"),
     start(player, room) {
       const center = player.getCenter();
       let stunned = 0;
@@ -60,6 +65,9 @@ const SKILL_DEFS = Object.freeze({
         }
         if (enemy.getCenter().dist(center) <= this.radius) {
           enemy.stun(this.stunFrames);
+          if (player.hasSkillUpgrade("elementFlash")) {
+            player.applyElementTo(enemy); // the Element Flash upgrade
+          }
           stunned++;
         }
       }
@@ -81,8 +89,13 @@ const SKILL_DEFS = Object.freeze({
     buryFrames: 36, // the spin down into the ground, with no walking
     surfaceFrames: 24, // the spin back up
     reuseLabel: "Unearth", // what the HUD calls pressing it again
-    canUse: (player) => !player.isAirborne(),
+    // Not in the air, unless the player has bought the Air Drill upgrade.
+    canUse: (player) => !player.isAirborne() || player.hasSkillUpgrade("airDrill"),
     start(player) {
+      if (player.isAirborne()) {
+        player.z = 0; // the Air Drill upgrade: land and burrow at once
+        player.vz = 0;
+      }
       player.drillPhase = "burying";
       player.drillFrames = 0;
     },
@@ -118,6 +131,9 @@ const SKILL_DEFS = Object.freeze({
         player.drillPhase = "under";
         player.drillFrames = 0;
       } else {
+        if (player.hasSkillUpgrade("elementDrill")) {
+          player.applyElementAround(room, ELEMENT_BURST_RADIUS); // the Element Drill upgrade
+        }
         player.endSkill(room);
       }
     },
@@ -142,13 +158,18 @@ const SKILL_DEFS = Object.freeze({
     cooldown: 2400,
     duration: 0,
     healAmount: 1, // health points restored
+    strongHealAmount: 2, // with the Strong Mend upgrade: a full heart
     canUse: (player) => player.health < player.maxHealth,
-    start(player) {
-      player.heal(this.healAmount);
+    start(player, room) {
+      const amount = player.hasSkillUpgrade("strongMend") ? this.strongHealAmount : this.healAmount;
+      player.heal(amount);
+      if (player.hasSkillUpgrade("elementMend")) {
+        player.applyElementAround(room, ELEMENT_BURST_RADIUS); // the Element Mend upgrade
+      }
       player.skillEffectKind = "mend";
       player.skillEffectTimer = MEND_EFFECT_FRAMES;
       player.skillEffectRadius = 0;
-      return this.healAmount;
+      return amount;
     }
   }),
   basketball: Object.freeze({
@@ -170,6 +191,10 @@ const SKILL_DEFS = Object.freeze({
         center.y,
         directions[player.facing]
       );
+      if (player.hasSkillUpgrade("elementBall")) {
+        player.basketballProjectile.element = player.mageClass; // the Element Ball upgrade
+        player.basketballProjectile.statusBonus = player.getStatusBonus(player.mageClass);
+      }
     },
     update(player, room) {
       if (player.basketballProjectile === null || !player.basketballProjectile.alive) {

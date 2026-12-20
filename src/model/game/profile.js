@@ -27,6 +27,7 @@ class Profile {
     this.skillPoints = 0; // points not spent yet, from treasure chests
     this.unlockedSkills = [STARTING_SKILL]; // ids of the skills the player has, in the order they got them
     this.equippedSkill = STARTING_SKILL; // the id of the skill the E key uses, or null for none
+    this.skillUpgrades = []; // ids of the skill upgrades bought at a skill station (skill-upgrades.js)
     this.wins = 0; // how many times the game has been won. Survives the reset
     this.onChange = null; // a function called after every change, so the sketch can save
   }
@@ -118,6 +119,21 @@ class Profile {
     return true;
   }
 
+  hasSkillUpgrade(upgradeId) {
+    return this.skillUpgrades.includes(upgradeId);
+  }
+
+  // Adds a skill upgrade. This does not charge anything: whoever sells it takes the experience first.
+  // Returns false (and changes nothing) for an unknown upgrade or one the player already has.
+  addSkillUpgrade(upgradeId) {
+    if (!isSkillUpgradeId(upgradeId) || this.hasSkillUpgrade(upgradeId)) {
+      return false;
+    }
+    this.skillUpgrades.push(upgradeId);
+    this._changed();
+    return true;
+  }
+
   hasSkill(skillId) {
     return this.unlockedSkills.includes(skillId);
   }
@@ -159,6 +175,7 @@ class Profile {
     this.skillPoints = fresh.skillPoints;
     this.unlockedSkills = fresh.unlockedSkills;
     this.equippedSkill = fresh.equippedSkill;
+    this.skillUpgrades = fresh.skillUpgrades;
     this._changed();
   }
 
@@ -173,6 +190,7 @@ class Profile {
       skillPoints: this.skillPoints,
       unlockedSkills: [...this.unlockedSkills],
       equippedSkill: this.equippedSkill,
+      skillUpgrades: [...this.skillUpgrades],
       wins: this.wins
     };
   }
@@ -207,6 +225,13 @@ class Profile {
       profile.unlockedSkills.unshift(STARTING_SKILL); // saves from before the dash was a skill
     }
     profile.equippedSkill = profile.hasSkill(data.equippedSkill) ? data.equippedSkill : STARTING_SKILL;
+    if (Array.isArray(data.skillUpgrades)) {
+      for (const upgradeId of data.skillUpgrades) {
+        if (isSkillUpgradeId(upgradeId) && !profile.hasSkillUpgrade(upgradeId)) {
+          profile.skillUpgrades.push(upgradeId);
+        }
+      }
+    }
     return profile;
   }
 }

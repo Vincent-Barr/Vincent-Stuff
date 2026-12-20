@@ -115,8 +115,8 @@ const OVERWORLD_ASHEN_PEAK = {
         repeat: [
           "One more lesson before the vault?"
         ]
-      }
-    },
+      },
+      skillStation: true },
     { name: "Hermit", col: 74, row: 66,
       dialogue: {
         first: [

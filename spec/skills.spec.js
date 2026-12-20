@@ -564,12 +564,14 @@ describe("the Flash", function () {
     expect(player.isDrilling()).toBe(false);
   });
 
-  it("can be used in the air", function () {
+  it("cannot be used in the air until the Air Flash upgrade is bought", function () {
     const floor = new NormalRoom(0, 0, 320, 320);
     floor.enemies = [];
     const player = playerWithSkills("flash");
     player.jump();
     player.update(floor);
+    expect(player.useSkill(floor)).toBe(false);
+    player.profile.addSkillUpgrade("airFlash");
     expect(player.useSkill(floor)).toBe(true);
   });
 });

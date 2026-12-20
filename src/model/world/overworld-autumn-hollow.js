@@ -114,8 +114,8 @@ const OVERWORLD_AUTUMN_HOLLOW = {
         repeat: [
           "Back again. Show me what the cellars taught you."
         ]
-      }
-    },
+      },
+      skillStation: true },
     { name: "Harvester", col: 18, row: 60,
       dialogue: [
         "Back from the cellars? You do not look worse for wear.",

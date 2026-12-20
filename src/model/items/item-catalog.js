@@ -14,20 +14,20 @@ const ITEM_CATALOG = Object.freeze({
     price: 150,
     make: () => new Consumable({
       id: "health-potion",
-      name: "Small Health Potion",
+      name: "Heart Berry Juice",
       maxStackSize: 5,
       healthRestore: 2,
-      description: "A small restorative potion."
+      description: "Heals a full heart."
     })
   },
   NormalPotion: {
     price: 250,
     make: () => new Consumable({
       id: "normal-potion",
-      name: "Health Potion",
+      name: "Large Heart Berry Juice",
       maxStackSize: 5,
       healthRestore: 4,
-      description: "A restorative potion."
+      description: "Heals two full hearts."
     })
   },
   ApprenticeHood: {

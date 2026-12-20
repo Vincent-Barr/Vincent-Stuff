@@ -193,7 +193,7 @@ function goldHudText(inventory) {
 }
 
 function xpHudText(player) {
-  return `XP: ${player.xp}`;
+  return `Thrills: ${player.xp}`;
 }
 
 // The experience counter, to the right of the gold.

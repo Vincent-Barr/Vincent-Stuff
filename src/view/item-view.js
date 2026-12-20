@@ -12,14 +12,14 @@ const itemSprites = {};
 const keyIcons = {}; // color -> picture of that key, cut from the chest sheet by loadChestSprite (loot-view.js)
 
 async function loadItemSprites() {
-  const potionSheet = await loadImageFile("assets/item/Potions.png");
-  itemSprites.consumable = potionSheet.get(0, 0, 16, 16);
-  itemSprites.normalPotion = potionSheet.get(16, 0, 16, 16);
+  // One row for each juice, three shine frames across (only the first is used so far). The Lite and Dark
+  // juices are the third and fourth rows, for when those items exist.
+  const healingSheet = await loadImageFile("assets/item/Healing Items.png");
+  itemSprites.heartBerryJuice = healingSheet.get(0, 0, 16, 16);
+  itemSprites.largeHeartBerryJuice = healingSheet.get(0, 16, 16, 16);
   const healthUpSheet = await loadImageFile("assets/item/Health Up Items.png");
   itemSprites.heartBerry = healthUpSheet.get(0, 0, 16, 16);
   itemSprites.smallHeartBerry = healthUpSheet.get(0, 16, 16, 16);
-  itemSprites.weapon = await loadImageFile("assets/item/weapon.png");
-  itemSprites.armor = await loadImageFile("assets/item/armor.png");
 }
 
 function itemSpriteImage(item) {
@@ -29,12 +29,6 @@ function itemSpriteImage(item) {
   if (item instanceof Key && keyIcons[item.color]) {
     return keyIcons[item.color];
   }
-  if (item instanceof Weapon) {
-    return itemSprites.weapon;
-  }
-  if (item instanceof Armor) {
-    return itemSprites.armor;
-  }
   if (item instanceof HeartBerry) {
     return item.small ? itemSprites.smallHeartBerry : itemSprites.heartBerry;
   }
@@ -43,9 +37,9 @@ function itemSpriteImage(item) {
   }
   if (item instanceof Consumable) {
     if (item.id === "normal-potion") {
-      return itemSprites.normalPotion;
+      return itemSprites.largeHeartBerryJuice;
     }
-    return itemSprites.consumable;
+    return itemSprites.heartBerryJuice;
   }
   return null;
 }

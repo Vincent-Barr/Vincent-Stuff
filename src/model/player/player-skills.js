@@ -14,6 +14,49 @@ class PlayerSkillsMethods {
     return skillId === null ? 0 : this.skillCooldowns[skillId] || 0;
   }
 
+  // True when the player has bought this skill upgrade at a skill station (see skill-upgrades.js).
+  hasSkillUpgrade(upgradeId) {
+    return this.profile.hasSkillUpgrade(upgradeId);
+  }
+
+  // Gives one enemy the player's own element, for as long as the player's element lasts. Used by the
+  // Element Dash and Element Flash upgrades.
+  applyElementTo(enemy) {
+    enemy.statuses.apply(this.mageClass, this.getStatusBonus(this.mageClass));
+  }
+
+  // Gives the player's element to every living enemy in the room within radius pixels of the player's middle.
+  applyElementAround(room, radius) {
+    if (!room || !room.enemies) {
+      return;
+    }
+    const center = this.getCenter();
+    for (const enemy of room.enemies) {
+      if (!enemy.isDead() && !enemy.isSpawning() && enemy.getCenter().dist(center) <= radius) {
+        this.applyElementTo(enemy);
+      }
+    }
+  }
+
+  // With the Element Dash upgrade, an enemy the player dashes through catches the player's element,
+  // once for each dash.
+  applyDashElement(room) {
+    if (this.dashFrames <= 0 || this.dashTouched === null || !room || !room.enemies
+        || !this.hasSkillUpgrade("elementDash")) {
+      return;
+    }
+    const bounds = this.getBounds();
+    for (const enemy of room.enemies) {
+      if (enemy.isDead() || enemy.isSpawning() || this.dashTouched.has(enemy)) {
+        continue;
+      }
+      if (rectsOverlap(bounds, enemy.getBounds())) {
+        this.dashTouched.add(enemy);
+        this.applyElementTo(enemy);
+      }
+    }
+  }
+
   // True while drilling underground. The walls inside a room do not stop the player, nothing can
   // hit them and they cannot attack (see skills.js).
   isDrilling() {
@@ -125,6 +168,7 @@ class PlayerSkillsMethods {
       this.skillCooldowns[id] = Math.max(0, this.skillCooldowns[id] - 1);
     }
     this.skillEffectTimer = Math.max(0, this.skillEffectTimer - 1);
+    this.applyDashElement(room);
     if (this.activeSkill === null) {
       return;
     }

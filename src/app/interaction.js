@@ -80,6 +80,8 @@ function advanceDialogue() {
   activeDialogue.takeAction();
   if (speaker && isMerchant(speaker)) {
     openShopScreen(speaker);
+  } else if (speaker instanceof SkillStation) {
+    activeSkillStation.open(speaker);
   }
 }
 

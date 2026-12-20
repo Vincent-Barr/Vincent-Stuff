@@ -29,6 +29,7 @@ async function setup() {
   bankedGold = loadBank();
   activeDialogue = new DialogueBox();
   activeShop = new ShopMenu();
+  activeSkillStation = new SkillStationMenu();
   activeSkillChoice = new SkillChoiceMenu();
   settings = loadSettings(getBrowserStorage());
   bindings = new KeyBindings(settings.preset);

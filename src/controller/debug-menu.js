@@ -188,10 +188,10 @@ function debugSpawnLockedChest(ctx, color) {
 // Armor and potions for the menu, from the item catalog (model/items/item-catalog.js). make() builds a
 // fresh item each time it is used.
 const DEBUG_ITEMS = Object.freeze([
-  { label: "Small Health Potion", quantity: 1, make: () => createCatalogItem("HealthPotion") },
-  { label: "Small Health Potion x5", quantity: 5, make: () => createCatalogItem("HealthPotion") },
-  { label: "Health Potion", quantity: 1, make: () => createCatalogItem("NormalPotion") },
-  { label: "Health Potion x5", quantity: 5, make: () => createCatalogItem("NormalPotion") },
+  { label: "Heart Berry Juice", quantity: 1, make: () => createCatalogItem("HealthPotion") },
+  { label: "Heart Berry Juice x5", quantity: 5, make: () => createCatalogItem("HealthPotion") },
+  { label: "Large Heart Berry Juice", quantity: 1, make: () => createCatalogItem("NormalPotion") },
+  { label: "Large Heart Berry Juice x5", quantity: 5, make: () => createCatalogItem("NormalPotion") },
   { label: "Apprentice Hood", quantity: 1, make: () => createCatalogItem("ApprenticeHood") },
   { label: "Apprentice Robe", quantity: 1, make: () => createCatalogItem("ApprenticeRobe") },
   { label: "Apprentice Trousers", quantity: 1, make: () => createCatalogItem("ApprenticeTrousers") },

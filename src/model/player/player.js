@@ -82,6 +82,7 @@ class Player {
     this.dashFrames = 0; // frames of dash left
     this.dashCooldown = 0; // frames until the player can dash again
     this.dashVel = new p5.Vector(0, 0); // pixels per frame while dashing
+    this.dashTouched = null; // the enemies this dash has already passed through (a Set while dashing), see applyDashElement
     this.burnBallAttack = false;
     this.burnBallDashDuration = 0;
     this.burnBallCooldown = 0;

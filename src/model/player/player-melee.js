@@ -203,6 +203,7 @@ class PlayerMeleeMethods {
       this.dashVel = this.facingVector().mult(DASH_SPEED);
     }
     this.dashFrames = DASH_FRAMES;
+    this.dashTouched = new Set();
     this.dashCooldown = DASH_COOLDOWN;
     this.invulnFrames = Math.max(this.invulnFrames, DASH_IFRAMES);
     this.burnBallAttack = false;

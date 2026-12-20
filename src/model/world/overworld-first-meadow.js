@@ -114,8 +114,8 @@ const OVERWORLD_FIRST_MEADOW = {
         repeat: [
           "Back again. Let us see what you have learned."
         ]
-      }
-    },
+      },
+      skillStation: true },
     { name: "Wanderer", col: 46, row: 58,
       dialogue: {
         first: [

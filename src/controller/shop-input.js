@@ -42,3 +42,20 @@ function performShopAction(menu, buyer, action) {
   }
   return true;
 }
+
+// Does what a key does on the open skill station screen. Same keys as the shop (see getShopAction),
+// except that there is no buying and selling to switch between. player is who is buying. Returns
+// true when the key meant something here.
+function performSkillStationAction(menu, player, action) {
+  if (action === null) {
+    return false;
+  }
+  if (action.type === "row") {
+    menu.moveCursor(action.step, player);
+  } else if (action.type === "buy") {
+    menu.buyHighlighted(player);
+  } else if (action.type === "close") {
+    menu.close();
+  }
+  return true;
+}

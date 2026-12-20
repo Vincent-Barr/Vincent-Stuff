@@ -111,7 +111,7 @@ describe("Shopkeeper", function () {
       expect(result.success).toBe(true);
       expect(result.reason).toBe("ok");
       expect(result.price).toBe(20);
-      expect(result.item.name).toBe("Small Health Potion");
+      expect(result.item.name).toBe("Heart Berry Juice");
       expect(buyer.gold).toBe(80);
       expect(buyer.quantityOf("health-potion")).toBe(1);
       expect(keeper.getForSale()[0].quantity).toBe(2);
@@ -566,7 +566,7 @@ describe("ShopMenu selling", function () {
     const result = menu.confirmHighlighted(seller);
     expect(result.success).toBe(true);
     expect(seller.gold).toBe(10);
-    expect(menu.message).toBe("Sold Small Health Potion for 10 gold.");
+    expect(menu.message).toBe("Sold Heart Berry Juice for 10 gold.");
   });
 
   it("keeps the highlight on a real row when the last of something is sold", function () {

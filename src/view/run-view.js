@@ -131,6 +131,7 @@ function drawRunHud(run) {
     bindings.getKeyName("interact"));
   pop();
   drawShopMenu(activeShop, player.inventory, player); // over everything else, like the inventory screen
+  drawSkillStationMenu(activeSkillStation, player);
   drawSkillChoiceMenu(activeSkillChoice);
 }
 
