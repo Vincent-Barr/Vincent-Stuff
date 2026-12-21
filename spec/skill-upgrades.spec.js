@@ -208,7 +208,7 @@ describe("the Dash upgrades", function () {
       }
       expect(enemy.statuses.has(element)).toBe(true, mageClass);
       if (element === "Fire") {
-        expect(enemy.statuses.active.Fire.stacks).toBe(1); // once, not on every frame of the dash
+        expect(enemy.statuses.active.Fire.frames).toBeLessThanOrEqual(Math.round(STATUS_EFFECTS.Fire.frames * CLASS_DURATION_BONUS));
       }
     }
   });

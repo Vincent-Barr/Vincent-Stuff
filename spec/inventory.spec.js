@@ -511,20 +511,23 @@ describe("PlayerInventory", () => {
     expect(inventory.quantityOf(sword)).toBe(1);
   });
 
-  it("swaps occupied equipment without duplication or loss", () => {
-    const inventory = new PlayerInventory(1);
-    const first = new MeleeWeapon({ id: "first", name: "First Sword" });
-    const second = new MeleeWeapon({ id: "second", name: "Second Sword" });
-    inventory.add(first);
+  it("holds two weapons of the same kind, and a third replaces the preferred slot", () => {
+    const inventory = new PlayerInventory(3);
+    const [first, second, third] = ["first", "second", "third"]
+      .map((id) => new MeleeWeapon({ id, name: id }));
+    for (const sword of [first, second, third]) {
+      inventory.add(sword);
+    }
     inventory.equip(first);
-    inventory.add(second);
-
     inventory.equip(second);
+    expect(inventory.getEquipped("melee")).toBe(first);
+    expect(inventory.getEquipped("projectile")).toBe(second);
 
-    expect(inventory.getEquipped("melee")).toBe(second);
-    expect(inventory.quantityOf(first)).toBe(1);
-    expect(inventory.quantityOf(second)).toBe(0);
-    expect(inventory.contents().length).toBe(1);
+    inventory.equip(third, { preferred: "projectile" });
+
+    expect(inventory.getEquipped("projectile")).toBe(third);
+    expect(inventory.quantityOf(second)).toBe(1);
+    expect(inventory.quantityOf(third)).toBe(0);
   });
 
   it("keeps an equipped item in place when the bag cannot accept it", () => {
@@ -657,16 +660,15 @@ describe("ItemDrop", () => {
     expect(() => new ItemDrop(Infinity, 0, weapon)).toThrow();
   });
 
-  it("advances a bounded floating animation offset", () => {
-    const drop = new ItemDrop(0, 0, new Gold(), 5);
-    expect(drop.age).toBe(0);
-    expect(drop.bobOffset).toBe(0);
-
-    for (let frame = 0; frame < 30; frame++) {
+  it("lies still and glints now and then", () => {
+    const drop = new ItemDrop(0, 0, new Consumable({ id: "potion", name: "Potion" }));
+    const sizes = [];
+    for (let i = 0; i < ITEM_GLINT_INTERVAL; i++) {
+      sizes.push(drop.glintSize);
       drop.update();
-      expect(Math.abs(drop.bobOffset)).toBeLessThanOrEqual(ITEM_DROP_BOB_HEIGHT);
     }
-    expect(drop.age).toBe(30);
+    expect(Math.max(...sizes)).toBe(2);
+    expect(sizes.filter((size) => size > 0).length).toBe(ITEM_GLINT_FRAMES);
   });
 });
 
@@ -744,7 +746,7 @@ describe("Inventory controls and context actions", () => {
     const selection = inventorySelectionAt(inventory, bag.x + 2, bag.y + 2);
 
     expect(inventoryContextActions(inventory, player, selection).map((a) => a.id))
-      .toEqual(["equip", "view"]);
+      .toEqual(["equip", "view", "drop"]);
     const info = performInventoryContextAction(inventory, player, selection, "view");
     expect(info.infoLines).toContain("Damage: 4");
     expect(info.infoLines).toContain("Element: Ice");

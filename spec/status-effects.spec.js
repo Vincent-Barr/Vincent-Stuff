@@ -14,101 +14,81 @@ describe("StatusEffects", function () {
     statuses = new StatusEffects();
   });
 
+  function hit(element, times = BUILDUP_HITS) {
+    for (let i = 0; i < times; i++) {
+      statuses.apply(element);
+    }
+  }
+
+  it("does nothing until the hit that fills the buildup, for every element", function () {
+    for (const element of ["Fire", "Ice", "Mind"]) {
+      hit(element, BUILDUP_HITS - 1);
+      expect(statuses.has(element)).toBe(false);
+      expect(statuses.apply(element)).toBe(true);
+      expect(statuses.has(element)).toBe(true);
+    }
+  });
+
+  it("builds up faster for the attacker's class element, by shot and by sword", function () {
+    const player = new Player(100, 100, "Ice");
+    const shot = () => player.makeShot(new p5.Vector(1, 0), createWeapon("Freezer"));
+    const shotAt = new Enemy(shot().pos.x, shot().pos.y);
+    const struck = new Enemy(100, 100);
+    shotAt.health = struck.health = 100;
+    for (let i = 0; i < CLASS_BUILDUP_HITS; i++) {
+      expect(shotAt.statuses.has("Ice")).toBe(false);
+      shotAt.damageFromProjectile(shot());
+      struck.damageFromSlash(struck.getBounds(), 1, null, "Ice", { statusElement: "Ice", attacker: player });
+    }
+    expect(shotAt.statuses.has("Ice")).toBe(true);
+    expect(struck.statuses.has("Ice")).toBe(true);
+  });
+
+  it("loses the buildup after a long gap", function () {
+    hit("Ice", BUILDUP_HITS - 1);
+    run(BUILDUP_WINDOW);
+    hit("Ice", 1);
+    expect(statuses.has("Ice")).toBe(false);
+  });
+
   it("burns once each interval until it expires", function () {
-    statuses.apply("Fire");
+    hit("Fire");
     expect(run(BURN_INTERVAL - 1)).toBe(0);
     expect(run(1)).toBe(BURN_DAMAGE);
     expect(run(1000)).toBe(BURN_DAMAGE * 2);
     expect(statuses.has("Fire")).toBe(false);
   });
 
-  it("slows, then expires", function () {
-    statuses.apply("Ice");
+  it("only slows with Ice hits, however many, and then wears off", function () {
+    hit("Ice", BUILDUP_HITS * 4);
     expect(statuses.getSpeedFactor()).toBe(SLOW_FACTOR);
+    expect(statuses.isFrozen()).toBe(false);
+    expect(statuses.isStunned()).toBe(false);
     run(STATUS_EFFECTS.Ice.frames);
     expect(statuses.getSpeedFactor()).toBe(1);
   });
 
-  it("stuns briefly", function () {
-    statuses.apply("Mind");
-    run(STATUS_EFFECTS.Mind.frames - 1);
-    expect(statuses.isStunned()).toBe(true);
-    run(1);
-    expect(statuses.isStunned()).toBe(false);
-  });
-
-  it("restarts the time on a new hit without adding it up, for an effect that does not stack", function () {
-    statuses.apply("Mind");
+  it("stuns briefly, and hits during the stun neither extend it nor count", function () {
+    hit("Mind");
     run(10);
-    statuses.apply("Mind");
-    expect(statuses.active.Mind.frames).toBe(STATUS_EFFECTS.Mind.frames);
-    expect(statuses.active.Mind.stacks).toBe(1);
-  });
-
-  it("chills with the first Ice hit: slowed, not frozen", function () {
-    statuses.apply("Ice");
-    expect(statuses.getSpeedFactor()).toBe(SLOW_FACTOR);
-    expect(statuses.isFrozen()).toBe(false);
+    hit("Mind", BUILDUP_HITS);
+    run(STATUS_EFFECTS.Mind.frames - 10);
     expect(statuses.isStunned()).toBe(false);
+    expect(statuses.buildup.Mind).toBeUndefined();
   });
 
-  it("freezes on the third Ice hit: it cannot move or act", function () {
-    for (let i = 0; i < STATUS_EFFECTS.Ice.maxStacks; i++) {
-      statuses.apply("Ice");
-    }
-    expect(statuses.isFrozen()).toBe(true);
-    expect(statuses.isStunned()).toBe(true);
+  it("freezes only through freeze(), then leaves the enemy slowed", function () {
+    statuses.freeze(90);
     expect(statuses.getSpeedFactor()).toBe(0);
-  });
-
-  it("stays frozen for the whole freeze however much more cold it gets, then thaws with the chill gone", function () {
-    for (let i = 0; i < 3; i++) {
-      statuses.apply("Ice");
-    }
-    run(FREEZE_FRAMES - 1);
-    statuses.apply("Ice"); // more cold: nothing changes
-    expect(statuses.isFrozen()).toBe(true);
-    run(1);
+    expect(statuses.isStunned()).toBe(true);
+    run(90);
     expect(statuses.isFrozen()).toBe(false);
-    expect(statuses.has("Ice")).toBe(false);
-    expect(statuses.getSpeedFactor()).toBe(1);
-  });
-
-  it("can be chilled but not frozen again straight after a thaw", function () {
-    for (let i = 0; i < 3; i++) {
-      statuses.apply("Ice");
-    }
-    run(FREEZE_FRAMES);
-    for (let i = 0; i < 6; i++) {
-      statuses.apply("Ice");
-    }
-    expect(statuses.isFrozen()).toBe(false);
-    expect(statuses.active.Ice.stacks).toBe(STATUS_EFFECTS.Ice.maxStacks - 1);
     expect(statuses.getSpeedFactor()).toBe(SLOW_FACTOR);
-    run(FREEZE_IMMUNITY); // the chill ran out long since, and the immunity with it
-    for (let i = 0; i < 3; i++) {
-      statuses.apply("Ice");
-    }
-    expect(statuses.isFrozen()).toBe(true);
-  });
-
-  it("freezes for longer when the effect lasts longer", function () {
-    for (let i = 0; i < 3; i++) {
-      statuses.apply("Ice", 1.25);
-    }
-    expect(statuses.active.Ice.frozen).toBe(Math.round(FREEZE_FRAMES * 1.25));
-  });
-
-  it("stacks the burn only up to its cap", function () {
-    for (let i = 0; i < 10; i++) {
-      statuses.apply("Fire");
-    }
-    expect(run(BURN_INTERVAL)).toBe(BURN_DAMAGE * STATUS_EFFECTS.Fire.maxStacks);
   });
 
   it("keeps burning under rapid hits", function () {
     let damage = 0;
-    for (let i = 0; i < BURN_INTERVAL; i++) {
+    for (let i = 0; i < BUILDUP_HITS + BURN_INTERVAL; i++) {
       statuses.apply("Fire");
       damage += statuses.update();
     }
@@ -137,12 +117,14 @@ describe("StatusEffects", function () {
       enemy.takeDamage(1);
       enemy.takeDamage(0, null, "Ice");
       expect(enemy.statuses.active).toEqual({});
-      enemy.takeDamage(1, null, "Ice");
+      for (let i = 0; i < BUILDUP_HITS; i++) {
+        enemy.takeDamage(1, null, "Ice");
+      }
       expect(enemy.getSpeed()).toBe(enemy.speed * SLOW_FACTOR);
     });
 
     it("loses health to a burn without flashing", function () {
-      enemy.takeDamage(1, null, "Fire");
+      enemy.statuses.trigger("Fire");
       const health = enemy.health;
       for (let i = 0; i < BURN_INTERVAL; i++) {
         enemy.update(player, room);
@@ -152,7 +134,7 @@ describe("StatusEffects", function () {
     });
 
     it("can die of a burn", function () {
-      enemy.takeDamage(1, null, "Fire");
+      enemy.statuses.trigger("Fire");
       enemy.health = BURN_DAMAGE;
       for (let i = 0; i < BURN_INTERVAL; i++) {
         enemy.update(player, room);
@@ -161,13 +143,13 @@ describe("StatusEffects", function () {
     });
 
     it("neither moves nor attacks while stunned", function () {
-      enemy.takeDamage(1, null, "Mind");
+      enemy.statuses.trigger("Mind");
       const x = enemy.pos.x;
       enemy.update(player, room);
       expect(enemy.pos.x).toBe(x);
       const shooter = new Enemy(100, 100, "DemonKnight");
       shooter.attackTimer = 0;
-      shooter.takeDamage(1, null, "Mind");
+      shooter.statuses.trigger("Mind");
       expect(shooter.tryAttack(player, room)).toEqual([]);
       expect(shooter.state).toBe("idle");
     });

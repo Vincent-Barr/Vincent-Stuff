@@ -85,6 +85,7 @@ class Player {
     this.thornsPending = false; // true after a hit with the Thorns upgrade, until update gives the enemies the element
     this.dashTouched = null; // the enemies this dash has already passed through (a Set while dashing), see applyDashElement
     this.burnBallAttack = false;
+    this.flurryHeld = false; // a held attack was asked for this frame
     this.burnBallDashDuration = 0;
     this.burnBallCooldown = 0;
     this.slashKind = "slash"; // which attack slashFrames is counting

@@ -8,8 +8,8 @@ const INVENTORY_CONTEXT_WIDTH = 210;
 const INVENTORY_CONTEXT_ROW_HEIGHT = 34;
 const INVENTORY_HUD_BUTTON = Object.freeze({ x: 1040, y: 650, w: 220, h: 50 });
 const PLAYER_EQUIPMENT_LABELS = Object.freeze({
-  melee: "Melee",
-  projectile: "Projectile",
+  melee: "Weapon 1",
+  projectile: "Weapon 2",
   head: "Head",
   body: "Body",
   legs: "Legs"
@@ -103,11 +103,11 @@ function finishInventoryDrag(inventory, drag, x, y) {
 
   if (drag.sourceKind === "bag" && target.kind === "equipment") {
     const acceptedType = PLAYER_EQUIPMENT_TYPES[target.equipmentName];
-    if (!(drag.item instanceof acceptedType)) {
+    if (!(drag.item instanceof acceptedType) || equipmentNameForItem(drag.item) === null) {
       return false;
     }
     try {
-      inventory.equip(drag.item);
+      inventory.equip(drag.item, { slotName: target.equipmentName });
       return true;
     } catch (error) {
       return false;
@@ -164,6 +164,7 @@ function inventoryContextActions(inventory, player, selection) {
   } else {
     actions.push({ id: "view", label: "View item info", enabled: true });
   }
+  actions.push({ id: "drop", label: "Drop", enabled: true });
   return Object.freeze(actions.map((action) => Object.freeze(action)));
 }
 
@@ -178,7 +179,7 @@ function inventoryItemInformation(item, player = null) {
     lines.push(`Defense: ${item.defense}`);
     const equipmentName = equipmentNameForItem(item);
     if (equipmentName !== null) {
-      lines.push(`Slot: ${PLAYER_EQUIPMENT_LABELS[equipmentName]}`);
+      lines.push(`Slot: ${item instanceof Weapon ? "Either weapon slot" : PLAYER_EQUIPMENT_LABELS[equipmentName]}`);
     }
   } else if (item instanceof Consumable) {
     if (item.description !== "") {
@@ -201,7 +202,7 @@ function inventoryItemInformation(item, player = null) {
   return Object.freeze(lines);
 }
 
-function performInventoryContextAction(inventory, player, selection, actionId) {
+function performInventoryContextAction(inventory, player, selection, actionId, room = null) {
   const action = inventoryContextActions(inventory, player, selection)
     .find((candidate) => candidate.id === actionId);
   if (action === undefined || !action.enabled) {
@@ -214,8 +215,15 @@ function performInventoryContextAction(inventory, player, selection, actionId) {
     });
   }
   try {
+    if (actionId === "drop") {
+      const slot = { ...selection, kind: selection.sourceKind };
+      return Object.freeze({
+        success: room !== null && dropInventorySlot(inventory, player, room, slot) !== null,
+        infoLines: Object.freeze([])
+      });
+    }
     if (actionId === "equip") {
-      inventory.equip(selection.item);
+      inventory.equip(selection.item, { preferred: player && player.activeSlot });
       return Object.freeze({ success: true, infoLines: Object.freeze([]) });
     }
     if (actionId === "unequip") {
@@ -327,7 +335,7 @@ function moveInventoryCursor(inventory, cursor, dx, dy) {
 function useInventorySlot(inventory, player, slot) {
   const selection = inventorySelectionAt(inventory, slot.x, slot.y);
   const action = inventoryContextActions(inventory, player, selection)
-    .find((candidate) => candidate.id !== "view");
+    .find((candidate) => candidate.id !== "view" && candidate.id !== "drop");
   if (action === undefined) {
     return false;
   }

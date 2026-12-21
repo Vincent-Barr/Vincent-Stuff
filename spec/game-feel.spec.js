@@ -51,7 +51,7 @@ describe("burn numbers", function () {
 
   it("makes an enemy report what a burn took", function () {
     const enemy = createEnemy("Ghoul", 100, 100);
-    enemy.statuses.apply("Fire");
+    enemy.statuses.trigger("Fire");
     let total = 0;
     for (let i = 0; i < BURN_INTERVAL; i++) {
       enemy.update(new Player(0, 0, "Fire"), new NormalRoom(0, 0, 640, 400));

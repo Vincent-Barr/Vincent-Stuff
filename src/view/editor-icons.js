@@ -7,11 +7,10 @@ const editorIconProps = {}; // barrel and keg pictures kept for the palette
 let editorExitIcon = null; // the way-out tile, drawn once
 let editorKeyIcon = null; // a key kept just to be drawn
 
-// A red key standing still on the floor at 0, 0, with nothing bobbing it up and down.
+// A red key standing still on the floor at 0, 0, at rest.
 function editorIconKey() {
   if (editorKeyIcon === null) {
     editorKeyIcon = new ItemDrop(0, 0, createKey("red"));
-    editorKeyIcon.bobOffset = 0;
     editorKeyIcon.z = 0;
   }
   return editorKeyIcon;

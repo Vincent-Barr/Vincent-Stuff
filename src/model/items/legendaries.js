@@ -52,7 +52,7 @@ const LEGENDARIES = Object.freeze([
     description: "A hit chills every enemy around you.",
     onHit: (run) => {
       for (const enemy of enemiesNear(run, FROST_RADIUS)) {
-        enemy.statuses.apply("Ice");
+        enemy.statuses.trigger("Ice");
       }
     } },
   { id: "thornspire", name: "Thornspire", base: "spear", element: null,

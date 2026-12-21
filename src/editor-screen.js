@@ -193,7 +193,7 @@ function startEditorTest(template, loadout = null) {
   if (loadout && Object.hasOwn(WEAPON_DEFS, loadout.weapon)) {
     const weapon = createWeapon(loadout.weapon);
     testRun.player.inventory.replaceEquipped(weapon);
-    testRun.player.activeSlot = weapon instanceof MeleeWeapon ? "melee" : "projectile";
+    testRun.player.activeSlot = WEAPON_SLOT_NAMES.find((n) => testRun.player.inventory.getEquipped(n) === weapon);
   }
   if (loadout && loadout.allSkills) {
     for (const skillId of SKILL_IDS) {

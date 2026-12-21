@@ -1,8 +1,11 @@
 // Player-specific storage built from the generic inventory and slot models.
 
+// "melee" and "projectile" are the two weapon slots. Either takes any weapon; the names are kept so
+// that saved games still load.
+const WEAPON_SLOT_NAMES = Object.freeze(["melee", "projectile"]);
 const PLAYER_EQUIPMENT_TYPES = Object.freeze({
-  melee: MeleeWeapon,
-  projectile: ProjectileWeapon,
+  melee: Weapon,
+  projectile: Weapon,
   head: Helmet,
   body: ChestArmor,
   legs: LegArmor
@@ -13,9 +16,16 @@ const INVENTORY_BAG_ROWS = 4;
 const PLAYER_BAG_SIZE = INVENTORY_BAG_COLUMNS * INVENTORY_BAG_ROWS; // the slots the inventory screen shows
 
 // The equipment slot an item belongs in (head, body, legs, melee or projectile), or null.
+// For a weapon this is the slot it goes to first: melee weapons the first, ranged the second.
 function equipmentNameForItem(item) {
+  if (item instanceof MeleeWeapon) {
+    return "melee";
+  }
+  if (item instanceof ProjectileWeapon) {
+    return "projectile";
+  }
   for (const [equipmentName, acceptedType] of Object.entries(PLAYER_EQUIPMENT_TYPES)) {
-    if (item instanceof acceptedType) {
+    if (acceptedType !== Weapon && item instanceof acceptedType) {
       return equipmentName;
     }
   }
@@ -172,16 +182,22 @@ class PlayerInventory extends Inventory {
     return item;
   }
 
-  _equipmentNameFor(item) {
-    for (const [name, itemType] of Object.entries(PLAYER_EQUIPMENT_TYPES)) {
-      if (item instanceof itemType) {
-        return name;
-      }
+  // The slot an item goes in. A weapon takes its own first slot if that is empty, then the other
+  // if that is empty, and with both full replaces preferred (the one in hand) or its own.
+  _equipmentNameFor(item, preferred = null) {
+    const natural = equipmentNameForItem(item);
+    if (!WEAPON_SLOT_NAMES.includes(natural)) {
+      return natural;
     }
-    return null;
+    const empty = [natural, ...WEAPON_SLOT_NAMES].find((name) => this._equipmentSlots[name].empty);
+    if (empty !== undefined) {
+      return empty;
+    }
+    return WEAPON_SLOT_NAMES.includes(preferred) ? preferred : natural;
   }
 
-  equip(itemOrId) {
+  // slotName puts it in that slot (a drag). preferred is the slot to replace when both are full.
+  equip(itemOrId, { slotName = null, preferred = null } = {}) {
     const matchingSlot = this._slots.find((slot) => (
       !slot.empty && this._matches(slot._stack.item, itemOrId)
     ));
@@ -189,7 +205,7 @@ class PlayerInventory extends Inventory {
       throw new RangeError("the item is not in the player bag");
     }
     const item = matchingSlot._stack.item;
-    const equipmentName = this._equipmentNameFor(item);
+    const equipmentName = slotName === null ? this._equipmentNameFor(item, preferred) : slotName;
     if (equipmentName === null) {
       throw new TypeError("that item cannot be equipped");
     }

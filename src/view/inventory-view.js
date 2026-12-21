@@ -20,7 +20,7 @@ function drawInventorySlot(slot, drag, selection = null) {
     return;
   }
 
-  drawItemSprite(slot.item, slot.x + 10, slot.y + 8, slot.w - 20);
+  drawItemSprite(slot.item, slot.x, slot.y, slot.w);
   if (slot.quantity > 1) {
     noStroke();
     fill(255);

@@ -467,7 +467,7 @@ class Run {
     if (!frozen) {
       const swinging = player.isSlashing();
       const shot = player.fire(fire, melee);
-      if (!swinging && player.isSlashing()) {
+      if (!swinging && player.isSlashing() && player.slashKind !== "flurry") {
         this.sounds.push("swing");
       }
       if (shot) {

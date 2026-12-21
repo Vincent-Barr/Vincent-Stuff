@@ -80,7 +80,7 @@ function drawShopRows(rows, highlighted, gold, selling, x, y) {
       rect(x, rowY, listWidth, SHOP_ROW_HEIGHT - 6, 4);
       noStroke();
     }
-    drawItemSprite(row.item, x + 10, rowY + 5, 40);
+    drawItemSprite(row.item, x + 4, rowY, SHOP_ROW_HEIGHT - 6);
     fill(255);
     textAlign(LEFT, CENTER);
     textSize(20);

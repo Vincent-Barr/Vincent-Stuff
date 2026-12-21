@@ -66,7 +66,7 @@ const SKILL_DEFS = Object.freeze({
         if (enemy.getCenter().dist(center) <= this.radius) {
           enemy.stun(this.stunFrames);
           if (player.hasSkillUpgrade("elementFlash")) {
-            player.applyElementTo(enemy); // the Element Flash upgrade
+            player.applyElementTo(enemy, this.stunFrames); // the Element Flash upgrade
           }
           stunned++;
         }

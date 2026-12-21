@@ -57,17 +57,37 @@ function itemSpriteColor(item) {
   return ITEM_SPRITE_COLORS.gold;
 }
 
-function drawItemSprite(item, x, y, size) {
+// The picture's size on its sheet, or null for an item with no picture.
+function itemSpriteFrame(item) {
   const sprite = itemSpriteImage(item);
-  if (sprite !== null) {
-    const art = item instanceof Weapon ? WEAPON_ART[item.art] : null;
-    const frame = art && art.iconFrame ? art.iconFrame : { frameW: sprite.width, frameH: sprite.height };
-    const scale = Math.min(size / frame.frameW, size / frame.frameH);
-    const drawWidth = Math.max(1, Math.round(frame.frameW * scale));
-    const drawHeight = Math.max(1, Math.round(frame.frameH * scale));
+  if (sprite === null) {
+    return null;
+  }
+  const art = item instanceof Weapon ? WEAPON_ART[item.art] : null;
+  return art && art.iconFrame ? art.iconFrame : { frameW: sprite.width, frameH: sprite.height };
+}
+
+// The whole number of times a picture is enlarged to go in a box: maxScale, or less when it would
+// not fit. Never below 1, so a picture is never shrunk (a big one reaches past a small box).
+function itemSpriteScale(frame, size, maxScale) {
+  let scale = maxScale;
+  while (scale > 1 && Math.max(frame.frameW, frame.frameH) * scale > size) {
+    scale--;
+  }
+  return scale;
+}
+
+// Draws the item's picture centered in the box at (x, y), size wide and high. maxScale is 1 in the
+// world, which run-view.js already zooms, and WORLD_ZOOM on the screens, so both look the same.
+function drawItemSprite(item, x, y, size, maxScale = WORLD_ZOOM) {
+  const frame = itemSpriteFrame(item);
+  if (frame !== null) {
+    const scale = itemSpriteScale(frame, size, maxScale);
+    const drawWidth = frame.frameW * scale;
+    const drawHeight = frame.frameH * scale;
     const drawX = Math.round(x + (size - drawWidth) / 2);
     const drawY = Math.round(y + (size - drawHeight) / 2);
-    image(sprite, drawX, drawY, drawWidth, drawHeight, 0, 0, frame.frameW, frame.frameH);
+    image(itemSpriteImage(item), drawX, drawY, drawWidth, drawHeight, 0, 0, frame.frameW, frame.frameH);
     return;
   }
 

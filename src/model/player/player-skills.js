@@ -19,10 +19,14 @@ class PlayerSkillsMethods {
     return this.profile.hasSkillUpgrade(upgradeId);
   }
 
-  // Gives one enemy the player's own element, for as long as the player's element lasts. Used by the
-  // Element Dash and Element Flash upgrades.
-  applyElementTo(enemy) {
-    enemy.statuses.apply(this.mageClass, this.getStatusBonus(this.mageClass));
+  // Gives one enemy the full effect of the player's element at once, with no buildup. Used by the
+  // element skill upgrades. With freezeFrames (the Element Flash), Ice freezes it for that long.
+  applyElementTo(enemy, freezeFrames = 0) {
+    if (this.mageClass === "Ice" && freezeFrames > 0) {
+      enemy.statuses.freeze(freezeFrames);
+      return;
+    }
+    enemy.statuses.trigger(this.mageClass, this.getStatusBonus(this.mageClass));
   }
 
   // Gives the player's element to every living enemy in the room within radius pixels of the player's middle.

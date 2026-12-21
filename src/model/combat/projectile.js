@@ -37,6 +37,7 @@ class Projectile {
     this.travelled = 0; // pixels flown
     this.returns = false; // true turns the shot back once at the end of its range
     this.statusBonus = 1; // how much longer than normal its element's effect lasts
+    this.favored = false; // true for the shooter's class element, which builds up faster
     this.lifeSteal = 0; // fraction of its damage that heals the player
     this.trail = []; // where its middle was on recent frames, oldest first
   }

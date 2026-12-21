@@ -296,10 +296,8 @@ describe("Firing the equipped weapon", function () {
     expect(player.fireCooldown).toBe(player.getRangedWeapon().cooldown);
   });
 
-  it("still shoots a plain bolt with no weapon equipped", function () {
-    const shot = new Player(0, 0).fire(new p5.Vector(1, 0));
-    expect(shot.art).toBeNull();
-    expect(shot.damage).toBe(PROJECTILE_DAMAGE);
+  it("shoots nothing with no weapon equipped", function () {
+    expect(new Player(0, 0).fire(new p5.Vector(1, 0))).toBeNull();
   });
 });
 
@@ -919,8 +917,8 @@ describe("Charging a shot", function () {
     expect(player.isArmUp()).toBe(true);
   });
 
-  it("still shoots a plain bolt at once with no weapon", function () {
-    expect(new Player(0, 0).fire(right())).not.toBeNull();
+  it("shoots nothing with no weapon", function () {
+    expect(new Player(0, 0).fire(right())).toBeNull();
   });
 });
 

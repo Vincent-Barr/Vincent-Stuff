@@ -12,7 +12,7 @@ describe("Element colors", function () {
   it("tints by a running effect only", function () {
     const statuses = new StatusEffects();
     expect(statuses.getTintElement()).toBeNull();
-    statuses.apply("Ice");
+    statuses.trigger("Ice");
     expect(statuses.getTintElement()).toBe("Ice");
   });
 });

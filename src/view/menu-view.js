@@ -211,7 +211,7 @@ function drawClassWeapons(mageClass, accent, selected) {
   for (const row of rows) {
     if (weaponIcons[row.art]) {
       tint(255, alpha);
-      image(weaponIcons[row.art], -122, row.y - 22, 44, 44);
+      image(weaponIcons[row.art], -116, row.y - 16, 32, 32);
       noTint();
     }
     textStyle(BOLD);

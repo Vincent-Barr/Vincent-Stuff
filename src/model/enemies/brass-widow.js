@@ -110,17 +110,18 @@ class BrassWidow extends Enemy {
   damageFromSlash(hitbox,amount,dir,element=null,options={}){
     if(this.isDead()||this.isSpawning()||this.isWaking())return false;
     const hit=this.slashHit(hitbox);if(!hit)return false;
-    this.applyLocatedHit(hit,amount,element,options);return true;
+    const favored=options.attacker?.matchesClass?.(options.statusElement);
+    this.applyLocatedHit(hit,amount,element,{...options,favored});return true;
   }
-  damageFromRam(hitbox,amount,dir,element,cooldown,duration=1,statusElement=element){
-    if(this.ramCooldown>0||!this.damageFromSlash(hitbox,amount,dir,element,{duration,statusElement}))return false;
+  damageFromRam(hitbox,amount,dir,element,cooldown,duration=1,statusElement=element,attacker=null){
+    if(this.ramCooldown>0||!this.damageFromSlash(hitbox,amount,dir,element,{duration,statusElement,attacker}))return false;
     this.ramCooldown=cooldown;return true;
   }
   isTouchingProjectile(projectile){return this.shotHit(projectile)!==null;}
   damageFromProjectile(projectile){
     if(this.isDead()||this.isSpawning()||this.isWaking()||!projectile.alive||projectile.fallingIntoPit||projectile.hitEnemies.includes(this))return false;
     const hit=this.shotHit(projectile);if(!hit)return false;
-    const hurt=this.applyLocatedHit(hit,projectile.damage,projectile.element,{duration:projectile.statusBonus,statusElement:projectile.statusElement===undefined?projectile.element:projectile.statusElement});
+    const hurt=this.applyLocatedHit(hit,projectile.damage,projectile.element,{duration:projectile.statusBonus,favored:projectile.favored,statusElement:projectile.statusElement===undefined?projectile.element:projectile.statusElement});
     if(hurt&&projectile.pierce>0){projectile.pierce--;projectile.hitEnemies.push(this);}
     else projectile.alive=false;
     if(hurt&&typeof projectile.bounceOffEnemy==="function")projectile.bounceOffEnemy(this);

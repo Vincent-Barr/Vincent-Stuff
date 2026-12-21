@@ -1,8 +1,8 @@
 // A collectible item stack placed in the game world.
 
 const ITEM_DROP_SIZE = 12;
-const ITEM_DROP_BOB_HEIGHT = 3;
-const ITEM_DROP_BOB_SPEED = 0.08;
+const ITEM_GLINT_INTERVAL = 120; // frames from one glint to the next
+const ITEM_GLINT_FRAMES = 18; // how long a glint lasts
 
 class ItemDrop {
   constructor(x, y, item, quantity = 1) {
@@ -25,8 +25,15 @@ class ItemDrop {
     this.age++;
   }
 
-  get bobOffset() {
-    return Math.sin(this.age * ITEM_DROP_BOB_SPEED) * ITEM_DROP_BOB_HEIGHT;
+  // How long the arms of the sparkle on this item are right now, in pixels: 0 most of the time, then
+  // 1, 2, 1. Where it lies shifts the timing, so items side by side do not glint together.
+  get glintSize() {
+    const phase = Math.floor(Math.abs(this.x * 7 + this.y * 3));
+    const time = (this.age + phase) % ITEM_GLINT_INTERVAL;
+    if (time >= ITEM_GLINT_FRAMES) {
+      return 0;
+    }
+    return [1, 2, 1][Math.floor(time / (ITEM_GLINT_FRAMES / 3))];
   }
 
   getBounds() {

@@ -67,6 +67,7 @@ class EnemyHealthMethods {
     push = 1,
     duration = 1,
     statusElement = element,
+    favored = false, // true when statusElement is the attacking player's class element
     source = "player",
     reflected = false,
     at = null, // { x, y }: the middle of what struck, for aiming a spinner
@@ -124,7 +125,7 @@ class EnemyHealthMethods {
       this.interrupt(); // a hit breaks a windup or a dash. Bosses are heavy and keep going.
     }
     if (amount > 0) {
-      this.statuses.apply(statusElement, duration);
+      this.statuses.apply(statusElement, duration, favored);
     }
     if (amount > 0 && this.type.spinRate && source === "player") {
       this.spinLevel = Math.min(this.type.maxSpinLevel, this.spinLevel + 1);
@@ -350,7 +351,7 @@ class EnemyHealthMethods {
       ? projectile.element
       : projectile.statusElement;
     const hurt = this.takeDamage(projectile.damage, projectile.vel, projectile.element,
-      { duration: projectile.statusBonus, statusElement, part: this.hitPart(projectile.getBounds()),
+      { duration: projectile.statusBonus, favored: projectile.favored, statusElement, part: this.hitPart(projectile.getBounds()),
         at: rectMiddle({ x: projectile.pos.x, y: projectile.pos.y, w: projectile.length, h: projectile.width }) });
     if (hurt && projectile.pierce > 0) {
       projectile.pierce--; // passes through, and will not hurt this enemy again
@@ -374,7 +375,8 @@ class EnemyHealthMethods {
         || (attacker && !overlapsInHeight(this, attacker))) {
       return false;
     }
-    this.takeDamage(amount, dir, element, { duration, statusElement, part, at: rectMiddle(hitbox), melee: true });
+    const favored = attacker?.matchesClass?.(statusElement);
+    this.takeDamage(amount, dir, element, { duration, favored, statusElement, part, at: rectMiddle(hitbox), melee: true });
     this.ramCooldown = cooldown;
     return true;
   }
@@ -388,7 +390,8 @@ class EnemyHealthMethods {
         || (options.attacker && !overlapsInHeight(this, options.attacker))) {
       return false;
     }
-    this.takeDamage(amount, dir, element, { ...options, part, at: rectMiddle(hitbox), melee: true });
+    const favored = options.attacker?.matchesClass?.(options.statusElement);
+    this.takeDamage(amount, dir, element, { ...options, favored, part, at: rectMiddle(hitbox), melee: true });
     return true;
   }
 }

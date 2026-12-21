@@ -135,6 +135,6 @@ function drawCompareCard(item, equipped, keyName, player) {
   textSize(13);
   text(item.description, x + 14, y + 284, w - 28, 40);
   fill(PALETTE.prompt);
-  text("[" + keyName + "] Swap", x + 14, y + 334);
+  text("[" + keyName + "] Take", x + 14, y + 334);
   pop();
 }

@@ -204,7 +204,7 @@ function drawPlayerWithWeapon(player) {
 
 // The two weapons the player holds, bottom left. The one that is out has a bright frame and the
 // other is dimmed. Q swaps them.
-const WEAPON_HUD = Object.freeze({ x: 20, y: 620, size: 56, gap: 12 });
+const WEAPON_HUD = Object.freeze({ x: 20, y: 604, size: 72, gap: 12 }); // big enough for a 16x32 weapon twice over
 
 function drawWeaponHud(player) {
   const { x, y, size, gap } = WEAPON_HUD;
@@ -220,7 +220,7 @@ function drawWeaponHud(player) {
       if (!active) {
         tint(255, 110);
       }
-      drawItemSprite(item, sx + 6, y + 6, size - 12);
+      drawItemSprite(item, sx, y, size);
       noTint();
     }
     noFill();

@@ -6,7 +6,10 @@ describe("Class-match bonus", function () {
     const shot = fire.makeShot(new p5.Vector(1, 0), fire.getRangedWeapon());
     expect(shot.statusBonus).toBe(CLASS_DURATION_BONUS);
     const enemy = new Enemy(shot.pos.x, shot.pos.y);
-    enemy.damageFromProjectile(shot);
+    enemy.health = 100;
+    for (let i = 0; i < BUILDUP_HITS; i++) {
+      enemy.damageFromProjectile(new Player(0, 0, "Fire").makeShot(new p5.Vector(1, 0), fire.getRangedWeapon()));
+    }
     expect(enemy.statuses.active.Fire.frames)
       .toBe(Math.round(STATUS_EFFECTS.Fire.frames * CLASS_DURATION_BONUS));
   });
@@ -26,7 +29,11 @@ describe("Class-match bonus", function () {
         const player = new Player(100, 100, mageClass);
         const shot = player.makeShot(new p5.Vector(1, 0), createWeapon(weapons[element]));
         const enemy = new Enemy(shot.pos.x, shot.pos.y);
-        expect(enemy.damageFromProjectile(shot)).toBe(true);
+        enemy.health = 100;
+        for (let i = 0; i < BUILDUP_HITS; i++) {
+          expect(enemy.damageFromProjectile(player.makeShot(new p5.Vector(1, 0), createWeapon(weapons[element]))))
+            .toBe(true);
+        }
         expect(enemy.statuses.has(element)).toBe(true, mageClass + " with " + element);
         const bonus = mageClass === element ? CLASS_DURATION_BONUS : 1;
         expect(enemy.statuses.active[element].frames).toBe(Math.round(STATUS_EFFECTS[element].frames * bonus));

@@ -28,7 +28,7 @@ describe("Metal Jelly", () => {
     enemy.takeDamage(1, new p5.Vector(1, 0), null);
     expect(enemy.knockbackTimer).toBe(0);
     const burning = metal();
-    burning.statuses.apply("Fire");
+    burning.statuses.trigger("Fire");
     let burned = 0;
     for (let i = 0; i < BURN_INTERVAL; i++) {
       burning.update(new Player(10, 10, "Fire"), open());

@@ -204,7 +204,7 @@ describe("Player firing", function () {
   let player;
 
   beforeEach(function () {
-    player = new Player(50, 50);
+    player = new Player(50, 50, "Fire");
   });
 
   it("fires a projectile from the center of the player", function () {
@@ -229,11 +229,16 @@ describe("Player firing", function () {
 
   it("cannot fire again until the cooldown is over", function () {
     expect(player.fire(up)).not.toBeNull();
-    expect(player.fire(up)).toBeNull();
-    for (let i = 0; i < FIRE_COOLDOWN - 1; i++) player.update();
-    expect(player.fire(up)).toBeNull();
+    // release the key between presses: a held one shoots only once
+    const press = () => {
+      player.fire(new p5.Vector(0, 0));
+      return player.fire(up);
+    };
+    expect(press()).toBeNull();
+    for (let i = 0; i < player.getRangedWeapon().cooldown - 1; i++) player.update();
+    expect(press()).toBeNull();
     player.update();
-    expect(player.fire(up)).not.toBeNull();
+    expect(press()).not.toBeNull();
   });
 
   it("does not let the cooldown go below zero", function () {

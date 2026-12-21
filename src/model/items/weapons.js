@@ -79,6 +79,8 @@ function applyChargeEffect(shot, effect) {
   shot.charged = true;
 }
 
+const HOLD_HIT_INTERVAL = 8; // frames between the hits of a held attack (repeatWhileHeld)
+
 // Every weapon: `type` is the item class and `options` its settings. To add a weapon, add a row
 // here and an entry with the same `art` key in WEAPON_ART.
 const WEAPON_DEFS = Object.freeze({
@@ -170,7 +172,7 @@ const WEAPON_DEFS = Object.freeze({
       spin: null,
       ram: null,
       repeatWhileHeld: true,
-      description: "A quick, low-damage psychic punch. Keep attacking to throw a flurry of punches."
+      description: "A quick, low-damage psychic punch. Hold attack for a flurry of punches."
     }
   },
   Fireballer: {
@@ -248,12 +250,13 @@ function giveStartingWeapons(inventory, mageClass) {
   }
 }
 
-// What the weapon HUD shows: the melee slot then the projectile slot, each with its weapon (or
+// What the weapon HUD shows: the first slot then the second, each with its weapon (or
 // null when empty) and whether it is the one out. Model code, so Jasmine can check it.
 function getWeaponHudSlots(player) {
   return [
-    { slot: "melee", item: player.getMeleeWeapon(), active: player.isMeleeActive() },
-    { slot: "projectile", item: player.getRangedWeapon(), active: !player.isMeleeActive() }
+    ...WEAPON_SLOT_NAMES.map((slot) => (
+      { slot, item: player.inventory.getEquipped(slot), active: player.getActiveSlotName() === slot }
+    ))
   ];
 }
 

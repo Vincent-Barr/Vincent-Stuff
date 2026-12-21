@@ -36,8 +36,11 @@ function handleInventoryKey(keyCode) {
   } else if (action.type === "use") {
     useInventorySlot(inventory, run.player, inventoryCursorSlot(inventory, inventoryUi.cursor));
   } else {
-    dropInventorySlot(inventory, run.player, run.room,
-      inventoryCursorSlot(inventory, inventoryUi.cursor));
+    // the item clicked on, if there is one, else the one under the keyboard cursor
+    const picked = inventoryUi.selection;
+    dropInventorySlot(inventory, run.player, run.room, picked === null
+      ? inventoryCursorSlot(inventory, inventoryUi.cursor)
+      : { ...picked, kind: picked.sourceKind });
   }
   // the keyboard takes over from the mouse, and the box describes the item under the cursor
   clearInventoryUiState();
@@ -55,7 +58,7 @@ function inventoryMousePressed(pointer) {
   );
   if (contextAction !== null) {
     const result = performInventoryContextAction(
-      inventory, run.player, inventoryUi.selection, contextAction.id
+      inventory, run.player, inventoryUi.selection, contextAction.id, run.room
     );
     inventoryUi.infoLines = result.infoLines;
     if (result.success && contextAction.id !== "view") {
@@ -80,7 +83,12 @@ function inventoryMouseReleased(pointer) {
     return;
   }
   const inventory = run.player.inventory;
-  if (inventoryDragMoved(drag, pointer.x, pointer.y)) {
+  if (inventoryDragMoved(drag, pointer.x, pointer.y)
+      && !inventoryPointInRect(pointer.x, pointer.y, INVENTORY_PANEL)) {
+    // dragged off the inventory: drop it
+    dropInventorySlot(inventory, run.player, run.room, { ...drag, kind: drag.sourceKind });
+    inventoryUi.selection = null;
+  } else if (inventoryDragMoved(drag, pointer.x, pointer.y)) {
     finishInventoryDrag(inventory, drag, pointer.x, pointer.y);
     inventoryUi.selection = null;
   } else {

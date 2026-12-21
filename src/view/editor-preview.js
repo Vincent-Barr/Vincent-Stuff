@@ -33,7 +33,6 @@ function getEditorPreview(editor, tint) {
     addChestAtSpot(room, "red"); // a dungeon gives the color; red stands in for it here
     addKeyAtSpot(room, "red");
     for (const drop of room.items) {
-      drop.bobOffset = 0;
       drop.z = 0;
     }
     editorPreview = { editor, key, room, graphic: buildRoomGraphic(room) };

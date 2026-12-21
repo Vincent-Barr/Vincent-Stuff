@@ -27,6 +27,22 @@ class PlayerMeleeMethods {
     return true;
   }
 
+  // One frame of a held attack (the Brainstorm Fist): a single attack that lasts while the key is
+  // held, and can be aimed as it goes. updateSlash() ends it.
+  holdAttack(dir) {
+    if (!this.isSlashing()) {
+      this.faceToward(dir);
+      if (!this.startSlash()) {
+        return;
+      }
+      this.slashKind = "flurry";
+      this.comboStep = 0; // no combo finisher
+    } else if (this.slashKind === "flurry") {
+      this.faceToward(dir);
+    }
+    this.flurryHeld = true;
+  }
+
   // Starts a spin attack from the way the player faces now. Returns false when there is no sword
   // that can spin, or the player is already swinging, dead, falling or in the air.
   startSpin() {
@@ -116,6 +132,9 @@ class PlayerMeleeMethods {
     if (this.slashKind === "iceStab") {
       return this.slashFrames <= sword.chargeAttack.activeFrames ? "iceStab" : "recover";
     }
+    if (this.slashKind === "flurry") {
+      return "active";
+    }
     const swing = sword.swing;
     if (this.slashFrames <= swing.windup) {
       return "windup";
@@ -149,7 +168,7 @@ class PlayerMeleeMethods {
     const frame = phase === "spin"
       ? (this.slashFrames - 1) % swing.framesPerDirection
       : this.slashFrames - swing.windup - 1;
-    const reach = swing.reaches[frame];
+    const reach = swing.reaches[frame % swing.reaches.length]; // a held attack outlasts the list
     const c = this.getCenter();
     const half = swing.thickness / 2;
     switch (this.facing) {
@@ -278,6 +297,9 @@ class PlayerMeleeMethods {
     if (this.slashKind === "spin") {
       return sword.spin.framesPerDirection * 4 + sword.spin.recover;
     }
+    if (this.slashKind === "flurry") {
+      return Infinity;
+    }
     if (this.slashKind === "iceStab") {
       return sword.chargeAttack.activeFrames + sword.chargeAttack.recover;
     }
@@ -289,7 +311,18 @@ class PlayerMeleeMethods {
     if (this.slashFrames === 0 && this.comboTimer > 0) {
       this.comboTimer--;
     }
-    if (this.slashFrames > 0) {
+    if (this.slashFrames > 0 && this.slashKind === "flurry") {
+      // A tap still lasts long enough to hit once.
+      if (!this.flurryHeld && this.slashFrames >= HOLD_HIT_INTERVAL) {
+        this.slashFrames = 0;
+      } else {
+        this.slashFrames++;
+        if (this.slashFrames % HOLD_HIT_INTERVAL === 0) {
+          this.slashBox = null; // a new box, so the enemies in reach are hit again
+        }
+      }
+      this.flurryHeld = false;
+    } else if (this.slashFrames > 0) {
       this.slashFrames = this.slashFrames >= this.getSlashLength() ? 0 : this.slashFrames + 1;
       if (this.slashFrames === 0 && this.slashKind === "slash") {
         this.comboTimer = COMBO_WINDOW_FRAMES;

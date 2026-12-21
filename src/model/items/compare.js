@@ -58,6 +58,9 @@ function weaponDamagePerSecond(weapon, damage) {
         : attack.chargeFrames + attack.activeFrames + attack.recover;
       return damage / interval * 60;
     }
+    if (weapon.repeatWhileHeld) {
+      return damage / HOLD_HIT_INTERVAL * 60;
+    }
     const swing = weapon.swing;
     return damage / ((swing.windup || 0) + swing.reaches.length + swing.recover) * 60;
   }
@@ -118,17 +121,18 @@ function weaponStatList(weapon, player = null) {
 }
 
 // Rows of { label, value, change }, where change is 1 when the candidate is better than the
-// equipped weapon, -1 when worse and 0 when the same. Both must be the same kind. With nothing
+// equipped weapon, -1 when worse and 0 when the same. A stat only one of them has counts as the same. With nothing
 // equipped (null) every row is better. Give the player to compare the damage they would deal.
 function compareWeapons(candidate, equipped, player = null) {
   let old = null;
   if (equipped !== null) {
     old = weaponStatList(equipped, player);
   }
-  return weaponStatList(candidate, player).map(([label, value, lowerIsBetter], i) => {
+  return weaponStatList(candidate, player).map(([label, value, lowerIsBetter]) => {
     let change = 1;
     if (old !== null) {
-      const other = old[i][1];
+      const match = old.find((row) => row[0] === label); // the two can be different kinds
+      const other = match === undefined ? value : match[1];
       change = Number(value > other) - Number(value < other);
       if (lowerIsBetter) {
         change = Number(value < other) - Number(value > other);

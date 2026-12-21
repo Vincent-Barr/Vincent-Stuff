@@ -3,35 +3,46 @@
 // are added to Player by addPlayerMethods(), so they are used exactly as if they were written in the class.
 
 class PlayerWeaponsMethods {
-  // The equipped sword (or other melee weapon) and ranged weapon, or null.
-  getMeleeWeapon() {
-    const slot = this.inventory.equipment.melee;
-    return slot === null ? null : slot.item;
-  }
-
-  getRangedWeapon() {
-    const slot = this.inventory.equipment.projectile;
-    return slot === null ? null : slot.item;
-  }
-
-  // True when the melee weapon is the one out (and the player actually has one).
-  isMeleeActive() {
-    return this.activeSlot === "melee" && this.getMeleeWeapon() !== null;
+  // The slot that is out: activeSlot, unless that one is empty and the other is not.
+  getActiveSlotName() {
+    const other = this.activeSlot === "melee" ? "projectile" : "melee";
+    const equipment = this.inventory.equipment;
+    return equipment[this.activeSlot] === null && equipment[other] !== null ? other : this.activeSlot;
   }
 
   // The weapon that is out, or null when the player has none.
   getActiveWeapon() {
-    return this.isMeleeActive() ? this.getMeleeWeapon() : this.getRangedWeapon();
+    return this.inventory.getEquipped(this.getActiveSlotName());
   }
 
-  // Swaps between the melee weapon and the projectile weapon. Does nothing (and returns false)
-  // unless both are equipped, or in the middle of a sword swing, dead or falling.
+  // The weapon of this kind: the one in hand if it is that kind, else the other, else null.
+  findWeapon(type) {
+    const weapons = [this.getActiveWeapon(), ...WEAPON_SLOT_NAMES.map((n) => this.inventory.getEquipped(n))];
+    return weapons.find((weapon) => weapon instanceof type) || null;
+  }
+
+  // The melee weapon the melee key swings, and the ranged weapon that shoots, or null.
+  getMeleeWeapon() {
+    return this.findWeapon(MeleeWeapon);
+  }
+
+  getRangedWeapon() {
+    return this.findWeapon(ProjectileWeapon);
+  }
+
+  // True when the weapon in hand is a melee weapon.
+  isMeleeActive() {
+    return this.getActiveWeapon() instanceof MeleeWeapon;
+  }
+
+  // Swaps between the two weapons. Does nothing (and returns false) unless both slots are full, or
+  // in the middle of a swing or fire dash, dead or falling.
   switchWeapon() {
-    if (this.getMeleeWeapon() === null || this.getRangedWeapon() === null
-        || this.isSlashing() || this.isDead() || this.isFalling()) {
+    if (WEAPON_SLOT_NAMES.some((name) => this.inventory.getEquipped(name) === null)
+        || (this.burnBallAttack && this.isDashing()) || this.isSlashing() || this.isDead() || this.isFalling()) {
       return false;
     }
-    this.activeSlot = this.isMeleeActive() ? "projectile" : "melee";
+    this.activeSlot = this.getActiveSlotName() === "melee" ? "projectile" : "melee";
     this.holding = false;
     this.cancelCharge();
     this.swordCharge = 0;
@@ -115,22 +126,33 @@ class PlayerWeaponsMethods {
       return null;
     }
     const weapon = this.getRangedWeapon();
-    if (weapon !== null && weapon.charge !== null) {
+    if (weapon === null) {
+      this.holding = false; // empty hands: nothing to attack with
+      this.cancelCharge();
+      return null;
+    }
+    if (weapon.charge !== null) {
       return this.chargeShot(dir, weapon, latched);
     }
     if (!aiming || this.fireCooldown > 0) {
       return null; // can't shoot yet, so don't turn either
     }
     this.faceToward(dir);
-    this.fireCooldown = weapon === null ? FIRE_COOLDOWN : weapon.cooldown;
+    this.fireCooldown = weapon.cooldown;
     return this.makeShots(dir, weapon);
   }
 
   // One frame of the attack key with a melee weapon out. Pressing starts a swing or special move;
-  // some weapons charge after a swing, and weapons marked repeatWhileHeld start another swing.
+  // some weapons charge after a swing, and weapons marked repeatWhileHeld attack for as long as held.
   useSword(dir, aiming) {
     const sword = this.getMeleeWeapon();
     const chargeAttack = sword === null ? null : sword.chargeAttack;
+    if (sword !== null && sword.repeatWhileHeld) {
+      if (aiming) {
+        this.holdAttack(dir);
+      }
+      return;
+    }
     if (aiming) {
       if (!this.swordLatch) {
         if (this.isSlashing()) {
@@ -157,8 +179,6 @@ class PlayerWeaponsMethods {
         // The player cannot turn while the spin charges: it starts from the way the swing went.
         const chargeFrames = chargeAttack === null ? sword.spin.chargeFrames : chargeAttack.chargeFrames;
         this.swordCharge = Math.min(this.swordCharge + 1, chargeFrames);
-      } else if (!this.isSlashing() && sword.repeatWhileHeld) {
-        this.startSlash();
       }
       return;
     }
@@ -268,6 +288,7 @@ class PlayerWeaponsMethods {
     shot.statusElement = this.statusElementFor(weapon, shot.element);
     shot.art = weapon === null ? null : weapon.art;
     shot.statusBonus = this.getStatusBonus(shot.statusElement);
+    shot.favored = this.matchesClass(shot.statusElement);
     if (weapon !== null) {
       shot.range = weapon.range;
       shot.pierce = weapon.pierce;
@@ -289,7 +310,8 @@ class PlayerWeaponsMethods {
 
   // The inventory can take a weapon away halfway through its swing or charge.
   forgetRemovedWeapons() {
-    if (this.getMeleeWeapon() === null) {
+    const melee = this.getMeleeWeapon();
+    if (melee === null || melee.swing === null) {
       this.slashFrames = 0;
       this.swordCharge = 0;
       this.swordLatch = false;

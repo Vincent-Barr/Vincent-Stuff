@@ -121,7 +121,7 @@ function drawRunHud(run) {
   const choice = findChoiceDrop(player, room);
   if (choice && game.isPlaying() && !player.isDead() && !activeDialogue.isActive()) {
     const slot = equipSlotName(choice.item);
-    drawCompareCard(choice.item, player.inventory.getEquipped(slot),
+    drawCompareCard(choice.item, choice.item instanceof Weapon ? player.getActiveWeapon() : player.inventory.getEquipped(slot),
       bindings.getKeyName("interact"), player);
   }
   // zoomed like the world, so the text is big enough to read
