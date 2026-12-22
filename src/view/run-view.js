@@ -16,7 +16,7 @@ function drawRunWorld(run, advanceDeathFades) {
   scale(WORLD_ZOOM);
   translate(shake.x - camera.x, shake.y - camera.y);
   drawRoom(room, getRoomGraphic(room));
-  drawRoomFeatures(room); // traps, the shrine and torches
+  drawRoomFeatures(room, false); // flat traps only: the shrine and torches stand, so drawActors has them
   if (room.area) drawEmbers(room); // animated floor decals, beneath all actors
   if (run.isVictoryPortalActive()) {
     const { x, y, w, h } = room.getVictoryPortalBounds();
@@ -30,67 +30,45 @@ function drawRunWorld(run, advanceDeathFades) {
     pop();
   }
   const interactKey = bindings.getKeyName("interact");
-  for (const chest of room.chests) {
-    drawChest(chest, player, interactKey);
-  }
-  for (const drop of room.items) {
-    drawItemDrop(drop);
-  }
-  for (const p of run.projectiles) {
-    drawProjectile(p);
-  }
   for (const p of run.enemyProjectiles) {
     if (isEnemyGroundEffect(p)) {
-      drawEnemyProjectile(p); // flat on the floor, so under the enemies
+      drawEnemyProjectile(p); // flat on the floor, so under everything that stands
     }
   }
   // The player, NPCs and their shadows are shifted by the camera's gap so they stay aligned with
   // the rest of the world.
   const followGap = () => translate(camera.gapX, camera.gapY);
+  if (player.isAirborne()) {
+    push();
+    followGap();
+    drawShadow(player.pos.x + player.length / 2, player.pos.y + player.width, player.length, player.z);
+    pop();
+  }
+  drawActors(run, followGap);
   push();
   followGap();
-  for (const npc of room.npcs) {
-    if (isNpcBehindPlayer(npc, player)) {
-      drawNpcBody(npc);
-    }
-  }
-  if (player.isAirborne()) {
-    drawShadow(player.pos.x + player.length / 2, player.pos.y + player.width, player.length, player.z);
-  } else {
-    drawPlayerWithWeapon(player);
-    drawChargeBar(player);
+  if (!player.isAirborne()) {
+    drawChargeBar(player); // over everyone, so a nearby enemy never hides it
   }
   drawHypnoMark(player);
-  for (const npc of room.npcs) {
-    if (!isNpcBehindPlayer(npc, player)) {
-      drawNpcBody(npc);
-    }
-  }
   pop();
-  for (const e of room.enemies) {
-    drawEnemy(e);
-    if (debugTools.overlay) {
+  advanceDyingEnemies(advanceDeathFades); // they hold still on any menu
+  if (debugTools.overlay) {
+    for (const e of room.enemies) {
       drawEnemyDebug(e, room, player);
     }
   }
-  drawDyingEnemies(advanceDeathFades); // they hold still on any menu
-  for (const p of run.enemyProjectiles) {
-    if (!isEnemyGroundEffect(p)) {
-      drawEnemyProjectile(p); // in front of the enemies, so a shot is never hidden behind its shooter
-    }
-  }
-  drawCaveStalagmiteTips(room); // over the player and enemies, so they can walk behind a stalagmite
   push();
   followGap();
   drawSkillEffects(player); // the flash's ring and the drill's dirt, over what is on the ground
-  if (player.isAirborne()) {
-    drawPlayerWithWeapon(player); // in the air they are over everything, enemies they jump over too
-  }
   pop();
   if (settings.particles) {
     drawEffects(run.effects.list);
   }
   drawLighting(run);
+  for (const chest of room.chests) {
+    drawChestPrompt(chest, player, interactKey);
+  }
   drawShrinePrompt(room, player, interactKey);
   for (const npc of room.npcs) {
     const verb = isMerchant(npc) ? "Shop" : "Talk";
@@ -99,6 +77,92 @@ function drawRunWorld(run, advanceDeathFades) {
   for (const e of room.enemies) if (e.typeName === "BrassWidow") drawBrassWidowTransition(e);
   drawDamageNumbers(run.feel.getNumbers(settings));
   pop();
+}
+
+// Draws everything that stands in or flies over the room, from the back of the screen to the front.
+// Whatever stands lower down covers what is behind it. Something entirely above another thing on
+// the same spot, such as a jumping player over a short enemy, covers it too.
+function drawActors(run, followGap) {
+  const { player, room } = run;
+  const ts = room.tileSize;
+  const actors = [];
+  // x, y, w, d: the patch of floor it occupies. z, h: how far off the floor it is and how tall.
+  const add = (x, y, w, d, z, h, draw) => actors.push({ x, y, w, d, z, h, draw, depth: y + d });
+  const addBody = (body, draw) =>
+    add(body.pos.x, body.pos.y, body.length, body.width, body.z || 0, body.height ?? body.width, draw);
+  const followed = (draw) => () => {
+    push();
+    followGap();
+    draw();
+    pop();
+  };
+
+  if (room.area) {
+    for (const torch of room.torches) {
+      add(room.x + torch.col * ts, room.y + torch.row * ts, ts, ts, 0, ts, () => {
+        push();
+        noStroke();
+        drawTorch(room.x + torch.col * ts, room.y + torch.row * ts, room.area.light, frameCount + torch.col * 13);
+        pop();
+      });
+    }
+  }
+  const { shrine } = room;
+  if (shrine) {
+    add(shrine.x - 7, shrine.y - 3, 14, 9, 0, ts, () => {
+      push();
+      noStroke();
+      drawShrine(shrine, frameCount);
+      pop();
+    });
+  }
+  for (const tip of getCaveTips(room)) {
+    // The tip is drawn one tile above the floor its stalagmite stands on.
+    const x = room.x + tip.col * ts;
+    add(x, room.y + (tip.row + 1) * ts, ts, ts, 0, 2 * ts, () => drawCaveStalagmiteTip(room, tip));
+  }
+  for (const chest of room.chests) {
+    add(chest.x, chest.y, chest.size, chest.size, 0, chest.size, () => drawChest(chest));
+  }
+  for (const drop of room.items) {
+    add(drop.x, drop.y, drop.size, drop.size, drop.z, drop.height, () => drawItemDrop(drop));
+  }
+  for (const npc of room.npcs) {
+    addBody(npc, followed(() => drawNpcBody(npc)));
+  }
+  for (const e of room.enemies) {
+    addBody(e, () => drawEnemy(e));
+  }
+  for (const ghost of dyingEnemies) {
+    addBody(ghost.enemy, () => drawDyingEnemy(ghost));
+  }
+  for (const p of run.projectiles) {
+    addBody(p, () => drawProjectile(p));
+  }
+  for (const p of run.enemyProjectiles) {
+    if (!isEnemyGroundEffect(p)) {
+      addBody(p, () => drawEnemyProjectile(p));
+    }
+  }
+  addBody(player, followed(() => drawPlayerWithWeapon(player)));
+
+  for (const above of actors) {
+    if (above.z <= 0) {
+      continue;
+    }
+    for (const below of actors) {
+      const sameSpot = above.x < below.x + below.w && below.x < above.x + above.w &&
+        above.y < below.y + below.d && below.y < above.y + above.d;
+      if (sameSpot && above.z >= below.z + below.h) {
+        above.depth = Math.max(above.depth, below.depth);
+      }
+    }
+  }
+  // On a tie the higher one is in front, then whichever was added last (the player).
+  actors.sort((a, b) => a.depth - b.depth || a.z - b.z);
+  for (const actor of actors) {
+    actor.draw();
+  }
 }
 
 // Draws the HUD, which stays fixed on the screen however the camera moves.

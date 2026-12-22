@@ -79,7 +79,7 @@ function drawFloorTile(g, room, art, col, row) {
 }
 
 // One tile of a cave's interior wall: the foot of a stalagmite, on a floor tile. Only the foot is
-// solid. The tip is on the tile above and is drawn by drawCaveStalagmiteTips, over whatever is on
+// solid. The tip is on the tile above and is drawn by drawCaveStalagmiteTip, over whatever is on
 // that tile (a barrel, a chest, an enemy), because the stalagmite stands in front of it.
 function drawCaveStalagmite(g, room, col, row) {
   const ts = room.tileSize;
@@ -88,27 +88,29 @@ function drawCaveStalagmite(g, room, col, row) {
     getCaveStalagmiteVariant(col, row) * ts, ts, ts, ts);
 }
 
-// The tips of a cave's stalagmites, drawn over the players and enemies so that walking behind one
-// goes behind its tip. Call it after them. The tips are worked out again only when a tile changes.
+// The tips of a cave's stalagmites, sorted with the actors so that walking behind one goes behind
+// its tip. They are worked out again only when a tile changes.
 const stalagmiteTipCache = new Map(); // room -> { version, tips }
 
-function drawCaveStalagmiteTips(room) {
+function getCaveTips(room) {
   if (!room.isCave) {
-    return;
+    return [];
   }
   let cached = stalagmiteTipCache.get(room);
   if (!cached || cached.version !== room.tileVersion) {
     cached = { version: room.tileVersion, tips: getCaveStalagmiteTips(room) };
     stalagmiteTipCache.set(room, cached);
   }
+  return cached.tips;
+}
+
+function drawCaveStalagmiteTip(room, { col, row, variant }) {
   const ts = room.tileSize;
   push();
   if (room.tileTint) {
     tint(...room.tileTint);
   }
-  for (const { col, row, variant } of cached.tips) {
-    image(caveTileImages.interiorWall, room.x + col * ts, room.y + row * ts, ts, ts, variant * ts, 0, ts, ts);
-  }
+  image(caveTileImages.interiorWall, room.x + col * ts, room.y + row * ts, ts, ts, variant * ts, 0, ts, ts);
   pop();
 }
 

@@ -58,8 +58,8 @@ function drawChestSprite(chest, shake = 0) {
   image(chestSheet, chest.x + shake, chest.y, s, s, cell.x, cell.y, s, s);
 }
 
-// The chest, its light beam while it opens, and the prompt when the player can open it.
-function drawChest(chest, player, keyName) {
+// The chest and its light beam while it opens.
+function drawChest(chest) {
   let shake = 0;
   if (chest.opened && chest.openFrames < CHEST_SHAKE_FRAMES) {
     shake = 1;
@@ -79,6 +79,11 @@ function drawChest(chest, player, keyName) {
     rect(chest.x + 3, chest.y + 4 - beamHeight, s - 6, beamHeight);
     pop();
   }
+}
+
+// The prompt when the player can open the chest. Drawn over everything, so it can always be read.
+function drawChestPrompt(chest, player, keyName) {
+  const s = chest.size;
   if (!chest.opened && chest.isPlayerNear(player)) {
     if (chest.canBeOpenedBy(player)) {
       const verb = chest.lockColor === null ? "Open" : "Unlock";

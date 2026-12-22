@@ -485,24 +485,25 @@ function clearDyingEnemies() {
 }
 
 // Draws each dead enemy where it fell, fading out and shrinking toward its center.
-function drawDyingEnemies(advance = true) {
-  for (const ghost of dyingEnemies) {
-    const enemy = ghost.enemy;
-    const center = enemy.getCenter();
-    const alpha = map(ghost.age, 0, ENEMY_DEATH_FRAMES, 255, 0);
-    const size = map(ghost.age, 0, ENEMY_DEATH_FRAMES, 1, enemy.fell ? 0 : 0.3); // a fall shrinks to nothing
-    push();
-    translate(center.x, center.y);
-    scale(size);
-    translate(-center.x, -center.y);
-    drawEnemyBody(enemy, alpha);
-    pop();
-    if (advance) {
-      ghost.age++;
-    }
-  }
+function drawDyingEnemy(ghost) {
+  const enemy = ghost.enemy;
+  const center = enemy.getCenter();
+  const alpha = map(ghost.age, 0, ENEMY_DEATH_FRAMES, 255, 0);
+  const size = map(ghost.age, 0, ENEMY_DEATH_FRAMES, 1, enemy.fell ? 0 : 0.3); // a fall shrinks to nothing
+  push();
+  translate(center.x, center.y);
+  scale(size);
+  translate(-center.x, -center.y);
+  drawEnemyBody(enemy, alpha);
+  pop();
+}
+
+function advanceDyingEnemies(advance = true) {
   if (!advance) {
     return;
+  }
+  for (const ghost of dyingEnemies) {
+    ghost.age++;
   }
   // Keep only the ghosts that still have frames left.
   for (let i = dyingEnemies.length - 1; i >= 0; i--) {
