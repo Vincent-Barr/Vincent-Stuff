@@ -29,6 +29,7 @@ class Game {
     this.selectedClass = null;
     this.menuIndex = 0; // which choice is highlighted on the playermodel or class screen
     this.hexBuffer = null; // the hex digits typed so far in the character creator, or null when not typing one
+    this.paletteCells = {}; // part -> the grid cell last picked for it
     this.appearance = makeAppearance(); // kept between runs, so it starts as last time's look
     this.profile = new Profile(); // experience, levels and skills, kept between runs (profile.js)
   }
@@ -387,13 +388,30 @@ class Game {
     return true;
   }
 
-  // In the character creator, moves the highlighted part (body, eyes, shirt or pants) to the next
-  // color in its palette (step 1) or the previous one (step -1). Returns false anywhere else.
-  cycleHighlightedColor(step) {
+  // The grid cell of the highlighted part's color, or null when it is not in the palette.
+  getPaletteCell() {
+    const part = this.getHighlightedChoice();
+    return getPaletteCell(this.appearance, part, this.paletteCells[part] || null);
+  }
+
+  // A clicked swatch: the highlighted part takes its color.
+  pickSwatch(column, row) {
+    const part = this.getHighlightedChoice();
+    if (this.changeAppearance(part, NES_PALETTE_GRID[row][column])) {
+      this.paletteCells[part] = [column, row];
+    }
+  }
+
+  // In the character creator, moves the highlighted part's color across (dx) or down (dy) the
+  // palette grid. Returns false anywhere else.
+  cycleHighlightedColor(dx, dy = 0) {
     if (!this.isCustomizing() || this.isEnteringHex()) {
       return false;
     }
-    this.appearance = cyclePaletteColor(this.appearance, this.getHighlightedChoice(), step);
+    const part = this.getHighlightedChoice();
+    const [column, row] = movePaletteCell(this.getPaletteCell(), dx, dy);
+    this.paletteCells[part] = [column, row];
+    this.appearance = setAppearanceColor(this.appearance, part, NES_PALETTE_GRID[row][column]);
     return true;
   }
 

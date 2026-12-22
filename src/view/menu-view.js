@@ -281,19 +281,14 @@ function drawClassLabel(mageClass) {
   pop();
 }
 
-// The character creator (the customization screen): a preview card of the player on the left and
-// one row per part on the right. Each row shows a strip of color swatches with the current color in
-// the middle, and its hex code. W and S pick the row, A and D scroll its colors, H types a hex code
-// and Enter starts the run (see customize-input.js).
+// The character creator: the player on the left, a tab for each part of the look in the middle and
+// the palette grid on the right (see customize-input.js).
 const CUSTOMIZE_PREVIEW_SCALE = 8;
-const CUSTOMIZE_CARD = { x: 330, y: 450, w: 380, h: 390 };
-const CUSTOMIZE_ROWS = { x: 850, firstY: 304, gap: 92, w: 680, h: 76 };
-const CUSTOMIZE_STRIP = { radius: 5, size: 30, gap: 8, left: 150 }; // 11 swatches; left: from the panel's left edge
-
+const CUSTOMIZE_CARD = { x: 300, y: 450, w: 380, h: 390 };
 // The key hints along the bottom of the character creator, for typing a hex code or not.
 function drawCustomizeHints(typing) {
   push();
-  const y = 664;
+  const y = 690;
   noStroke();
   fill(45, 40, 80);
   textAlign(LEFT, CENTER);
@@ -308,108 +303,87 @@ function drawCustomizeHints(typing) {
     drawKeyCap("Esc", width / 2 + 230, y, 60);
     text("Cancel", width / 2 + 268, y + 1);
   } else {
-    drawKeyCap("W", width / 2 - 410, y, 40);
-    drawKeyCap("S", width / 2 - 362, y, 40);
-    text("Part", width / 2 - 330, y + 1);
-    drawKeyCap("A", width / 2 - 230, y, 40);
-    drawKeyCap("D", width / 2 - 182, y, 40);
-    text("Color", width / 2 - 150, y + 1);
-    drawKeyCap("H", width / 2 - 40, y, 40);
-    text("Hex code", width / 2 - 8, y + 1);
-    drawKeyCap("Enter", width / 2 + 170, y, 84);
-    text("Start", width / 2 + 226, y + 1);
+    const hints = [["Q", "E", "Part"], ["WASD", null, "Color"], ["H", null, "Hex code"], ["Enter", null, "Start"]];
+    let x = width / 2 - 380;
+    for (const [first, second, label] of hints) {
+      const w = first.length > 1 ? 84 : 40;
+      drawKeyCap(first, x + w / 2, y, w); // key caps are placed by their middle
+      x += w + 8;
+      if (second !== null) {
+        drawKeyCap(second, x + 20, y, 40);
+        x += 48;
+      }
+      noStroke();
+      fill(45, 40, 80);
+      textAlign(LEFT, CENTER);
+      textSize(22);
+      text(label, x, y + 1);
+      x += textWidth(label) + 44;
+    }
   }
   pop();
 }
 
-// A row that is being typed into: "#" then the digits so far with a blinking caret, a small hint, and
-// a preview swatch of the color the digits make (an empty box until they make one).
-function drawHexField(game, accent) {
-  const rows = CUSTOMIZE_ROWS;
-  const strip = CUSTOMIZE_STRIP;
-  const left = -rows.w / 2 + strip.left;
-  const fieldW = 410;
-  noStroke();
-  fill(10, 10, 24, 230);
-  rect(left, -24, fieldW, 48, 8);
-  noFill();
-  stroke(accent[0], accent[1], accent[2]);
+// A part's tab: its name, a chip of its color and the hex code, or the digits being typed with a
+// blinking caret.
+function drawPartTab(game, part, index, accent) {
+  const tabs = CUSTOMIZE_TABS;
+  const selected = index === game.menuIndex;
+  const typing = selected && game.isEnteringHex();
+  beginMenuCard(tabs.x + tabs.w / 2, tabs.y + index * (tabs.h + tabs.gap) + tabs.h / 2,
+    tabs.w, tabs.h, accent, selected);
+  const color = (typing && game.getHexEntryColor()) || makeAppearance(game.appearance)[part];
+  stroke(255);
   strokeWeight(2);
-  rect(left, -24, fieldW, 48, 8);
+  fill(...hexToRgb(color));
+  rect(-tabs.w / 2 + 18, -22, 44, 44, 6);
   noStroke();
   textAlign(LEFT, CENTER);
   textStyle(BOLD);
-  textSize(28);
-  fill(255);
-  const caret = Math.floor(frameCount / 24) % 2 === 0 ? "|" : " ";
-  text("#" + game.hexBuffer + caret, left + 16, 1);
-  textStyle(NORMAL);
-  textSize(13);
-  fill(180, 180, 215);
-  textAlign(RIGHT, CENTER);
-  text("3 or 6 digits", left + fieldW - 14, 1);
-  const color = game.getHexEntryColor();
-  const boxX = left + fieldW + 20;
-  if (color !== null) {
-    const [r, g, b] = hexToRgb(color);
-    noStroke();
-    fill(r, g, b);
-    rect(boxX, -18, 36, 36, 6);
-    noFill();
-    stroke(255);
-    strokeWeight(2);
-    rect(boxX, -18, 36, 36, 6);
-  } else {
-    noFill();
-    stroke(255, 255, 255, 90);
-    strokeWeight(2);
-    rect(boxX, -18, 36, 36, 6);
-  }
-}
-
-// A row's strip of swatches around the current color (see getPaletteWindow), with the arrows at its
-// ends when the row is highlighted, and the current hex code to its right.
-function drawColorStrip(game, part, selected, accent) {
-  const rows = CUSTOMIZE_ROWS;
-  const strip = CUSTOMIZE_STRIP;
-  const slot = strip.size + strip.gap;
-  const left = -rows.w / 2 + strip.left;
-  const stripEnd = left + strip.radius * 2 * slot + strip.size; // just past the last swatch
-  for (const item of getPaletteWindow(game.appearance, part, strip.radius)) {
-    const x = left + (item.offset + strip.radius) * slot;
-    const [r, g, b] = hexToRgb(item.hex);
-    const middle = item.offset === 0;
-    const fade = Math.max(70, (selected ? 255 : 190) - Math.abs(item.offset) * 30);
-    const grow = middle ? 4 : 0;
-    noStroke();
-    fill(r, g, b, middle ? 255 : fade);
-    rect(x - grow / 2, -strip.size / 2 - grow / 2 - (middle ? 4 : 0), strip.size + grow, strip.size + grow, 6);
-    noFill();
-    stroke(255, middle ? 255 : 50);
-    strokeWeight(middle ? 3 : 1);
-    rect(x - grow / 2, -strip.size / 2 - grow / 2 - (middle ? 4 : 0), strip.size + grow, strip.size + grow, 6);
-    if (middle && item.custom) {
-      noStroke();
-      fill(255);
-      textAlign(CENTER, CENTER);
-      textStyle(NORMAL);
-      textSize(11);
-      text("typed", x + strip.size / 2, strip.size / 2 + 8);
-    }
-  }
-  if (selected) {
-    const nudge = Math.sin(frameCount / 10) * 3;
-    noStroke();
-    fill(accent[0], accent[1], accent[2]);
-    triangle(left - 14 - nudge, 0, left - 4 - nudge, -10, left - 4 - nudge, 10);
-    triangle(stripEnd + 14 + nudge, 0, stripEnd + 4 + nudge, -10, stripEnd + 4 + nudge, 10);
-  }
-  noStroke();
-  textAlign(LEFT, CENTER);
+  textSize(22);
+  fill(255, 255, 255, selected ? 255 : 170);
+  text(part.toUpperCase(), -tabs.w / 2 + 78, -12);
   textStyle(NORMAL);
   textSize(17);
-  fill(255, 255, 255, selected ? 230 : 150);
-  text(makeAppearance(game.appearance)[part], stripEnd + 28, 1);
+  const caret = Math.floor(frameCount / 24) % 2 === 0 ? "|" : " ";
+  text(typing ? "#" + game.hexBuffer + caret : color, -tabs.w / 2 + 78, 15);
+  endMenuCard();
+}
+
+// The palette grid, with a frame round the highlighted part's color.
+function drawPaletteGrid(game) {
+  const { x, y, cellW, cellH } = CUSTOMIZE_GRID;
+  const cell = game.getPaletteCell();
+  let chosen = null;
+  push();
+  noStroke();
+  fill(10, 10, 24, 230);
+  rect(x - 8, y - 8, NES_PALETTE_GRID[0].length * cellW + 16, NES_PALETTE_GRID.length * cellH + 16, 8);
+  NES_PALETTE_GRID.forEach((colors, row) => {
+    colors.forEach((hex, column) => {
+      if (colors[column - 1] === hex) {
+        return; // drawn with the cell to its left
+      }
+      const width = colors[column + 1] === hex ? cellW * 2 : cellW;
+      const box = [x + column * cellW, y + row * cellH, width, cellH];
+      fill(...hexToRgb(hex));
+      rect(...box);
+      const [c, r] = cell || [-1, -1];
+      if (r === row && (c === column || (width > cellW && c === column + 1))) {
+        chosen = box;
+      }
+    });
+  });
+  if (chosen !== null) {
+    noFill();
+    stroke(0);
+    strokeWeight(6);
+    rect(...chosen);
+    stroke(255);
+    strokeWeight(3);
+    rect(...chosen);
+  }
+  pop();
 }
 
 function drawCustomizeMenu(game) {
@@ -437,23 +411,7 @@ function drawCustomizeMenu(game) {
   text(game.selectedClass.toUpperCase() + " MAGE", 0, card.h / 2 - 38);
   endMenuCard();
 
-  // One row per part: its name, then its color strip (or the hex field while typing into it).
-  const rows = CUSTOMIZE_ROWS;
-  APPEARANCE_PARTS.forEach((part, i) => {
-    const selected = i === game.menuIndex;
-    const y = rows.firstY + i * rows.gap;
-    beginMenuCard(rows.x, y, rows.w, rows.h, accent, selected);
-    textAlign(LEFT, CENTER);
-    textStyle(BOLD);
-    textSize(24);
-    fill(255, 255, 255, selected ? 255 : 170);
-    text(part.toUpperCase(), -rows.w / 2 + 26, 0);
-    if (selected && game.isEnteringHex()) {
-      drawHexField(game, accent);
-    } else {
-      drawColorStrip(game, part, selected, accent);
-    }
-    endMenuCard();
-  });
+  APPEARANCE_PARTS.forEach((part, index) => drawPartTab(game, part, index, accent));
+  drawPaletteGrid(game);
   drawCustomizeHints(game.isEnteringHex());
 }

@@ -1,29 +1,49 @@
-// Keys in the character creator (the customization screen). They use the movement keys: W and S
-// move between the parts of the look (body, eyes, shirt, pants), A and D step the highlighted part
-// through its colors, H starts typing a hex code for it, and Enter or Space starts the run. No mouse.
-// Returns { type: "row", step: -1 or 1 }, { type: "color", step: -1 or 1 }, { type: "hex" },
-// { type: "done" }, or null for any other key.
+// Keys and clicks in the character creator (the customization screen). Q and E pick the part of the
+// look (body, eyes, shirt, pants), WASD or the arrows move round the color grid, H starts typing a
+// hex code, and Enter or Space starts the run. A click picks a part or a color.
+
+// Where the clickable things are on the 1280x720 screen. menu-view.js draws them here.
+const CUSTOMIZE_TABS = Object.freeze({ x: 560, y: 254, w: 250, h: 80, gap: 24 });
+const CUSTOMIZE_GRID = Object.freeze({ x: 870, y: 254, cellW: 70, cellH: 28 });
+
+const CUSTOMIZE_KEYS = Object.freeze({
+  q: { type: "part", step: -1 },
+  e: { type: "part", step: 1 },
+  w: { type: "color", dx: 0, dy: -1 },
+  s: { type: "color", dx: 0, dy: 1 },
+  a: { type: "color", dx: -1, dy: 0 },
+  d: { type: "color", dx: 1, dy: 0 },
+  arrowup: { type: "color", dx: 0, dy: -1 },
+  arrowdown: { type: "color", dx: 0, dy: 1 },
+  arrowleft: { type: "color", dx: -1, dy: 0 },
+  arrowright: { type: "color", dx: 1, dy: 0 },
+  h: { type: "hex" },
+  enter: { type: "done" },
+  " ": { type: "done" }
+});
+
+// What a key does, or null for any other key.
 function getCustomizeAction(key) {
   const k = String(key).toLowerCase();
-  if (k === "w") {
-    return { type: "row", step: -1 };
+  return Object.hasOwn(CUSTOMIZE_KEYS, k) ? { ...CUSTOMIZE_KEYS[k] } : null;
+}
+
+// What is under the pointer: { type: "part", index }, { type: "swatch", column, row } or null.
+function getCustomizeClick(x, y) {
+  const tabs = CUSTOMIZE_TABS;
+  const step = tabs.h + tabs.gap;
+  const index = Math.floor((y - tabs.y) / step);
+  if (x >= tabs.x && x < tabs.x + tabs.w && index >= 0 && index < APPEARANCE_PARTS.length
+      && y - tabs.y - index * step < tabs.h) {
+    return { type: "part", index };
   }
-  if (k === "s") {
-    return { type: "row", step: 1 };
+  const column = Math.floor((x - CUSTOMIZE_GRID.x) / CUSTOMIZE_GRID.cellW);
+  const row = Math.floor((y - CUSTOMIZE_GRID.y) / CUSTOMIZE_GRID.cellH);
+  const colors = NES_PALETTE_GRID[row];
+  if (colors === undefined || colors[column] === undefined) {
+    return null;
   }
-  if (k === "a") {
-    return { type: "color", step: -1 };
-  }
-  if (k === "d") {
-    return { type: "color", step: 1 };
-  }
-  if (k === "h") {
-    return { type: "hex" };
-  }
-  if (k === "enter" || k === " ") {
-    return { type: "done" };
-  }
-  return null;
+  return { type: "swatch", column, row };
 }
 
 // Keys while a hex code is being typed (after H). The hex digits 0-9 and A-F type, Backspace deletes

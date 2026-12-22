@@ -633,18 +633,11 @@ describe("Customization in the character creator", function () {
 });
 
 describe("getCustomizeAction", function () {
-  it("maps W and S to moving between the parts of the look, in either case", function () {
-    expect(getCustomizeAction("w")).toEqual({ type: "row", step: -1 });
-    expect(getCustomizeAction("W")).toEqual({ type: "row", step: -1 });
-    expect(getCustomizeAction("s")).toEqual({ type: "row", step: 1 });
-    expect(getCustomizeAction("S")).toEqual({ type: "row", step: 1 });
-  });
-
-  it("maps A and D to stepping the highlighted part through its colors", function () {
-    expect(getCustomizeAction("a")).toEqual({ type: "color", step: -1 });
-    expect(getCustomizeAction("A")).toEqual({ type: "color", step: -1 });
-    expect(getCustomizeAction("d")).toEqual({ type: "color", step: 1 });
-    expect(getCustomizeAction("D")).toEqual({ type: "color", step: 1 });
+  it("maps Q and E to the parts, and WASD and the arrows to the color grid", function () {
+    expect(getCustomizeAction("Q")).toEqual({ type: "part", step: -1 });
+    expect(getCustomizeAction("e")).toEqual({ type: "part", step: 1 });
+    expect(getCustomizeAction("W")).toEqual({ type: "color", dx: 0, dy: -1 });
+    expect(getCustomizeAction("ArrowRight")).toEqual({ type: "color", dx: 1, dy: 0 });
   });
 
   it("maps Enter and Space to done", function () {
@@ -658,8 +651,8 @@ describe("getCustomizeAction", function () {
     expect(getCustomizeAction("H")).toEqual({ type: "hex" });
   });
 
-  it("ignores the number keys, the arrow keys and every other key", function () {
-    for (const key of ["ArrowUp", "ArrowLeft", "x", "1", "3", "#", "Tab", ""]) {
+  it("ignores the number keys and every other key", function () {
+    for (const key of ["x", "1", "3", "#", "Tab", ""]) {
       expect(getCustomizeAction(key)).toBeNull();
     }
   });
@@ -700,96 +693,34 @@ describe("Appearance palettes", function () {
     }
   });
 
-  it("is the 55 colors of the NES palette, in the order of the palette image, for every part", function () {
-    expect(NES_PALETTE.length).toBe(55);
-    expect(NES_PALETTE[0]).toBe("#000000");
-    expect(NES_PALETTE[5]).toBe("#a4e4fc");
-    expect(NES_PALETTE[54]).toBe("#787878");
-    for (const part of APPEARANCE_PARTS) {
-      expect(APPEARANCE_PALETTES[part]).toBe(NES_PALETTE);
-    }
+  it("is Aseprite's NES palette, 4 across and 14 down, with one wide black", function () {
+    expect(NES_PALETTE_GRID.length).toBe(14);
+    expect(NES_PALETTE_GRID.every((row) => row.length === 4)).toBeTrue();
+    expect(NES_PALETTE.length).toBe(54); // black and one gray are in the grid twice
   });
 
-  it("finds where a part's color is in its palette", function () {
-    const look = makeAppearance();
-    for (const part of APPEARANCE_PARTS) {
-      expect(getPaletteIndex(look, part)).toBe(APPEARANCE_PALETTES[part].indexOf(DEFAULT_APPEARANCE[part]));
-    }
-    expect(getPaletteIndex(makeAppearance({ eyes: "#010203" }), "eyes")).toBe(-1);
-    expect(getPaletteIndex(look, "nose")).toBe(-1);
+  it("moves round the grid, wrapping and stepping over the wide swatch", function () {
+    expect(movePaletteCell([0, 0], 1)).toEqual([2, 0]);
+    expect(movePaletteCell([0, 0], -1)).toEqual([3, 0]);
+    expect(movePaletteCell([0, 0], 0, -1)).toEqual([0, 13]);
+    expect(movePaletteCell(null, 1)).toEqual([0, 0]);
   });
 
-  it("steps to the next and previous color, wrapping round at both ends", function () {
-    for (const part of APPEARANCE_PARTS) {
-      const palette = APPEARANCE_PALETTES[part];
-      let look = setAppearanceColor(makeAppearance(), part, palette[0]);
-      look = cyclePaletteColor(look, part, -1);
-      expect(look[part]).toBe(palette[palette.length - 1]);
-      look = cyclePaletteColor(look, part, 1);
-      expect(look[part]).toBe(palette[0]);
-      look = cyclePaletteColor(look, part, 1);
-      expect(look[part]).toBe(palette[1]);
-    }
+  it("stays on the gray that was picked, though the grid has it twice", function () {
+    const gray = setAppearanceColor(makeAppearance(), "body", NES_PALETTE_GRID[13][0]);
+    expect(getPaletteCell(gray, "body", [0, 13])).toEqual([0, 13]);
+    expect(getPaletteCell(gray, "body")).toEqual([2, 0]);
   });
 
-  it("only changes the one part, and returns a new appearance", function () {
-    const before = makeAppearance();
-    const after = cyclePaletteColor(before, "shirt", 1);
-    expect(after).not.toBe(before);
-    expect(after.shirt).not.toBe(before.shirt);
-    for (const part of ["body", "eyes", "pants"]) {
-      expect(after[part]).toBe(before[part]);
-    }
-    expect(before.shirt).toBe(DEFAULT_APPEARANCE.shirt);
-  });
-
-  it("goes to the first color going right and the last going left from a color not in the palette", function () {
-    const odd = makeAppearance({ pants: "#010203" });
-    expect(cyclePaletteColor(odd, "pants", 1).pants).toBe(APPEARANCE_PALETTES.pants[0]);
-    expect(cyclePaletteColor(odd, "pants", -1).pants).toBe(APPEARANCE_PALETTES.pants[APPEARANCE_PALETTES.pants.length - 1]);
-  });
-
-  it("leaves the appearance alone for an unknown part", function () {
-    expect(cyclePaletteColor(makeAppearance(), "nose", 1)).toEqual(makeAppearance());
+  it("finds what was clicked", function () {
+    const { x, y, cellW, cellH } = CUSTOMIZE_GRID;
+    expect(getCustomizeClick(x + cellW, y)).toEqual({ type: "swatch", column: 1, row: 0 });
+    expect(getCustomizeClick(x + 1, y + cellH + 1)).toEqual({ type: "swatch", column: 0, row: 1 });
+    expect(getCustomizeClick(CUSTOMIZE_TABS.x + 1, CUSTOMIZE_TABS.y + 1)).toEqual({ type: "part", index: 0 });
+    expect(getCustomizeClick(0, 0)).toBeNull();
   });
 });
 
-describe("Palette window", function () {
-  it("is the colors around the current one, with the current one in the middle", function () {
-    const look = setAppearanceColor(makeAppearance(), "shirt", NES_PALETTE[10]);
-    const window = getPaletteWindow(look, "shirt", 5);
-    expect(window.length).toBe(11);
-    expect(window.map((item) => item.offset)).toEqual([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5]);
-    expect(window.map((item) => item.hex)).toEqual(NES_PALETTE.slice(5, 16));
-    expect(window[5].custom).toBe(false);
-  });
-
-  it("wraps round the palette at both ends", function () {
-    const first = getPaletteWindow(setAppearanceColor(makeAppearance(), "body", NES_PALETTE[0]), "body", 3);
-    expect(first.map((item) => item.hex)).toEqual([
-      NES_PALETTE[52], NES_PALETTE[53], NES_PALETTE[54], NES_PALETTE[0], NES_PALETTE[1], NES_PALETTE[2], NES_PALETTE[3]
-    ]);
-    const last = getPaletteWindow(setAppearanceColor(makeAppearance(), "body", NES_PALETTE[54]), "body", 2);
-    expect(last.map((item) => item.hex)).toEqual([NES_PALETTE[52], NES_PALETTE[53], NES_PALETTE[54], NES_PALETTE[0], NES_PALETTE[1]]);
-  });
-
-  it("puts a typed color that is not in the palette in the middle, marked custom", function () {
-    const look = setAppearanceColor(makeAppearance(), "eyes", "#123456");
-    const window = getPaletteWindow(look, "eyes", 2);
-    expect(window[2]).toEqual({ hex: "#123456", offset: 0, custom: true });
-    expect(window.filter((item) => item.custom).length).toBe(1);
-  });
-
-  it("shows what A and D would go to next, even from a typed color", function () {
-    const look = setAppearanceColor(makeAppearance(), "pants", "#123456");
-    const window = getPaletteWindow(look, "pants", 1);
-    expect(window[0].hex).toBe(cyclePaletteColor(look, "pants", -1).pants); // left is the last color
-    expect(window[2].hex).toBe(cyclePaletteColor(look, "pants", 1).pants); // right is the first
-    const inPalette = getPaletteWindow(makeAppearance(), "pants", 1);
-    expect(inPalette[0].hex).toBe(cyclePaletteColor(makeAppearance(), "pants", -1).pants);
-    expect(inPalette[2].hex).toBe(cyclePaletteColor(makeAppearance(), "pants", 1).pants);
-  });
-});
 
 describe("Player i-frames and armor", function () {
   const right = () => new p5.Vector(1, 0);

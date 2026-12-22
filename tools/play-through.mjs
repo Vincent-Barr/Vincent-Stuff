@@ -137,7 +137,7 @@ export async function playThrough() {
   press("D"); snap("model select moved");
   press("Enter"); snap("class menu");
   press("D"); press("Enter"); snap("customize");
-  press("S"); press("D"); press("D"); snap("customize changed");
+  press("E"); press("D"); press("D"); snap("customize changed");
   press("H"); snap("hex entry"); press("F"); press("F"); press("0"); press("0"); press("0"); press("0"); press("Enter"); snap("hex applied");
   press("Enter"); snap("run started");
 

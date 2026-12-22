@@ -3,10 +3,12 @@
 // Moving things light the walls and floor around them: shots, blasts, strikes, the dash and
 // enemies winding up an attack.
 
+const PLAYER_LIGHT_RADIUS = 70; // pixels the player's own light reaches
+const PLAYER_LIGHT_STRENGTH = 0.6;
 const SHOT_COLOR = [255, 220, 80];
 const ENEMY_SHOT_COLOR = [255, 90, 70];
 const EMBER_COLOR = [255, 120, 40];
-const OVERLAY_STRENGTH = 1; // how hard lit stone is brightened and tinted
+const OVERLAY_STRENGTH = 0.7; // how hard lit stone is brightened and tinted
 const GLOW_STRENGTH = 0.12; // a little of the light's color added on top
 const SIMPLE_STEPS = 8; // rings per light in the simple look: more is a softer edge
 
@@ -25,7 +27,7 @@ function collectLights(run, frame) {
   const room = run.room;
   const ts = room.tileSize;
   const c = run.player.getCenter();
-  const lights = [makeLight(c.x, c.y, 125, [255, 235, 205], 0.8, { glow: false })];
+  const lights = [makeLight(c.x, c.y, PLAYER_LIGHT_RADIUS, [255, 235, 205], PLAYER_LIGHT_STRENGTH, { glow: false })];
   if (run.player.isDashing()) {
     lights.push(makeLight(c.x, c.y, 80, [120, 220, 255], 0.9));
   }

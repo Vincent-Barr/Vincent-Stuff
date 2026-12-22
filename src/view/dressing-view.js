@@ -9,26 +9,12 @@ const SHRINE_COLORS = Object.freeze({
 
 // --- Drawn once into the room's picture (room-view.js) ---
 
-// Uneven floor and the area's decoration. Each decal sits where room.decals says, so the picture
+// The area's floor decoration. Each decal sits where room.decals says, so the picture
 // is the same every time it is made again.
 function drawFloorDressing(g, room) {
   const ts = room.tileSize;
   g.push();
   g.noStroke();
-  for (let row = 0; row < room.rows; row++) {
-    for (let col = 0; col < room.cols; col++) {
-      const properties = TILE_PROPERTIES[room.getTile(col, row)];
-      if (properties.partOfWall || properties.solid || properties.hazard) {
-        continue;
-      }
-      // big soft patches of darker stone, so the floor is not one even tile
-      const n = noise(col * 0.22 + room.id * 7.3, row * 0.22);
-      if (n > 0.5) {
-        g.fill(...room.area.shade, map(n, 0.5, 0.8, 0, 90, true));
-        g.rect(col * ts, row * ts, ts, ts);
-      }
-    }
-  }
   for (const decal of room.decals) {
     if (room.getTile(decal.col, decal.row) !== TILE.FLOOR) {
       continue; // a barrel stands on it

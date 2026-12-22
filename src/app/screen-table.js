@@ -45,7 +45,8 @@ const SCREENS = {
   },
   [GAME_STATES.CUSTOMIZE]: {
     draw: () => drawCustomizeMenu(game),
-    key: (key) => customizeKey(key)
+    key: (key) => customizeKey(key),
+    mousePressed: (pointer) => customizeMousePressed(pointer)
   },
   [GAME_STATES.PLAYING]: {
     draw: () => drawRunFrame(),

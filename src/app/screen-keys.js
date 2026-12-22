@@ -67,11 +67,11 @@ function customizeKey(key) {
   if (action === null) {
     return; // leave every other key alone (Tab, F5, ...)
   }
-  if (action.type === "row") {
+  if (action.type === "part") {
     game.moveMenuCursor(action.step);
     gameAudio.playSfx("menu");
   } else if (action.type === "color") {
-    game.cycleHighlightedColor(action.step);
+    game.cycleHighlightedColor(action.dx, action.dy);
     gameAudio.playSfx("menu");
   } else if (action.type === "hex") {
     game.startHexEntry();
@@ -79,6 +79,21 @@ function customizeKey(key) {
     finishCustomizing();
   }
   return false; // Space would scroll the page
+}
+
+// A click in the character creator: a part's tab or a swatch of the grid.
+function customizeMousePressed(pointer) {
+  const click = getCustomizeClick(pointer.x, pointer.y);
+  if (click === null || game.isEnteringHex()) {
+    return;
+  }
+  if (click.type === "part") {
+    game.moveMenuCursor(click.index - game.menuIndex);
+  } else {
+    game.pickSwatch(click.column, click.row);
+  }
+  gameAudio.playSfx("menu");
+  return false;
 }
 
 // A key while the debug menu is open: pick an entry or category, do the entry, or close.

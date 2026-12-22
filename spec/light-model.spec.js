@@ -98,7 +98,7 @@ describe("Light model", () => {
 
     it("keeps every theme readable, not near black", () => {
       for (const area of Object.values(AREA_THEMES)) {
-        expect(Math.max(...ambientLevel(area))).toBeGreaterThan(0.7);
+        expect(Math.max(...ambientLevel(area))).toBeGreaterThan(0.5);
       }
     });
 

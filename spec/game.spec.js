@@ -829,7 +829,7 @@ describe("Typing a hex code in the character creator", function () {
     expect(game.appearance.eyes).toBe(eyes);
   });
 
-  it("steps from a typed color to the first color on D and the last on A", function () {
+  it("goes from a typed color to the first swatch", function () {
     game.startHexEntry();
     type("123456");
     game.confirmHexEntry();
@@ -839,7 +839,7 @@ describe("Typing a hex code in the character creator", function () {
     type("123456");
     game.confirmHexEntry();
     game.cycleHighlightedColor(-1);
-    expect(game.appearance.eyes).toBe(NES_PALETTE[NES_PALETTE.length - 1]);
+    expect(game.appearance.eyes).toBe(NES_PALETTE[0]);
   });
 
   it("stops typing when the run starts or a new run begins", function () {

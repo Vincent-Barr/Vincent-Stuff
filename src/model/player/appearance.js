@@ -9,23 +9,32 @@ const APPEARANCE_PARTS = Object.freeze(["body", "eyes", "shirt", "pants"]);
 
 // Every part is a hex color like "#f0d0b0". The color picker and the hex box both produce these.
 const DEFAULT_APPEARANCE = Object.freeze({
-  body: "#f0d0b0",
-  eyes: "#0078f8",
-  shirt: "#0058f8",
-  pants: "#503000"
+  body: "#ffdba2",
+  eyes: "#4141ff",
+  shirt: "#4161fb",
+  pants: "#794100"
 });
 
-// The colors each part can be, in the order A and D step through them on the customization screen:
-// the 55 colors of the NES palette, in the order of the palette image. Every part uses the same list.
-const NES_PALETTE = Object.freeze([
-  "#000000", "#fcfcfc", "#f8f8f8", "#bcbcbc", "#7c7c7c", "#a4e4fc", "#3cbcfc", "#0078f8",
-  "#0000fc", "#b8b8f8", "#6888fc", "#0058f8", "#0000bc", "#d8b8f8", "#9878f8", "#6844fc",
-  "#4428bc", "#f8b8f8", "#f878f8", "#d800cc", "#940084", "#f8a4c0", "#f85898", "#e40058",
-  "#a80020", "#f0d0b0", "#f87858", "#f83800", "#a81000", "#fce0a8", "#fca044", "#e45c10",
-  "#881400", "#f8d878", "#f8b800", "#ac7c00", "#503000", "#d8f878", "#b8f818", "#00b800",
-  "#007800", "#b8f8b8", "#58d854", "#00a800", "#006800", "#b8f8d8", "#58f898", "#00a844",
-  "#005800", "#00fcfc", "#00e8d8", "#008888", "#004058", "#f8d8f8", "#787878"
+// Aseprite's NES palette, laid out as the character creator shows it: the same 4 columns and 14 rows
+// as the palette window. The two black cells at the top left are one wide swatch.
+const NES_PALETTE_GRID = Object.freeze([
+  Object.freeze(["#000000", "#000000", "#797979", "#a2a2a2"]),
+  Object.freeze(["#305182", "#4192c3", "#61d3e3", "#a2fff3"]),
+  Object.freeze(["#306141", "#49a269", "#71e392", "#a2ffcb"]),
+  Object.freeze(["#386d00", "#49aa10", "#71f341", "#a2f3a2"]),
+  Object.freeze(["#386900", "#51a200", "#9aeb00", "#cbf382"]),
+  Object.freeze(["#495900", "#8a8a00", "#ebd320", "#fff392"]),
+  Object.freeze(["#794100", "#c37100", "#ffa200", "#ffdba2"]),
+  Object.freeze(["#a23000", "#e35100", "#ff7930", "#ffcbba"]),
+  Object.freeze(["#b21030", "#db4161", "#ff61b2", "#ffbaeb"]),
+  Object.freeze(["#9a2079", "#db41c3", "#f361ff", "#e3b2ff"]),
+  Object.freeze(["#6110a2", "#9241f3", "#a271ff", "#c3b2ff"]),
+  Object.freeze(["#2800ba", "#4141ff", "#5182ff", "#a2baff"]),
+  Object.freeze(["#2000b2", "#4161fb", "#61a2ff", "#92d3ff"]),
+  Object.freeze(["#797979", "#b2b2b2", "#ebebeb", "#ffffff"])
 ]);
+// Each color once, row by row. Every part uses the same list.
+const NES_PALETTE = Object.freeze([...new Set(NES_PALETTE_GRID.flat())]);
 const APPEARANCE_PALETTES = Object.freeze({
   body: NES_PALETTE,
   eyes: NES_PALETTE,
@@ -99,41 +108,36 @@ function getPaletteIndex(appearance, part) {
   return palette === undefined ? -1 : palette.indexOf(makeAppearance(appearance)[part]);
 }
 
-// Returns a new appearance with one part moved step places along its palette (1 for the next color,
-// -1 for the previous), wrapping round at the ends. From a color that is not in the palette, 1 goes to
-// the first color and -1 to the last. An unknown part leaves the appearance unchanged.
-function cyclePaletteColor(appearance, part, step) {
-  const palette = APPEARANCE_PALETTES[part];
-  if (palette === undefined) {
-    return makeAppearance(appearance);
+// The [column, row] of a part's color in the grid, or null. One gray is in the grid twice, so
+// remembered says which cell was picked, and is used while it still holds the part's color.
+function getPaletteCell(appearance, part, remembered = null) {
+  const color = makeAppearance(appearance)[part];
+  if (remembered !== null && NES_PALETTE_GRID[remembered[1]][remembered[0]] === color) {
+    return remembered;
   }
-  const current = getPaletteIndex(appearance, part);
-  const next = current === -1
-    ? (step > 0 ? 0 : palette.length - 1)
-    : (((current + step) % palette.length) + palette.length) % palette.length;
-  return setAppearanceColor(appearance, part, palette[next]);
-}
-
-// What the color strip on the customization screen shows for a part: the 2 * radius + 1 colors
-// around its current one, left to right, as { hex, offset, custom }. offset is how far each is from
-// the current color (0 is the middle). The strip wraps round the palette. When the current color is
-// not in the palette (a typed hex code) the middle one is that color, with custom true, and the
-// palette carries on around it from the end on the left and the start on the right, which is
-// where A and D would go from there.
-function getPaletteWindow(appearance, part, radius) {
-  const palette = APPEARANCE_PALETTES[part];
-  const n = palette.length;
-  const current = getPaletteIndex(appearance, part);
-  const wrap = (i) => ((i % n) + n) % n;
-  const items = [];
-  for (let offset = -radius; offset <= radius; offset++) {
-    if (current !== -1) {
-      items.push({ hex: palette[wrap(current + offset)], offset, custom: false });
-    } else if (offset === 0) {
-      items.push({ hex: makeAppearance(appearance)[part], offset, custom: true });
-    } else {
-      items.push({ hex: palette[offset < 0 ? wrap(offset) : wrap(offset - 1)], offset, custom: false });
+  for (let row = 0; row < NES_PALETTE_GRID.length; row++) {
+    const column = NES_PALETTE_GRID[row].indexOf(color);
+    if (column !== -1) {
+      return [column, row];
     }
   }
-  return items;
+  return null;
+}
+
+// The cell one swatch across (dx) or down (dy) from cell, wrapping round at the edges. With no cell
+// (a color that is not in the grid) it is the first one.
+function movePaletteCell(cell, dx, dy = 0) {
+  if (cell === null) {
+    return [0, 0];
+  }
+  const wrap = (i, n) => ((i % n) + n) % n;
+  const width = NES_PALETTE_GRID[0].length;
+  const color = NES_PALETTE_GRID[cell[1]][cell[0]];
+  const row = wrap(cell[1] + dy, NES_PALETTE_GRID.length);
+  let column = wrap(cell[0] + dx, width);
+  // moving across a wide swatch steps over all of it
+  while (dx !== 0 && NES_PALETTE_GRID[row][column] === color) {
+    column = wrap(column + dx, width);
+  }
+  return [column, row];
 }
