@@ -116,6 +116,7 @@ const OVERWORLD_AUTUMN_HOLLOW = {
         ]
       },
       skillStation: true },
+    { name: "Keeper", col: 51, row: 43, dialogue: ["..."], checkpoint: true },
     { name: "Tinkerer", col: 47, row: 43,
       dialogue: {
         first: [

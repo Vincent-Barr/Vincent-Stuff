@@ -745,7 +745,7 @@ describe("Every enemy type", function () {
         }
         expect(Number.isFinite(enemy.pos.x)).toBe(true);
         expect(Number.isFinite(enemy.pos.y)).toBe(true);
-        expect(room.collidesWithWall(enemy.getBounds())).toBe(false);
+        if (!type.passesWalls) expect(room.collidesWithWall(enemy.getBounds())).toBe(false);
       });
 
       if (type.attack === null) {

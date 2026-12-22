@@ -179,6 +179,20 @@ class Profile {
     this._changed();
   }
 
+  // Goes back to what a checkpoint recorded. Permanent finds (skills and heart berries) and the
+  // count of wins are kept.
+  restore(data) {
+    const saved = Profile.fromJSON(data);
+    for (const skillId of this.unlockedSkills) {
+      if (!saved.hasSkill(skillId)) {
+        saved.unlockedSkills.push(skillId);
+      }
+    }
+    const { bonusHearts, smallBerries, foundBerries, wins, onChange } = this;
+    Object.assign(this, saved, { bonusHearts, smallBerries, foundBerries, wins, onChange });
+    this._changed();
+  }
+
   // Plain data to save: no functions, just numbers, strings and lists.
   toJSON() {
     return {

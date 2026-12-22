@@ -65,6 +65,7 @@ function checkForVictory() {
     debugMenu.close();
     if (game.completeRun()) {
       deleteSave(getBrowserStorage()); // a won game cannot be continued
+      deleteCheckpoint(getBrowserStorage());
       game.profile.resetAfterWin(); // the next game starts without these skills and levels
       saveBank(0);
       completionFrame = 0;
@@ -80,8 +81,9 @@ function checkForDeath() {
     activeDialogue.close();
     closeModals();
     if (game.playerDied()) {
-      goldLost = run.player.inventory.gold - run.goldAfterDeath();
-      saveBank(run.goldAfterDeath());
+      usedCheckpoint = applyDeath(getBrowserStorage(), game.profile);
+      const save = usedCheckpoint ? loadSave(getBrowserStorage()) : null;
+      saveBank(save === null ? 0 : save.gold);
     }
   } else if (game.isPlaying() && run.bankedGold !== bankedGold) {
     saveBank(run.bankedGold);
@@ -100,7 +102,7 @@ function drawRunFrame() {
   checkForVictory();
   checkForDeath();
   if (game.isDead()) {
-    drawDeathScreen(run.stats, bankedGold, goldLost);
+    drawDeathScreen(run.stats, usedCheckpoint);
   }
 }
 

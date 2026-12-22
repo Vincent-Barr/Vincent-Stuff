@@ -250,7 +250,7 @@ function drawInventoryHudButton(active = false) {
 
 // stats is run.stats (see run-stats.js).
 // goldKept and goldLost are what the death did to the player's gold (see Run.goldAfterDeath).
-function drawDeathScreen(stats, goldKept, goldLost) {
+function drawDeathScreen(stats, usedCheckpoint) {
   noStroke();
   fill(0, 0, 0, 180);
   rect(0, 0, width, height);
@@ -267,7 +267,7 @@ function drawDeathScreen(stats, goldKept, goldLost) {
   text("Rooms cleared: " + stats.roomsCleared, width / 2, height / 2 - 30);
   text("Enemies killed: " + stats.kills, width / 2, height / 2 + 15);
   text("Best item found: " + best, width / 2, height / 2 + 60);
-  text("Gold kept: " + goldKept + "   Gold lost: " + goldLost, width / 2, height / 2 + 105);
+  text(usedCheckpoint ? "Your checkpoint is used up." : "No checkpoint: progress wiped.", width / 2, height / 2 + 105);
   textSize(22);
-  text("Press Enter to restart, or Esc for the title", width / 2, height / 2 + 140);
+  text(usedCheckpoint ? "Press Enter to return, or Esc for the title" : "Press Enter to restart, or Esc for the title", width / 2, height / 2 + 140);
 }

@@ -77,8 +77,19 @@ function advanceDialogue() {
     return;
   }
   resumeInputBlocked = true;
-  activeDialogue.takeAction();
-  if (speaker && isMerchant(speaker)) {
+  const action = activeDialogue.takeAction();
+  if (speaker instanceof CheckpointKeeper) {
+    if (action === "shop") {
+      const result = buyCheckpoint(getBrowserStorage(), run, game.profile);
+      speaker.reply = {
+        bought: "Done. I will keep you as you are when you next walk into a dungeon.",
+        owned: "I am already holding one for you.",
+        poor: "Not enough Thrills. Come back with " + CHECKPOINT_PRICE + ".",
+        failed: "I could not write that down. Keep your Thrills."
+      }[result];
+      activeDialogue.start(speaker);
+    }
+  } else if (speaker && isMerchant(speaker)) {
     openShopScreen(speaker);
   } else if (speaker instanceof SkillStation) {
     activeSkillStation.open(speaker);

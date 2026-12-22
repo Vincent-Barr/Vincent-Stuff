@@ -32,6 +32,7 @@ class Game {
     this.paletteCells = {}; // part -> the grid cell last picked for it
     this.appearance = makeAppearance(); // kept between runs, so it starts as last time's look
     this.profile = new Profile(); // experience, levels and skills, kept between runs (profile.js)
+    this.unlocks = new Unlocks(); // never wiped (unlocks.js)
   }
 
   // The choices on the current menu screen: the playermodels (left to right) on the model screen, the

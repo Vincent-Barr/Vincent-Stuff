@@ -14,7 +14,7 @@ let overworlds; // the three big outdoor areas of the run, in order (model/world
 let camera; // which part of the overworld the screen shows (model/world/camera.js)
 let roomGraphics = new Map(); // room -> { graphic, version }, the room's picture and the room.tileVersion it shows
 let bankedGold = 0; // gold a death cannot take, kept between runs (see Run.goldAfterDeath)
-let goldLost = 0; // what the last death cost, for the death screen
+let usedCheckpoint = false; // whether the last death had a checkpoint to go back to
 let settings; // the saved settings (model/core/settings.js)
 let bindings; // the keys of the chosen controls preset (controller/key-bindings.js)
 let gameAudio; // sound effects and music (view/audio.js)

@@ -123,9 +123,11 @@ describe("Moss Wyrm", function () {
     expect(wyrm.pos.x).toBe(-45);
   });
 
-  it("curves toward the player a little each frame instead of turning on the spot", function () {
+  it("curves toward its spot a little each frame instead of turning on the spot", function () {
     placePlayerRightOf(wyrm, player, 200);
-    wyrm.update(player, room); // sets its heading straight at the player
+    wyrm.update(player, room); // picks a spot to cruise to
+    const center = wyrm.getCenter();
+    wyrm.memory.serpent.spot = { x: center.x + 200, y: center.y };
     wyrm.memory.serpent.heading = Math.PI / 2; // now flying straight down
     const before = wyrm.memory.serpent.heading;
     wyrm.update(player, room);

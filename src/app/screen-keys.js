@@ -182,8 +182,12 @@ function inventoryKey(key, keyCode) {
 
 function deadKey(key, keyCode) {
   if (keyCode === ENTER && game.restartAfterDeath()) {
-    startRun(); // the same character, with the same skills
-    saveGame(getBrowserStorage(), run); // so Continue is there after leaving the page
+    if (usedCheckpoint) {
+      returnToCheckpoint();
+    } else {
+      startRun(); // the same character, from nothing
+      saveGame(getBrowserStorage(), run); // so Continue is there after leaving the page
+    }
     return false;
   }
   if (keyCode === ESCAPE && game.newRun()) {

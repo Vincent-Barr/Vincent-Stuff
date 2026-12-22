@@ -117,6 +117,7 @@ const OVERWORLD_ASHEN_PEAK = {
         ]
       },
       skillStation: true },
+    { name: "Keeper", col: 49, row: 53, dialogue: ["..."], checkpoint: true },
     { name: "Tinkerer", col: 45, row: 53,
       dialogue: {
         first: [

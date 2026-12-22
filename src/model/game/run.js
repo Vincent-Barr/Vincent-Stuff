@@ -192,6 +192,9 @@ class Run {
       this.dungeons.set(key, dungeon);
     }
     this.overworldReturn = this.overworld.getEntranceLanding(entrance);
+    if (typeof this.onEnterDungeon === "function") {
+      this.onEnterDungeon(this.overworldReturn); // still in the overworld here
+    }
     this.dungeon = dungeon;
     this.enterRoom(dungeon.start);
     this.placePlayer(this.room.getOverworldExitEntry() || this.room.getPlayerSpawn());

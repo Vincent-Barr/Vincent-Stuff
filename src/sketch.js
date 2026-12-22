@@ -26,6 +26,8 @@ async function setup() {
   game = new Game();
   game.profile = loadProfile(getBrowserStorage()); // what the last visit left: experience, levels, skills
   game.profile.onChange = saveCurrentProfile;
+  game.unlocks = loadUnlocks(getBrowserStorage());
+  saveCurrentProfile(); // records the skills an older profile already has
   bankedGold = loadBank();
   activeDialogue = new DialogueBox();
   activeShop = new ShopMenu();

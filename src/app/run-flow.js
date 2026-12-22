@@ -30,6 +30,9 @@ function makeDungeon(entrance, fromOverworld, seed) {
 // Saves the profile. It runs after every change to it (see Profile.onChange).
 function saveCurrentProfile() {
   saveProfile(game.profile, getBrowserStorage());
+  if (game.unlocks.recordProfile(game.profile)) {
+    saveUnlocks(game.unlocks, getBrowserStorage());
+  }
 }
 
 // Starts a new run with the class, model and look picked on the menus. It begins in the first
@@ -69,6 +72,7 @@ function makeFinalRoom() {
 
 // Clears what the last run left on screen, for a run that has just started or been loaded.
 function resetRunScreens() {
+  run.onEnterDungeon = (landing) => writeCheckpointIfOwned(landing);
   updateCamera();
   debugMenu.close();
   clearDyingEnemies();
@@ -77,6 +81,23 @@ function resetRunScreens() {
   resumeInputBlocked = true; // a key held to start the run does not attack
   activeDialogue.close();
   closeModals();
+}
+
+// A checkpoint the player holds is brought up to date on the way into a dungeon.
+function writeCheckpointIfOwned(landing) {
+  if (loadCheckpoint(getBrowserStorage()) !== null) {
+    writeCheckpoint(getBrowserStorage(), run, game.profile, landing);
+  }
+}
+
+// After a death that used a checkpoint: loads what applyDeath put in the save slot.
+function returnToCheckpoint() {
+  const save = loadSave(getBrowserStorage());
+  releaseRoomGraphics(null);
+  overworlds = createOverworlds(ROOM_X, ROOM_Y);
+  run = runFromSave(save, overworlds, makeDungeon, makeFinalRoom(), game.profile);
+  saveBank(run.bankedGold);
+  resetRunScreens();
 }
 
 // Makes the title menu. Continue is greyed out unless there is a save to load, so this runs each
@@ -98,6 +119,7 @@ function finishCustomizing() {
     // A New Run starts over. Done here, so backing out of the character creator loses nothing.
     game.profile.reset();
     deleteSave(getBrowserStorage());
+    deleteCheckpoint(getBrowserStorage());
     saveBank(0); // no gold carries over either
     startRun();
   }

@@ -116,6 +116,7 @@ const OVERWORLD_FIRST_MEADOW = {
         ]
       },
       skillStation: true },
+    { name: "Keeper", col: 54, row: 68, dialogue: ["..."], checkpoint: true },
     { name: "Tinkerer", col: 54, row: 64,
       dialogue: {
         first: [

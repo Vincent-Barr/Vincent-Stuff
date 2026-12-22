@@ -242,7 +242,7 @@ describe("Overworld", function () {
       expect(npc.pos.y).toBe(def.row * TILE_SIZE);
       // a first meeting shows the first lines when the dialogue is split into first and repeat
       const firstPages = Array.isArray(def.dialogue) ? def.dialogue : def.dialogue.first;
-      expect(npc.getDialoguePages()).toEqual(firstPages);
+      if (!def.checkpoint) expect(npc.getDialoguePages()).toEqual(firstPages); // the Keeper makes an offer instead
       const c = npc.getCenter();
       expect(overworld.isWallAt(c.x, c.y)).toBe(false);
     });

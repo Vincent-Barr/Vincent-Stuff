@@ -220,6 +220,9 @@ function createNpcFromTemplate(def, x, y, rng = Math.random) {
   if (def.skillStation === true) {
     return new SkillStation(x, y, def.name, def.dialogue);
   }
+  if (def.checkpoint === true) {
+    return new CheckpointKeeper(x, y, def.name, def.dialogue);
+  }
   if (def.gearStation === true) {
     return new GearStation(x, y, def.name, def.dialogue);
   }

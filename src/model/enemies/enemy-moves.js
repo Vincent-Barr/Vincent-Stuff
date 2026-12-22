@@ -186,9 +186,9 @@ const ENEMY_MOVES = Object.freeze({
   },
 
   // The Moss Wyrm, like the Skull Cavern serpent: it flies through walls and off the edge of the
-  // map. It steers toward the player with a limited turn rate (so it swings wide and overshoots),
-  // then every so often locks onto the player's spot and sweeps straight across the room and out
-  // the far side, and has to curve back around. It always knows where the player is.
+  // map. It cruises between random spots in the room with a limited turn rate, ignoring the player,
+  // then every so often aims once at the player's spot and sweeps straight across the room and out
+  // the far side. It never corrects its course during a sweep.
   // type.serpentTurn is radians turned per frame, serpentChase and serpentPass the frames of each
   // half of the cycle, serpentBoost how much faster a pass is. A phase may override the frames.
   serpent: {
@@ -201,9 +201,17 @@ const ENEMY_MOVES = Object.freeze({
       const phase = enemy.getPhase() || {};
       const toPlayer = enemy.directionTo(player);
       const aim = Math.atan2(toPlayer.y, toPlayer.x); // radians, whatever angle mode p5 is in
-      const mem = enemy.memory.serpent || (enemy.memory.serpent = {
-        heading: aim, passing: false, timer: type.serpentChase
+      const center = enemy.getCenter();
+      const randomSpot = () => ({
+        x: room.x + room.width * (0.15 + enemy.rng() * 0.7),
+        y: room.y + room.height * (0.15 + enemy.rng() * 0.7)
       });
+      const bearing = (spot) => Math.atan2(spot.y - center.y, spot.x - center.x);
+      let mem = enemy.memory.serpent;
+      if (!mem) {
+        const spot = randomSpot();
+        mem = enemy.memory.serpent = { heading: bearing(spot), spot, passing: false, timer: type.serpentChase };
+      }
       mem.timer--;
       if (mem.timer <= 0) {
         mem.passing = !mem.passing;
@@ -213,11 +221,14 @@ const ENEMY_MOVES = Object.freeze({
         }
       }
       if (!mem.passing) {
-        let diff = aim - mem.heading;
+        if (Math.hypot(mem.spot.x - center.x, mem.spot.y - center.y) < 48 || mem.timer % 90 === 0) {
+          mem.spot = randomSpot();
+        }
+        let diff = bearing(mem.spot) - mem.heading;
         diff = Math.atan2(Math.sin(diff), Math.cos(diff)); // shortest way round
         const turn = Math.min(Math.abs(diff), type.serpentTurn * enemy.statuses.getSpeedFactor());
         mem.heading += Math.sign(diff) * turn;
-        // A gentle weave while it hunts, so it snakes instead of flying a flat curve.
+        // A gentle weave while it cruises, so it snakes instead of flying a flat curve.
         mem.heading += Math.sin(enemy.age / 12) * 0.02;
       }
       const speed = enemy.getSpeed() * (mem.passing ? type.serpentBoost : 1);
