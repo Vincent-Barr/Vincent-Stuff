@@ -13,7 +13,6 @@ const ENEMY_KNOCKBACK_FRAMES = 8;
 const STUN_BOSS_FRACTION = 0.4; // a boss stays stunned this fraction as long as anything else
 const ENEMY_KNOCKBACK_DECAY = 0.8; // the shove keeps this much of its speed each frame
 const ENEMY_SPAWN_FRAMES = 30; // harmless while the spawn-in ring plays
-const ENEMY_HIT_PAUSE_FRAMES = 12; // an enemy that just hurt the player stops steering this long
 const ENEMY_ALERT_FRAMES = 90; // how long an enemy keeps hunting the last place it saw the player
 const ENEMY_SEPARATION_FRACTION = 0.8; // enemies push apart when closer than this share of their size
 const ENEMY_SEPARATION_SPEED = 0.6; // most pixels per frame an enemy gives way to a neighbor
@@ -79,7 +78,7 @@ class Enemy {
     // Starts at zero so the enemy can damage the player on its first contact.
     this.damageCooldown = 0; // frames before this enemy may hurt the player again
     this.ramCooldown = 0; // frames before the player's outstretched sword can ram this enemy again
-    this.recoverTimer = 0; // frames this enemy stays put after hurting the player
+    this.recoverTimer = 0; // frames this enemy stays put, resting
     this.attackTimer = 0; // frames until the next shot or swing
     if (type.attack) {
       this.attackTimer = type.attack.cooldown;
@@ -150,6 +149,7 @@ class Enemy {
     this.statuses = new StatusEffects(); // no burn keeps ticking on a pile of bandages
     this.burnTick = 0; // and the run must not keep showing the last tick's number every frame
     this.knockbackTimer = 0;
+    this.hitStunTimer = 0;
     this.stunTimer = 0;
     this.recoverTimer = 0;
     this.slide = null;
@@ -267,6 +267,7 @@ class Enemy {
     }
     this.wakeTimer = frames;
     this.knockbackTimer = 0;
+    this.hitStunTimer = 0;
     this.recoverTimer = 0;
     this.alertTimer = 0;
     this.lastKnown = null;

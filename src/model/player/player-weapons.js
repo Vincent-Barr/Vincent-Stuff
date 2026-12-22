@@ -86,7 +86,7 @@ class PlayerWeaponsMethods {
     if (!aiming) {
       this.shotLatch = false;
     }
-    if (this.isStunned() || this.isDead() || this.isFalling() || this.isDashing()) {
+    if (this.isStunned() || this.isHurt() || this.isDead() || this.isFalling() || this.isDashing()) {
       this.holding = false;
       this.cancelCharge();
       this.swordCharge = 0;
@@ -290,6 +290,7 @@ class PlayerWeaponsMethods {
     shot.statusBonus = this.getStatusBonus(shot.statusElement);
     shot.favored = this.matchesClass(shot.statusElement);
     if (weapon !== null) {
+      shot.knockback = weapon.knockback;
       shot.range = weapon.range;
       shot.pierce = weapon.pierce;
       shot.lifeSteal = weapon.lifeSteal || 0;

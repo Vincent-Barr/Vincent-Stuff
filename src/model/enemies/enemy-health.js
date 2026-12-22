@@ -153,6 +153,7 @@ class EnemyHealthMethods {
     this.frozenTimer = FROZEN_FRAMES;
     this.slide = null;
     this.knockbackTimer = 0;
+    this.hitStunTimer = 0;
     this.resetMoveState();
   }
 
@@ -280,12 +281,14 @@ class EnemyHealthMethods {
     this.sizeSegments();
   }
 
-  // Shoves the enemy along dir (any length). Bosses are heavy and move half as far.
+  // Shoves the enemy along dir (any length). speed is what the hit delivers; the enemy's
+  // knockbackTaken scales it, and 0 means it cannot be moved.
   applyKnockback(dir, speed = ENEMY_KNOCKBACK_SPEED) {
-    if (!dir || dir.magSq() === 0 || this.type.noKnockback) {
+    const taken = speed * this.type.knockbackTaken;
+    if (!dir || dir.magSq() === 0 || !(taken > 0)) {
       return;
     }
-    this.knockback = dir.copy().setMag(this.type.boss ? speed / 2 : speed);
+    this.knockback = dir.copy().setMag(taken);
     this.knockbackTimer = ENEMY_KNOCKBACK_FRAMES;
     this.route = null; // a shove knocks it off its route
   }
@@ -351,7 +354,7 @@ class EnemyHealthMethods {
       ? projectile.element
       : projectile.statusElement;
     const hurt = this.takeDamage(projectile.damage, projectile.vel, projectile.element,
-      { duration: projectile.statusBonus, favored: projectile.favored, statusElement, part: this.hitPart(projectile.getBounds()),
+      { push: projectile.knockback, duration: projectile.statusBonus, favored: projectile.favored, statusElement, part: this.hitPart(projectile.getBounds()),
         at: rectMiddle({ x: projectile.pos.x, y: projectile.pos.y, w: projectile.length, h: projectile.width }) });
     if (hurt && projectile.pierce > 0) {
       projectile.pierce--; // passes through, and will not hurt this enemy again
@@ -369,14 +372,14 @@ class EnemyHealthMethods {
   // it is hurt and shoved along dir, once per cooldown frames. Returns whether it was touched,
   // even when a shield blocked the damage, so the player can be shoved back either way.
   damageFromRam(hitbox, amount, dir, element, cooldown, duration = 1, statusElement = element,
-    attacker = null) {
+    attacker = null, push = 1) {
     const part = this.hitPart(hitbox);
     if (this.isDead() || this.isSpawning() || this.ramCooldown > 0 || part === null
         || (attacker && !overlapsInHeight(this, attacker))) {
       return false;
     }
     const favored = attacker?.matchesClass?.(statusElement);
-    this.takeDamage(amount, dir, element, { duration, favored, statusElement, part, at: rectMiddle(hitbox), melee: true });
+    this.takeDamage(amount, dir, element, { push, duration, favored, statusElement, part, at: rectMiddle(hitbox), melee: true });
     this.ramCooldown = cooldown;
     return true;
   }

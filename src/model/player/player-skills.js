@@ -104,7 +104,7 @@ class PlayerSkillsMethods {
   // A skill needs one equipped and ready, and the player free to act: not dead, falling, shoved,
   // swinging the sword or already using a skill, and whatever the skill itself asks for.
   canUseSkill() {
-    if (this.isStunned()) return false;
+    if (this.isStunned() || this.isHurt()) return false;
     const id = this.getEquippedSkill();
     if (id === null || this.getSkillCooldown(id) > 0 || this.activeSkill !== null) {
       return false;
@@ -123,7 +123,7 @@ class PlayerSkillsMethods {
   // Pressing it again while a skill is going on does what that skill does on a second press (the
   // drill digs the player back up), or nothing.
   useSkill(room) {
-    if (this.isStunned()) return false;
+    if (this.isStunned() || this.isHurt()) return false;
     if (this.activeSkill !== null) {
       const active = SKILL_DEFS[this.activeSkill];
       return active.reuse !== undefined && active.reuse(this, room) === true;

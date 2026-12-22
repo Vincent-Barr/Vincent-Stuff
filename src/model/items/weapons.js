@@ -90,6 +90,7 @@ const WEAPON_DEFS = Object.freeze({
       id: "default-sword",
       name: "Default Sword",
       damage: 3,
+      knockback: 1,
       element: null, // a sword is not elemental, so nothing is weak to it or strong against it
       art: "defaultSword",
       swing: SWORD_SWING,
@@ -104,6 +105,7 @@ const WEAPON_DEFS = Object.freeze({
       id: "ice-spike",
       name: "Ice Spike",
       damage: 3,
+      knockback: 1.25,
       element: "Ice",
       art: "iceSpike",
       swing: Object.freeze({
@@ -132,6 +134,7 @@ const WEAPON_DEFS = Object.freeze({
       id: "burn-ball",
       name: "Burn Ball",
       damage: 3,
+      knockback: 1.75,
       element: "Fire",
       art: "burnBall",
       swing: null,
@@ -161,6 +164,7 @@ const WEAPON_DEFS = Object.freeze({
       id: "brainstorm-fist",
       name: "Brainstorm Fist",
       damage: 1,
+      knockback: 0.25,
       element: "Mind",
       art: "brainstormFist",
       swing: Object.freeze({
@@ -181,6 +185,7 @@ const WEAPON_DEFS = Object.freeze({
       id: "fireballer",
       name: "Fireballer",
       damage: 2,
+      knockback: 1,
       element: "Fire",
       art: "fireballer",
       projectileSpeed: 5,
@@ -195,6 +200,7 @@ const WEAPON_DEFS = Object.freeze({
       id: "freezer",
       name: "Freezer",
       damage: 2,
+      knockback: 0.5,
       element: "Ice",
       art: "freezer",
       projectileSpeed: 5,
@@ -209,6 +215,7 @@ const WEAPON_DEFS = Object.freeze({
       id: "dreamcatcher",
       name: "Dreamcatcher",
       damage: 2,
+      knockback: 0.75,
       element: "Mind",
       art: "dreamcatcher",
       projectileSpeed: 5,
@@ -264,7 +271,7 @@ function getWeaponHudSlots(player) {
 // swing or spin, and while it charges a spin. A projectile weapon is in hand while the arm is up (a
 // fire key held, and the cooldown after a shot). Nothing is held when the player is dead or falling.
 function getHeldWeapon(player) {
-  if (player.isDead() || player.isFalling()) {
+  if (player.isDead() || player.isFalling() || player.isHurt()) {
     return null;
   }
   if (player.isSlashing() || player.swordCharge > 0) {

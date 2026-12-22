@@ -193,12 +193,15 @@ class PlayerMeleeMethods {
     return this.slashKind === "iceStab" ? damage * sword.chargeAttack.damageMultiplier : damage;
   }
 
-  // How hard this swing shoves, as a multiple of a normal shove.
+  // How hard this swing shoves, as a multiple of a normal shove: the weapon's own knockback,
+  // more for the last swing of a combo.
   getSlashKnockback() {
+    const sword = this.getMeleeWeapon();
+    const base = sword === null ? 1 : sword.knockback;
     if (!this.isSpinning() && this.comboStep === COMBO_STEPS) {
-      return FINISHER_KNOCKBACK;
+      return base * FINISHER_KNOCKBACK;
     }
-    return 1;
+    return base;
   }
 
   isDashing() {
@@ -209,7 +212,7 @@ class PlayerMeleeMethods {
   // touch. It breaks off a swing or a charge. Returns false while it is cooling down, or the player
   // is shoved, dead or falling. (The dash skill in skills.js calls this.)
   dash(dir) {
-    if (this.isStunned() || this.dashCooldown > 0 || this.isDead() || this.isFalling() || this.isKnockedBack()) {
+    if (this.isStunned() || this.isHurt() || this.dashCooldown > 0 || this.isDead() || this.isFalling() || this.isKnockedBack()) {
       return false;
     }
     if (this.isSpinning()) {

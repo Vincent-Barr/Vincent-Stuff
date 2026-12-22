@@ -7,6 +7,7 @@ const ENEMY_TYPES_MORE = {
     width: 60,
     speed: 1.1,
     maxHealth: 8,
+    knockbackTaken: 0,
     detectionRange: 600,
     contactDamage: 1,
     move: "spin",
@@ -14,7 +15,6 @@ const ENEMY_TYPES_MORE = {
     spinBoost: 0.4,
     maxSpinLevel: 4,
     damageOnlyFrom: "wallSpikes",
-    noKnockback: true,
     attack: { kind: "ballrogBurst", cooldown: 1, damage: 1, speed: 2.2, count: 10, spread: 36,
       color: [255, 120, 40] },
     lootTable: "elite",
@@ -28,7 +28,9 @@ const ENEMY_TYPES_MORE = {
     length: 16,
     width: 16,
     speed: 0.5,
-    maxHealth: 8,
+    maxHealth: 18,
+    rewardHealth: 8, // what its gold and Thrills are worked out from
+    knockbackTaken: 0.5,
     detectionRange: 0, // it never notices the player: it just walks its route
     contactDamage: 1,
     move: "patrol",
@@ -50,7 +52,9 @@ const ENEMY_TYPES_MORE = {
     length: 16,
     width: 16,
     speed: 0.5,
-    maxHealth: 8,
+    maxHealth: 18,
+    rewardHealth: 8, // what its gold and Thrills are worked out from
+    knockbackTaken: 0.5,
     detectionRange: 0,
     contactDamage: 1,
     move: "patrol",
@@ -70,7 +74,9 @@ const ENEMY_TYPES_MORE = {
     length: 16,
     width: 16,
     speed: 0.4,
-    maxHealth: 6,
+    maxHealth: 14,
+    rewardHealth: 6, // what its gold and Thrills are worked out from
+    knockbackTaken: 1,
     detectionRange: 200,
     contactDamage: 1,
     move: "wander",
@@ -90,7 +96,9 @@ const ENEMY_TYPES_MORE = {
     length: 16,
     width: 16,
     speed: 0.4,
-    maxHealth: 16,
+    maxHealth: 24,
+    rewardHealth: 16, // what its gold and Thrills are worked out from
+    knockbackTaken: 0.75,
     detectionRange: 200,
     contactDamage: 1,
     move: "wander",
@@ -106,7 +114,9 @@ const ENEMY_TYPES_MORE = {
     length: 16,
     width: 16, // the art is 16x32, but the hitbox stays 16x16
     speed: 0.4,
-    maxHealth: 8,
+    maxHealth: 18,
+    rewardHealth: 8, // what its gold and Thrills are worked out from
+    knockbackTaken: 1,
     detectionRange: 56, // only close up
     contactDamage: 1,
     move: "wander",
@@ -129,7 +139,9 @@ const ENEMY_TYPES_MORE = {
     length: 16,
     width: 16, // the art is 16x32, tall rather than wide, like the Ghoul
     speed: 0.5,
-    maxHealth: 6,
+    maxHealth: 14,
+    rewardHealth: 6, // what its gold and Thrills are worked out from
+    knockbackTaken: 1,
     detectionRange: 240,
     contactDamage: 1,
     move: "keepDistance",
@@ -149,7 +161,9 @@ const ENEMY_TYPES_MORE = {
     length: 32,
     width: 32,
     speed: 0.3,
-    maxHealth: 12,
+    maxHealth: 28,
+    rewardHealth: 12, // what its gold and Thrills are worked out from
+    knockbackTaken: 0.5,
     detectionRange: 220,
     contactDamage: 1,
     move: "wander",
@@ -171,11 +185,11 @@ const ENEMY_TYPES_MORE = {
     width: 32,
     speed: 0.8,
     maxHealth: 14,
+    knockbackTaken: 0,
     detectionRange: 300,
     contactDamage: 1,
     move: "keepDistance",
     keepRange: 150,
-    noKnockback: true,
     flies: true,
     attack: { kind: "shoot", cooldown: 170, damage: 1, speed: 1.6, windup: 50, recover: 20,
       reflect: { damage: 1, speed: 3.4, heal: 1 }, color: [255, 220, 120] },
@@ -233,7 +247,9 @@ const ENEMY_TYPES_MORE = {
     length: 16,
     width: 16,
     speed: 0.7,
-    maxHealth: 12,
+    maxHealth: 20,
+    rewardHealth: 12, // what its gold and Thrills are worked out from
+    knockbackTaken: 0.75,
     detectionRange: 220,
     contactDamage: 1,
     move: "chase",

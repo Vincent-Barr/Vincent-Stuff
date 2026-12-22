@@ -159,6 +159,11 @@ function attackPower(attack) {
 // attack (counting phases), and a bonus for a shield. A Jelly is 5, a Ghoul 8, the Demon Knight 47.
 // maxHealth can be passed in because a room can spawn enemies with more health than their type.
 function enemyPower(type, maxHealth = type.maxHealth) {
+  // rewardHealth keeps the payout apart from how long the enemy lasts. A room that scales an
+  // enemy's health still scales its pay.
+  if (type.rewardHealth !== undefined && type.maxHealth > 0) {
+    maxHealth *= type.rewardHealth / type.maxHealth;
+  }
   let attack = attackPower(type.attack);
   for (const phase of type.phases || []) {
     attack = Math.max(attack, attackPower(phase.attack));

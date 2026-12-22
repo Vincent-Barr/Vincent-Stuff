@@ -21,7 +21,7 @@ describe("Guardener", function () {
     expect(guardener.width).toBe(64);
     expect(guardener.move).toBe("guardener");
     expect(guardener.boss).toBeTrue();
-    expect(guardener.noKnockback).toBeTrue();
+    expect(guardener.knockbackTaken).toBe(0);
     expect(guardener.attack.kind).toBe("guardenerSlam");
     expect(radish.move).toBe("radish");
     expect(radish.flies).toBeTrue();

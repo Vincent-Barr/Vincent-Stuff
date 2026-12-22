@@ -5,12 +5,27 @@
 class PlayerVitalsMethods {
   isStunned() { return this.stunFrames > 0; }
 
+  // Reeling from a hit: no walking, attacking, jumping or skills until the hurt pose ends.
+  isHurt() { return this.hurtFrames > 0; }
+
+  // Breaks off whatever the player was doing and starts the hurt pose.
+  startHurt() {
+    this.hurtFrames = PLAYER_HURT_FRAMES;
+    this.dashFrames = this.slashFrames = this.swingBuffer = this.comboTimer = 0;
+    this.burnBallAttack = false;
+    this.slashBox = null;
+    this.holding = false;
+    this.walkFrames = 0;
+    this.vel.set(0, 0);
+  }
+
   applyStun(frames, source) {
     if (this.isDead() || this.isFalling() || this.isUntouchable()) return false;
     this.stunFrames = Math.max(this.stunFrames, frames);
     this.stunSource = source;
     this.invulnFrames = Math.max(this.invulnFrames, frames + 15);
     this.knockbackTimer = this.dashFrames = this.slashFrames = this.swingBuffer = this.swordCharge = 0;
+    this.hurtFrames = 0; // a grab takes over from a hit
     this.burnBallAttack = false;
     this.slashBox = null;
     this.cancelCharge();
@@ -109,12 +124,14 @@ class PlayerVitalsMethods {
   // Enemies and hazards should call this instead of changing health directly.
   // fromDir is the direction the hit travels. Leave it out for damage with no shove.
   // Armor lowers the damage, and after a hit the player cannot be hit again for a short while.
+  // A hit with a direction also knocks the player back into the hurt pose.
+  // Returns true when the hit landed.
   takeDamage(amount, fromDir, options = {}) {
     if (this.isUntouchable()) {
-      return; // underground
+      return false; // underground
     }
     if (amount <= 0 || this.invulnFrames > 0 || this.isDead()) {
-      return;
+      return false;
     }
     const bypassArmor = options.bypassArmor === true;
     const reduced = bypassArmor
@@ -126,9 +143,13 @@ class PlayerVitalsMethods {
     this.cancelCharge(); // a hit breaks the charge
     this.swordCharge = 0;
     this.shove(fromDir);
+    if (fromDir && fromDir.magSq() > 0 && !this.isDead()) {
+      this.startHurt();
+    }
     if (this.hasGearUpgrade("thornRobe")) {
       this.thornsPending = true; // the burst happens in update, which knows the room
     }
+    return true;
   }
 
   // An already-landed grab can apply scheduled damage during its own stun.

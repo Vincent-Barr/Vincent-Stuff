@@ -332,7 +332,7 @@ class Run {
       const before = e.health;
       if (e.damageFromRam(hitbox, player.getRamDamage(), dir, sword.element, sword.ram.cooldown,
         player.getStatusBonus(player.statusElementFor(sword, sword.element)),
-        player.statusElementFor(sword, sword.element), player)) {
+        player.statusElementFor(sword, sword.element), player, sword.knockback)) {
         bounced = true;
         this.recordHit(e, before - e.health, true, sword.lifeSteal);
       }

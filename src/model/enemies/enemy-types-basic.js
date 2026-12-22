@@ -6,7 +6,9 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1,
-    maxHealth: 6,
+    maxHealth: 14,
+    rewardHealth: 6, // what its gold and Thrills are worked out from
+    knockbackTaken: 1.25,
     detectionRange: 200,
     contactDamage: 1,
     move: "hop",
@@ -26,7 +28,9 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1,
-    maxHealth: 6,
+    maxHealth: 14,
+    rewardHealth: 6, // what its gold and Thrills are worked out from
+    knockbackTaken: 1.25,
     detectionRange: 200,
     contactDamage: 1,
     move: "hop",
@@ -56,7 +60,9 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0.6,
-    maxHealth: 10,
+    maxHealth: 16,
+    rewardHealth: 10, // what its gold and Thrills are worked out from
+    knockbackTaken: 0,
     detectionRange: 200,
     contactDamage: 1,
     move: "hop",
@@ -66,7 +72,6 @@ const ENEMY_TYPES_BASIC = {
     hopHeight: 6,
     height: 12,
     damageResist: 0.4,
-    noKnockback: true,
     attack: {
       kind: "pound",
       cooldown: 200,
@@ -90,7 +95,9 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1,
-    maxHealth: 8,
+    maxHealth: 16,
+    rewardHealth: 8, // what its gold and Thrills are worked out from
+    knockbackTaken: 1.25,
     detectionRange: 200,
     contactDamage: 1,
     move: "hop",
@@ -111,7 +118,9 @@ const ENEMY_TYPES_BASIC = {
     length: 32,
     width: 32,
     speed: 0.7,
-    maxHealth: 18,
+    maxHealth: 32,
+    rewardHealth: 18, // what its gold and Thrills are worked out from
+    knockbackTaken: 0.5,
     detectionRange: 200,
     contactDamage: 1,
     move: "hop",
@@ -130,7 +139,9 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16, // the art is 16x32, but he is tall rather than wide, so the hitbox stays 16x16
     speed: 0.75,
-    maxHealth: 10,
+    maxHealth: 20,
+    rewardHealth: 10, // what its gold and Thrills are worked out from
+    knockbackTaken: 1,
     detectionRange: 160,
     contactDamage: 1,
     move: "wanderChase",
@@ -148,7 +159,9 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0.6,
-    maxHealth: 6,
+    maxHealth: 14,
+    rewardHealth: 6, // what its gold and Thrills are worked out from
+    knockbackTaken: 1.25,
     detectionRange: 260,
     contactDamage: 1,
     move: "keepDistance",
@@ -164,7 +177,9 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1.4,
-    maxHealth: 4,
+    maxHealth: 8,
+    rewardHealth: 4, // what its gold and Thrills are worked out from
+    knockbackTaken: 1.75,
     detectionRange: 220,
     contactDamage: 1,
     move: "erratic",
@@ -179,7 +194,9 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1.7,
-    maxHealth: 4,
+    maxHealth: 8,
+    rewardHealth: 4, // what its gold and Thrills are worked out from
+    knockbackTaken: 1.75,
     detectionRange: 240,
     contactDamage: 1,
     move: "radish",
@@ -196,7 +213,9 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1,
-    maxHealth: 4,
+    maxHealth: 8,
+    rewardHealth: 4, // what its gold and Thrills are worked out from
+    knockbackTaken: 1.75,
     detectionRange: 220,
     contactDamage: 1,
     move: "fuse",
@@ -214,7 +233,9 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0,
-    maxHealth: 8,
+    maxHealth: 18,
+    rewardHealth: 8, // what its gold and Thrills are worked out from
+    knockbackTaken: 1,
     detectionRange: 280,
     contactDamage: 1,
     move: "none", // a turret that turns to track the player. It can be knocked back.
@@ -237,13 +258,14 @@ const ENEMY_TYPES_BASIC = {
     length: 32,
     width: 32,
     speed: 0.9, // it bounces after the player the whole time, along one axis at a time
-    maxHealth: 10,
+    maxHealth: 32,
+    rewardHealth: 10, // what its gold and Thrills are worked out from
+    knockbackTaken: 0,
     detectionRange: 220,
     contactDamage: 1,
     move: "bounce",
     hopHeight: 8, // it bounces along, lifting off the ground and landing again
     bouncePeriod: 30,
-    noKnockback: true,
     attack: { kind: "melee", cooldown: 34, damage: 1, reach: 34, windup: 8, recover: 12 },
     lootTable: "elite",
     boss: false,
@@ -255,11 +277,12 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0,
-    maxHealth: 8,
+    maxHealth: 18,
+    rewardHealth: 8, // what its gold and Thrills are worked out from
+    knockbackTaken: 0,
     detectionRange: 240,
     contactDamage: 1,
     move: "none", // a turret
-    noKnockback: true,
     // Once the player has stayed in sight for `stare` frames it fires one spark along the
     // nearest of the eight directions to the player.
     attack: { kind: "shoot", cooldown: 60, damage: 1, speed: 2.2, windup: 14, aimSteps: 8, stare: 90,

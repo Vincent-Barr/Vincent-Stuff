@@ -20,7 +20,7 @@ describe("a dash mover that also shoots", function () {
       hopRest: 20,
       hopFrames: 10,
       hopSpeed: 3,
-      noKnockback: true,
+      knockbackTaken: 0,
       attack,
       phases: [{ below: 0.5, move: "hop", attack }]
     };
@@ -92,7 +92,7 @@ describe("Moss Wyrm", function () {
     expect(validateEnemyArt()).toEqual([]);
     expect(wyrm.type.boss).toBe(true);
     expect(wyrm.type.flies).toBe(true);
-    expect(wyrm.type.noKnockback).toBe(true);
+    expect(wyrm.type.knockbackTaken).toBe(0);
     expect(wyrm.type.lootTable).toBe("boss");
   });
 

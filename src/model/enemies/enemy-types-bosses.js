@@ -3,9 +3,9 @@
 // matters: it is the order of ENEMY_TYPE_NAMES and of everything that loops over the types).
 const ENEMY_TYPES_BOSSES = {
   BrassWidow: {
-    length: 32, width: 32, speed: 98 / 60, maxHealth: 64,
+    length: 32, width: 32, speed: 98 / 60, maxHealth: 64, knockbackTaken: 0,
     detectionRange: 400, contactDamage: 0, move: "chase", attack: null,
-    boss: true, multipart: true, noKnockback: true, lootTable: "boss", weakTo: ["Ice"], resists: ["Fire"], immuneToFireTraps: true,
+    boss: true, multipart: true, lootTable: "boss", weakTo: ["Ice"], resists: ["Fire"], immuneToFireTraps: true,
     color: [162, 128, 41]
   },
   DemonKnight: {
@@ -13,12 +13,12 @@ const ENEMY_TYPES_BOSSES = {
     width: 64,
     speed: 1,
     maxHealth: 80,
+    knockbackTaken: 0,
     detectionRange: 400,
     contactDamage: 2,
     move: "stomp",
     stompFrames: 24,
     stompRest: 8,
-    noKnockback: true,
     // Now and then it stops, charges up, and fires one shot at the player.
     attack: { kind: "shoot", cooldown: 120, damage: 1, speed: 3, windup: 20, recover: 10, lead: 0.5,
       // A pound after every 2 shots, so a third of his attacks.
@@ -66,13 +66,13 @@ const ENEMY_TYPES_BOSSES = {
     width: 36, // the head: the body trails behind it
     speed: 1.6,
     maxHealth: 90, // 16 segments of 4 health, then a head with 26
+    knockbackTaken: 0,
     segments: { count: 16, size: 28, tailSize: 12, spacing: 17, health: 4, headArmor: 0.25, speedup: 0.03 },
     detectionRange: 420,
     contactDamage: 1,
     move: "serpent",
     flies: true,
     passesWalls: true, // it flies through walls and off the edge of the map
-    noKnockback: true,
     serpentTurn: 0.04, // radians it can turn per frame: a wide, swooping curve
     serpentChase: 150, // frames of curving after the player
     serpentPass: 80, // frames of sweeping straight across, usually right off the map
@@ -102,10 +102,10 @@ const ENEMY_TYPES_BOSSES = {
     width: 64,
     speed: 0.8,
     maxHealth: 260,
+    knockbackTaken: 0,
     detectionRange: 500,
     contactDamage: 1,
     move: "chase",
-    noKnockback: true,
     attack: { kind: "shoot", cooldown: 130, damage: 1, speed: 2.6, windup: 30, recover: 10, lead: 0.4,
       count: 3, spread: 18, strikes: { count: 1, delay: 60, active: 12, size: 32 },
       color: [120, 200, 255] },
@@ -149,12 +149,12 @@ const ENEMY_TYPES_BOSSES = {
     width: 64,
     speed: 0.8,
     maxHealth: 48,
+    knockbackTaken: 0,
     detectionRange: 500,
     contactDamage: 1,
     move: "guardener",
     guardenerStepFrames: 18,
     guardenerRestFrames: 24,
-    noKnockback: true,
     attack: {
       kind: "guardenerSlam",
       cooldown: 180,

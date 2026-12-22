@@ -111,6 +111,7 @@ function createLegendary(id) {
     id: "legendary-" + id,
     name: row.name,
     damage: row.stats.damage,
+    knockback: base.knockback,
     element: row.element,
     description: row.description
   };

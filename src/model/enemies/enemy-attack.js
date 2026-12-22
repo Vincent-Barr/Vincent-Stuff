@@ -6,7 +6,7 @@ class EnemyAttackMethods {
   // Returns an array of new projectiles. Empty for enemies with no attack.
   tryAttack(player, room) {
     const attack = this.getAttack();
-    if (this.isDead() || this.isSpawning() || this.isWaking() || this.isStunned() || !attack) {
+    if (this.isDead() || this.isSpawning() || this.isWaking() || this.isStunned() || this.hitStunTimer > 0 || !attack) {
       return [];
     }
     if (this.statuses.isStunned()) {
@@ -22,7 +22,7 @@ class EnemyAttackMethods {
     if (this.isDead() || player.isFalling() || !attack || (attack.kind !== "melee" && attack.kind !== "zap")) {
       return false;
     }
-    if (this.statuses.isStunned()) {
+    if (this.statuses.isStunned() || this.hitStunTimer > 0) {
       return false;
     }
     if (this.state !== "attack" || this.swingHit || this.damageCooldown > 0) {
@@ -31,9 +31,12 @@ class EnemyAttackMethods {
     if (!rectsOverlap(this.getSwingBox(attack.reach, attack.thickness, attack.sideRaise, attack.verticalRaise), player.getBounds())) {
       return false;
     }
-    player.takeDamage(attack.damage, this.directionTo(player));
+    const away = this.directionTo(player);
+    const landed = player.takeDamage(attack.damage, away);
+    if (landed) {
+      this.recoilFromHit(away);
+    }
     this.damageCooldown = ENEMY_DAMAGE_COOLDOWN;
-    this.recoverTimer = ENEMY_HIT_PAUSE_FRAMES;
     this.swingHit = true; // one hit per swing, and the sword stays out
     return true;
   }
@@ -54,7 +57,7 @@ class EnemyAttackMethods {
 
   damagePlayer(player) {
     if (this.isDead() || player.isFalling() || this.isSpawning() || this.isWaking() || this.isStunned()
-        || this.isFrozen() || this.isDowned() || player.isUntouchable() || this.damageCooldown > 0) {
+        || this.hitStunTimer > 0 || this.isFrozen() || this.isDowned() || player.isUntouchable() || this.damageCooldown > 0) {
       return false;
     }
     if (!this.isTouching(player)) {
@@ -64,14 +67,27 @@ class EnemyAttackMethods {
       return false; // the player is jumping over it
     }
     const away = this.directionTo(player); // from this enemy toward the player
-    player.takeDamage(this.contactDamage, away);
-    this.applyKnockback(away.copy().mult(-1)); // and the enemy recoils the other way
+    if (!player.takeDamage(this.contactDamage, away)) {
+      return false; // still safe from the last hit
+    }
+    this.recoilFromHit(away);
     if (this.state !== "windup") {
       this.interrupt(); // running into the player ends a dash (a windup carries on)
     }
     this.damageCooldown = ENEMY_DAMAGE_COOLDOWN;
-    this.recoverTimer = ENEMY_HIT_PAUSE_FRAMES;
     return true;
+  }
+
+  // After a blow up close (contact, a swing or a zap) the enemy is stunned as long as the player,
+  // and is thrown the other way exactly as far. away points from the enemy to the player. An enemy
+  // with knockbackTaken 0 stays where it is, but is still stunned.
+  recoilFromHit(away) {
+    this.hitStunTimer = PLAYER_HURT_FRAMES;
+    if (this.type.knockbackTaken > 0 && away.magSq() > 0) {
+      this.knockback = away.copy().mult(-1).setMag(PLAYER_KNOCKBACK_SPEED);
+      this.knockbackTimer = PLAYER_KNOCKBACK_FRAMES;
+      this.route = null;
+    }
   }
 }
 

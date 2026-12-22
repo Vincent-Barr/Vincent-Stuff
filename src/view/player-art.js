@@ -31,6 +31,9 @@ const PLAYER_ART = Object.freeze({
       right: [1, 0, 2, 0],
       left: [1, 0, 2, 0]
     },
+    // The hurt row: one pose for each way the player faces, in the columns down, up, right, left.
+    hurtRow: 13,
+    koRow: 14, // sitting, knocked out
     // The jumping frames, below the turning row, for each way the player faces: the row, the
     // columns to show in order (sequence), and how many times the whole sequence plays during one
     // jump (cycles). The tall model holds one pose per direction for the whole jump.
@@ -62,6 +65,8 @@ const PLAYER_ART = Object.freeze({
       right: [1, 0],
       left: [1, 0]
     },
+    hurtRow: 12,
+    koRow: 13,
     // The short model tumbles through the air. Forwards is a somersault of 5 pictures: the face,
     // the face tipping, the blank back of the head (held for 4, so it is 8 steps in all), the eyes coming over the
     // top, the face again. Backwards uses the same row, played in reverse. To the right or left

@@ -3,13 +3,18 @@
 const PLAYER_LENGTH = 16;
 const PLAYER_WIDTH = 16;
 const FIRE_COOLDOWN = 15; // frames between shots
-const DEATH_FRAMES = 48; // death animation length (0.8 s at 60 fps)
+const DEATH_SPIN_STEP = 6; // frames facing each way while the KO'd player spins
+const DEATH_SPIN_FRAMES = DEATH_SPIN_STEP * 8; // two full turns
+const DEATH_SIT_FRAMES = 60; // then sitting KO'd for a second, before the death screen
+const DEATH_FRAMES = DEATH_SPIN_FRAMES + DEATH_SIT_FRAMES;
 const PLAYER_KNOCKBACK_SPEED = 3.5; // pixels per frame at the start of a shove
 const PLAYER_KNOCKBACK_FRAMES = 8; // the player cannot steer for this long after a hit
 const PLAYER_KNOCKBACK_DECAY = 0.8; // the shove keeps this much of its speed each frame
 const PLAYER_FALL_FRAMES = 40; // how long the fall into a pit lasts before the respawn
 const PIT_FALL_DAMAGE = 1; // health lost by falling into a pit
-const PLAYER_IFRAMES = 45; // no more hits for this long after one lands
+const PLAYER_HURT_FRAMES = 20; // how long the hurt pose shows: the player and whoever hit them are stunned
+// No more hits for this long after one lands: the hurt pose, then half a second to get away.
+const PLAYER_IFRAMES = PLAYER_HURT_FRAMES + 30;
 const MIN_HIT_DAMAGE = 0.5; // armor never takes a hit below this
 const ARMOR_SCALE = 10; // a hit is multiplied by ARMOR_SCALE / (ARMOR_SCALE + defense)
 const MELEE_BUFFER_FRAMES = 8; // a swing pressed this close to the end of one is remembered
@@ -75,6 +80,7 @@ class Player {
     this.comboTimer = 0; // frames left to chain the next swing onto it
     this.swingBuffer = 0; // frames a swing pressed during a swing is still remembered
     this.swingDir = null; // and the way it was aimed
+    this.hurtFrames = 0; // frames of the hurt pose left, during which the player cannot act
     this.stunFrames = 0;
     this.stunSource = null;
     this.invulnFrames = 0; // frames left in which hits do nothing
@@ -127,7 +133,7 @@ class Player {
 
   // The cooldowns, the invulnerability and the shrine buff all count down one a frame.
   countDownTimers() {
-    for (const timer of ["fireCooldown", "invulnFrames", "dashCooldown", "burnBallCooldown"]) {
+    for (const timer of ["fireCooldown", "invulnFrames", "hurtFrames", "dashCooldown", "burnBallCooldown"]) {
       if (this[timer] > 0) {
         this[timer]--;
       }

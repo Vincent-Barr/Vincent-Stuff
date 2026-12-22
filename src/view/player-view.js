@@ -64,9 +64,26 @@ function drawPlayerSprite(modelName, appearance, col, row, x, y, w, h, alpha = 2
   noTint();
 }
 
+// KO'd: spins round through the hurt poses, starting with the way the player faced, then sits down.
+function getDeathFrame(player) {
+  const model = PLAYER_ART[player.modelName];
+  if (player.deathFrames >= DEATH_SPIN_FRAMES) {
+    return { row: model.koRow, col: 0 };
+  }
+  const turns = Math.floor(player.deathFrames / DEATH_SPIN_STEP);
+  const facing = SPIN_ORDER[(SPIN_ORDER.indexOf(player.facing) + turns) % SPIN_ORDER.length];
+  return { row: model.hurtRow, col: FACING_ROW[facing] };
+}
+
 // Which row and column of the player's sheet to draw.
 function getPlayerFrame(player) {
   const model = PLAYER_ART[player.modelName];
+  if (player.isDead()) {
+    return getDeathFrame(player);
+  }
+  if (player.isHurt()) {
+    return { row: model.hurtRow, col: FACING_ROW[player.facing] };
+  }
   if (player.isAirborne()) {
     return getJumpFrame(player.modelName, player.facing, player.getJumpProgress());
   }
@@ -118,18 +135,13 @@ function drawPlayer(player) {
   if (player.burnBallAttack && player.dashFrames > 0) {
     return;
   }
-  // Alive: t is 0, so full size and fully opaque. Dying: fade out and shrink. Falling into a
-  // pit: shrink only, then the respawn brings the player back at full size.
-  const deathT = player.deathFrames / DEATH_FRAMES;
-  if (deathT >= 1) {
-    return;
-  }
   // Flickers while a hit cannot land: every other 4 frames it is not drawn.
-  if (!player.isDead() && !player.isStunned() && Math.floor(player.invulnFrames / 4) % 2 === 1) {
+  if (!player.isDead() && !player.isStunned() && !player.isHurt() && Math.floor(player.invulnFrames / 4) % 2 === 1) {
     return;
   }
-  const fallT = player.isFalling() ? Math.min(player.fallFrames / PLAYER_FALL_FRAMES, 1) : 0;
-  const t = Math.max(deathT, fallT);
+  // Falling into a pit shrinks the player away. The respawn brings them back at full size, unless
+  // the fall killed them.
+  const t = player.isFalling() ? Math.min(player.fallFrames / PLAYER_FALL_FRAMES, 1) : 0;
   const model = PLAYER_ART[player.modelName];
   const sw = model.spriteW;
   const sh = model.spriteH;
@@ -151,7 +163,7 @@ function drawPlayer(player) {
     drawPlayerSprite(player.modelName, player.appearance, f.col, f.row,
       left + (caught ? Math.round(Math.sin(player.stunFrames * .77)) : 0),
       top + (caught ? Math.round(Math.cos(player.stunFrames * .65)) : 0),
-      w, h, lerp(255, 0, deathT));
+      w, h);
     if (caught) {
       push();noStroke();fill("#fff096");
       const center=player.getCenter();

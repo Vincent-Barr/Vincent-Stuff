@@ -32,6 +32,10 @@ class EnemyUpdateMethods {
       this.updateWaking(player, room);
       return;
     }
+    if (this.hitStunTimer > 0) {
+      this.updateHitStun(room);
+      return;
+    }
     this.countDownTimers();
     this.endSwingWhenDone();
     this.updateHeight();
@@ -121,9 +125,7 @@ class EnemyUpdateMethods {
       this.faceToward(player); // the facing is locked while a swing is out
     }
     if (this.knockbackTimer > 0) {
-      moveWithCollision(this, this.knockback.x, this.knockback.y, room);
-      this.knockback.mult(ENEMY_KNOCKBACK_DECAY);
-      this.knockbackTimer--;
+      this.slideKnockback(room);
     } else if (this.canRunMove()) {
       ENEMY_MOVES[moveName].run(this, player, room);
       this.separate(room);
@@ -132,6 +134,27 @@ class EnemyUpdateMethods {
     this.updateSegments();
     this.fallIntoPit(room);
     this.stunTimer = Math.max(0, this.stunTimer - 1);
+  }
+
+  slideKnockback(room) {
+    moveWithCollision(this, this.knockback.x, this.knockback.y, room);
+    this.knockback.mult(ENEMY_KNOCKBACK_DECAY);
+    this.knockbackTimer--;
+  }
+
+  // Stunned after hitting the player. It is shoved but does nothing else, and whatever it was in
+  // the middle of (a windup, a swing, a cooldown) waits. Only the hit flashes keep counting down.
+  updateHitStun(room) {
+    this.hitStunTimer--;
+    for (const timer of ["damageCooldown", "ramCooldown", "hurtTimer", "blockTimer"]) {
+      this[timer] = Math.max(0, this[timer] - 1);
+    }
+    if (this.knockbackTimer > 0) {
+      this.slideKnockback(room);
+    }
+    this.walkFrames = 0;
+    this.updateSegments();
+    this.fallIntoPit(room);
   }
 
   // False while it is stunned, recovering, planted or held by a status: then it only gets shoved.

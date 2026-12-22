@@ -47,7 +47,7 @@ class PlayerMovementMethods {
   // A jump needs the player standing on the ground, free to move: not dead, falling, shoved or
   // in the middle of a sword swing.
   canJump() {
-    return !this.isStunned() && !this.isDead() && !this.isFalling() && !this.isKnockedBack()
+    return !this.isStunned() && !this.isHurt() && !this.isDead() && !this.isFalling() && !this.isKnockedBack()
       && !this.isSlashing() && !this.isAirborne() && !this.isDrilling();
   }
 
@@ -78,6 +78,7 @@ class PlayerMovementMethods {
     this.vz = 0;
     this.airFrames = 0;
     this.knockbackTimer = 0;
+    this.hurtFrames = 0;
     this.slashFrames = 0;
     this.vel.set(0, 0);
     this.walkFrames = 0;
@@ -95,6 +96,7 @@ class PlayerMovementMethods {
     this.vz = 0;
     this.airFrames = 0;
     this.knockbackTimer = 0;
+    this.hurtFrames = 0;
     this.vel.set(0, 0);
   }
 
@@ -115,7 +117,7 @@ class PlayerMovementMethods {
   move(dir, room, strafe = false) {
     this.forgetRemovedWeapons();
     this.vel.set(0, 0);
-    if (this.isStunned() || this.isDead() || this.isFalling() || this.isKnockedBack() || this.isDashing()
+    if (this.isStunned() || this.isHurt() || this.isDead() || this.isFalling() || this.isKnockedBack() || this.isDashing()
         || dir.magSq() === 0) {
       this.walkFrames = 0; // a shove takes the steering away until it fades
       return;

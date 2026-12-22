@@ -94,6 +94,10 @@ class Weapon extends Item {
       requireNonEmptyString(elementalType, "elementalType");
     }
     this.damage = damage;
+    // How hard its hits shove, as a multiple of a normal shove. Each enemy's knockbackTaken scales it.
+    const knockback = options.knockback === undefined ? 1 : options.knockback;
+    requireNonNegativeNumber(knockback, "knockback");
+    this.knockback = knockback;
     this.elementalType = elementalType === undefined ? null : elementalType;
     this.element = this.elementalType;
     this.attackType = options.attackType === undefined ? "Weapon" : options.attackType;

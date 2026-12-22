@@ -5,33 +5,34 @@
 //   melee   damage, recover (frames after a swing), reach (pixels), thickness (pixels)
 //   ranged  damage, cooldown (frames), projectileSpeed (pixels per frame), range (pixels)
 // A ranged base's `look` is the element whose art and charge it uses when no affix gives one.
+// knockback is fixed for each base (see Weapon in items.js), never rolled.
 // Special melee bases retain a handmade attack, while still rolling compatible affixes.
 const WEAPON_BASES = Object.freeze([
-  { id: "dagger", name: "Dagger", kind: "melee",
+  { id: "dagger", name: "Dagger", kind: "melee", knockback: 0.5,
     damage: [1.6, 2.4], recover: [8, 12], reach: [16, 20], thickness: [20, 24] },
-  { id: "sword", name: "Sword", kind: "melee",
+  { id: "sword", name: "Sword", kind: "melee", knockback: 1,
     damage: [3, 3.8], recover: [14, 18], reach: [22, 26], thickness: [26, 30] },
-  { id: "spear", name: "Spear", kind: "melee",
+  { id: "spear", name: "Spear", kind: "melee", knockback: 1.25,
     damage: [2.6, 3.4], recover: [16, 20], reach: [32, 38], thickness: [14, 18] },
-  { id: "axe", name: "Axe", kind: "melee",
+  { id: "axe", name: "Axe", kind: "melee", knockback: 1.5,
     damage: [4.2, 5.2], recover: [22, 28], reach: [20, 24], thickness: [32, 38] },
-  { id: "hammer", name: "Hammer", kind: "melee",
+  { id: "hammer", name: "Hammer", kind: "melee", knockback: 2,
     damage: [5.2, 6.4], recover: [28, 34], reach: [18, 22], thickness: [34, 40] },
-  { id: "wand", name: "Wand", kind: "ranged", look: "Mind",
+  { id: "wand", name: "Wand", kind: "ranged", knockback: 0.5, look: "Mind",
     damage: [1.2, 1.6], cooldown: [20, 26], projectileSpeed: [6, 7], range: [200, 260] },
-  { id: "staff", name: "Staff", kind: "ranged", look: "Fire",
+  { id: "staff", name: "Staff", kind: "ranged", knockback: 1, look: "Fire",
     damage: [2.4, 3], cooldown: [36, 42], projectileSpeed: [4, 5], range: [260, 320] },
-  { id: "tome", name: "Tome", kind: "ranged", look: "Mind",
+  { id: "tome", name: "Tome", kind: "ranged", knockback: 0.75, look: "Mind",
     damage: [2, 2.6], cooldown: [30, 36], projectileSpeed: [4, 5], range: [220, 280] },
-  { id: "orb", name: "Orb", kind: "ranged", look: "Ice",
+  { id: "orb", name: "Orb", kind: "ranged", knockback: 1.5, look: "Ice",
     damage: [3, 3.8], cooldown: [42, 50], projectileSpeed: [3, 4], range: [180, 240] },
-  { id: "scepter", name: "Scepter", kind: "ranged", look: "Ice",
+  { id: "scepter", name: "Scepter", kind: "ranged", knockback: 0.5, look: "Ice",
     damage: [1.6, 2], cooldown: [26, 32], projectileSpeed: [5, 6], range: [300, 360] },
-  { id: "ice-spike", name: "Ice Spike", kind: "melee", specialWeapon: "IceSpike", element: "Ice",
+  { id: "ice-spike", name: "Ice Spike", kind: "melee", knockback: 1.25, specialWeapon: "IceSpike", element: "Ice",
     damage: [3, 3], recover: [16, 16], reach: [40, 40], thickness: [24, 24] },
-  { id: "burn-ball", name: "Burn Ball", kind: "melee", specialWeapon: "BurnBall", element: "Fire",
+  { id: "burn-ball", name: "Burn Ball", kind: "melee", knockback: 1.75, specialWeapon: "BurnBall", element: "Fire",
     damage: [3, 3], recover: [60, 60], reach: [12, 12], thickness: [24, 24] },
-  { id: "brainstorm-fist", name: "Brainstorm Fist", kind: "melee",
+  { id: "brainstorm-fist", name: "Brainstorm Fist", kind: "melee", knockback: 0.25,
     specialWeapon: "BrainstormFist", element: "Mind",
     damage: [1, 1], recover: [0, 0], reach: [18, 18], thickness: [18, 18] }
 ]);
@@ -342,6 +343,7 @@ function buildGeneratedWeapon(base, rarity, stats, affixes) {
     id: "generated-" + base.id,
     name: buildWeaponName(base, affixes),
     damage: stats.damage,
+    knockback: base.knockback, // fixed per base, not rolled
     element
   };
   let weapon;

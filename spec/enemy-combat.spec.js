@@ -144,7 +144,7 @@ describe("Knockback on contact", function () {
     const before = player.pos.copy();
     player.move(new p5.Vector(-1, 0), room);
     expect(player.pos.x).toBe(before.x);
-    for (let i = 0; i < PLAYER_KNOCKBACK_FRAMES; i++) {
+    for (let i = 0; i < PLAYER_HURT_FRAMES; i++) {
       player.update(room);
     }
     const settled = player.pos.x;
@@ -183,13 +183,13 @@ describe("Knockback on contact", function () {
     expect(player.knockback.mag()).toBeCloseTo(PLAYER_KNOCKBACK_SPEED, 5);
   });
 
-  it("recoils a boss half as far", function () {
+  it("recoils a heavy enemy as far as the player", function () {
     const demon = createEnemy("DemonKnight", 200, 200);
-    demon.type = { ...demon.type, noKnockback: false }; // the Demon Knight itself is never shoved
+    demon.type = { ...demon.type, knockbackTaken: 0.5 }; // the Demon Knight itself is never shoved
     demon.spawnTimer = 0;
     player.pos.set(210, 200);
     expect(demon.damagePlayer(player)).toBe(true);
-    expect(demon.knockback.mag()).toBeCloseTo(ENEMY_KNOCKBACK_SPEED / 2, 5);
+    expect(demon.knockback.mag()).toBeCloseTo(PLAYER_KNOCKBACK_SPEED, 5);
   });
 
   it("shoves the player along a projectile's path", function () {
@@ -211,7 +211,7 @@ describe("Knockback on contact", function () {
   });
 });
 
-describe("Hit pause", function () {
+describe("Hit stun", function () {
   it("lets an enemy move again before its damage cooldown ends", function () {
     const room = new NormalRoom(0, 0, 640, 400);
     const enemy = new Enemy(192, 192); // on the tile grid
@@ -219,9 +219,9 @@ describe("Hit pause", function () {
     enemy.speed = 1;
     const player = new Player(197, 192);
     expect(enemy.damagePlayer(player)).toBe(true);
-    expect(enemy.recoverTimer).toBe(ENEMY_HIT_PAUSE_FRAMES);
+    expect(enemy.hitStunTimer).toBe(PLAYER_HURT_FRAMES);
     player.pos.set(330, 192); // out of reach, in range, in the same row
-    for (let i = 0; i < ENEMY_HIT_PAUSE_FRAMES; i++) {
+    for (let i = 0; i < PLAYER_HURT_FRAMES; i++) {
       enemy.update(player, room);
     }
     expect(enemy.damageCooldown).toBeGreaterThan(0);
@@ -760,10 +760,11 @@ describe("Enemy knockback", function () {
     expect(enemy.pos.x).toBe(100);
   });
 
-  it("moves a boss half as far", function () {
+  it("moves a heavy enemy less far", function () {
     const player = new Player(200, 60);
     const boss = new Enemy(100, 60, "DemonKnight");
-    boss.type = { ...boss.type, noKnockback: false }; // the Demon Knight itself is never shoved
+    boss.type = { ...boss.type, knockbackTaken: 0.5 }; // the Demon Knight itself is never shoved
+    enemy.type = { ...enemy.type, knockbackTaken: 1 };
     boss.speed = 0;
     enemy.takeDamage(1, right);
     boss.takeDamage(1, right);

@@ -7,14 +7,16 @@
 //   length, width  hitbox in pixels. The art is drawn to fit it.
 //   speed          pixels per frame at 60 fps (0 for a turret)
 //   maxHealth      health when spawned
+//   rewardHealth   optional, the health its gold and Thrills are worked out from (default maxHealth)
 //   detectionRange pixels. It only acts when the player is this close.
 //   contactDamage  damage when it touches the player
 //   move           a key of ENEMY_MOVES (enemy-moves.js (the moves) and enemy-attacks.js (the attacks)). Hopping and bouncing moves go
 //                  straight at the player through anything. The others follow the tiles around
 //                  walls. Every other enemy needs a clear line of sight to shoot or to use
 //                  sightSpeed. "fuse" needs chaseFrames, slowFrames, stopFrames and explodes: true.
-//   noKnockback    optional, true for an enemy that is never shoved by a hit or by contact. Bosses
-//                  and the Spark Bark have it.
+//   knockbackTaken how much of a hit's or contact's shove moves it: 1 is normal, above 1 is
+//                  sensitive, below 1 resists and 0 cannot be moved. A weapon's knockback is
+//                  multiplied by this.
 //   deflects       optional, true for an enemy that knocks projectiles back instead of taking damage.
 //   swingFrames    how long a deflecting enemy stays still after turning to a projectile.
 //   damageOnlyFrom optional, the only source allowed to damage this enemy ("wallSpikes").

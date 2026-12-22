@@ -516,6 +516,7 @@ describe("Melee attack and bounce", function () {
     expect(enemy.meleeHit(above)).toBe(true);
     enemy.damageCooldown = 0;
     enemy.swingHit = false;
+    enemy.hitStunTimer = 0;
     enemy.facingDir = "down";
     expect(enemy.meleeHit(above)).toBe(false);
     expect(enemy.meleeHit(below)).toBe(true);
@@ -764,10 +765,10 @@ describe("Melee swing", function () {
       if (hitFrame >= 0 && frame === hitFrame + 3) {
         sawAttackAfterHit = enemy.state === "attack";
       }
-      if (hitFrame >= 0 && frame === hitFrame + ENEMY_HIT_PAUSE_FRAMES + 2) {
+      if (hitFrame >= 0 && frame === hitFrame + PLAYER_HURT_FRAMES + 14) { // the swing waits out the stun, then finishes
         expect(enemy.state).toBe("recover"); // not stuck once the hit pause ends
       }
-      if (hitFrame >= 0 && frame === hitFrame + ENEMY_HIT_PAUSE_FRAMES + 12) {
+      if (hitFrame >= 0 && frame === hitFrame + PLAYER_HURT_FRAMES + 24) {
         expect(enemy.state).toBe("bounce");
         break;
       }

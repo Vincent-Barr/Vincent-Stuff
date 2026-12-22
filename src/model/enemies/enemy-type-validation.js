@@ -264,8 +264,8 @@ function validateEnemyTypes(types = ENEMY_TYPES) {
         && (type.reflectOnly !== true || !type.attack || !type.attack.reflect)) {
       bad("reflectOnly must be true, and needs an attack with reflect or nothing could hurt it");
     }
-    if (type.noKnockback !== undefined && typeof type.noKnockback !== "boolean") {
-      bad("noKnockback must be true or false");
+    if (!isNumberAtLeast(type.knockbackTaken, 0)) {
+      bad("knockbackTaken must be a number of at least 0");
     }
     if (type.damageResist !== undefined
         && !(typeof type.damageResist === "number" && type.damageResist >= 0 && type.damageResist <= 0.9)) {

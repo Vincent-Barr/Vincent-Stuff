@@ -134,6 +134,7 @@ describe("what monsters pay", function () {
     });
     expect(withIngot.length).toBeGreaterThan(0);
     const jelly = new Enemy(0, 0, "Jelly");
+    jelly.type = { ...jelly.type, rewardHealth: undefined }; // pay straight from the health set here
     jelly.maxHealth = 3; // 25 gold
     const pieces = dropMoneyFor(jelly, new NormalRoom(0, 0, 160, 160), middle);
     expect(pieces.map((drop) => drop.money.id)).toEqual(["ingot"]);
@@ -196,6 +197,7 @@ describe("dropMoneyFor", function () {
 
   it("tosses a single piece straight up, so it lands where the enemy died", function () {
     const enemy = new Enemy(64, 64, "Jelly");
+    enemy.type = { ...enemy.type, rewardHealth: undefined }; // pay straight from the health set here
     enemy.maxHealth = 3; // a small purse: one piece
     const pieces = dropMoneyFor(enemy, room, () => 0.5);
     expect(pieces.length).toBe(1);

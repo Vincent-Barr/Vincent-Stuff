@@ -590,6 +590,7 @@ describe("Sword hits in a run", function () {
   });
 
   it("swings the sword toward the arrow keys when the sword is out", function () {
+    run.room.enemies = []; // or the enemy standing there would hit first
     run.player.switchWeapon();
     run.update({ move: new p5.Vector(0, 0), fire: new p5.Vector(1, 0) });
     expect(run.player.isSlashing()).toBe(true);
