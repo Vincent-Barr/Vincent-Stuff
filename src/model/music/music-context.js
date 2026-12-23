@@ -41,7 +41,7 @@ function overworldMusicContexts(run) {
 }
 
 function dungeonMusicContexts(run) {
-  const definition = DUNGEON_DEFINITIONS[run.stage];
+  const definition = DUNGEON_DEFINITIONS[run.dungeon?.index ?? run.stage];
   const slug = definition ? musicSlug(definition.name) : null;
   const kind = run.room.isCave ? "cave" : run.room.role || "normal";
   const contexts = [];

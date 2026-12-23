@@ -168,7 +168,7 @@ describe("Custom rooms", function () {
       let seen = false;
       for (let seed = 1; seed <= 40 && !seen; seed++) {
         const dungeon = generateDungeonFor(0, { seed, extraTemplates: extra });
-        expect(dungeon.rooms.length).toBe(DUNGEON_DEFINITIONS[0].roomCount);
+        expect(dungeon.rooms.filter((r) => r.role !== "secret" && r.role !== "fountain").length).toBe(DUNGEON_DEFINITIONS[0].roomCount);
         seen = dungeon.rooms.some((r) => r.template.name === "my-pillars");
       }
       expect(seen).toBe(true);
@@ -210,9 +210,9 @@ describe("Custom rooms", function () {
       const room = copyOfRoom("pillars", "my-pillars", [true, false, true]);
       const [back] = read(roomExportText(room));
       expect(expandRoomTemplate(back)).toEqual({ name: "my-pillars", role: "normal", rows: room.rows });
-      expect(roomExportText(room)).toContain("dungeon 1");
-      expect(roomExportText(room)).toContain("dungeon 3");
-      expect(roomExportText(room)).not.toContain("dungeon 2");
+      expect(roomExportText(room)).toContain("level 1");
+      expect(roomExportText(room)).toContain("level 3");
+      expect(roomExportText(room)).not.toContain("level 2");
     });
 
     it("keeps patrol routes", function () {

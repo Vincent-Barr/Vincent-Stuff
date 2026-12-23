@@ -10,6 +10,7 @@
 // that do not stack (weapons, armor) are one object each. price is the gold a shop charges (a
 // shop's stock entry can set its own); it must be a whole number above 0.
 const ITEM_CATALOG = Object.freeze({
+  Bomb: { price: 40, make: () => new Bomb() },
   HealthPotion: {
     price: 150,
     make: () => new Consumable({

@@ -255,6 +255,12 @@ function validateOverworldTemplate(template = OVERWORLD_TEMPLATE) {
   return problems;
 }
 
+// An overworld's entrances from left to right, which is the order of its level's dungeons.
+function entrancesLeftToRight(overworld) {
+  const left = (entrance) => Math.min(...entrance.tiles.map((t) => t.col));
+  return overworld.entrances.slice().sort((a, b) => left(a) - left(b));
+}
+
 // Checks every overworld drawing in a list (OVERWORLD_TEMPLATES by default) and returns a list of
 // problems (empty if all is well). Each drawing needs a name of its own.
 function validateOverworldTemplates(templates = OVERWORLD_TEMPLATES) {

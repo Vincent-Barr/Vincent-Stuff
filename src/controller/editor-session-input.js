@@ -42,6 +42,8 @@ class EditorSessionInputMethods {
       this.editor.setSize(this.editor.cols, this.editor.rows - 1);
     } else if (id === "rows+") {
       this.editor.setSize(this.editor.cols, this.editor.rows + 1);
+    } else if (id === "paths") {
+      this.togglePaths();
     } else if (id === "eraser") {
       this.toggleEraser();
     } else if (id === "undo") {
@@ -147,10 +149,25 @@ class EditorSessionInputMethods {
       this.save();
       return done();
     }
+    if (this.pathMode && (keyCode === 13 || keyCode === 8)) {
+      if (keyCode === 13) {
+        this.finishPath();
+      } else {
+        this.undoStop();
+      }
+      return done();
+    }
+    if (!ctrl && keyCode === 86) {
+      this.togglePaths();
+      return done();
+    }
     if (keyCode === 27) {
+      if (this.menu) {
+        this.menu = null;
+        return done();
+      }
       if (this.pathMode) {
-        this.pathMode = false;
-        this.pathStart = null;
+        this.finishPath();
         return done();
       }
       return done(this.requestBack());

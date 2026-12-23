@@ -79,7 +79,7 @@ describe("Hand-placed decorations", function () {
   });
 
   it("are exactly what a room shows", function () {
-    const template = ROOM_TEMPLATES.find((t) => t.name === "dead-end-west");
+    const template = ROOM_TEMPLATES.find((t) => t.name === "secret-berry-nook");
     const room = new TemplateRoom(0, 0, parseRoomTemplate(template));
     expect(room.decals.length + room.torches.length).toBe(template.decor.length);
     const bare = new TemplateRoom(0, 0, parseRoomTemplate({ ...template, decor: undefined }));
@@ -88,7 +88,7 @@ describe("Hand-placed decorations", function () {
 });
 
 describe("Small heart berries in rooms", function () {
-  const make = () => new TemplateRoom(0, 0, parseRoomTemplate(ROOM_TEMPLATES.find((t) => t.name === "dead-end-west")));
+  const make = () => new TemplateRoom(0, 0, parseRoomTemplate(ROOM_TEMPLATES.find((t) => t.name === "secret-berry-nook")));
 
   it("are laid out once, and not again after being found", function () {
     const profile = new Profile();
@@ -102,7 +102,7 @@ describe("Small heart berries in rooms", function () {
     expect(again.items.length).toBe(0);
   });
 
-  it("make one heart from the four dead ends", function () {
+  it("make one heart from the four secret rooms", function () {
     const rooms = ROOM_TEMPLATES.filter((t) => t.rows.some((row) => row.includes("h")));
     expect(rooms.length).toBe(4);
   });

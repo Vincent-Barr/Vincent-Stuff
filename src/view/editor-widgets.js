@@ -1,25 +1,29 @@
 // The editor's buttons, check boxes and the test loadout panel.
 // One of the editor's drawing files; editor-view.js has the whole screen and the library. No p5 setup here, only drawing.
 
-// One button. A disabled one is dimmed, one that is on is lit, the main one is green.
+// A chunky button that sits on a darker lip and sinks onto it under the mouse.
+function drawEditorBlock(box, face, hover, alpha) {
+  const sink = hover ? 2 : 0;
+  noStroke();
+  fill(...PALETTE.black, alpha);
+  rect(box.x, box.y + 2, box.w, box.h - 2, 9);
+  fill(...face, alpha);
+  rect(box.x, box.y + sink, box.w, box.h - 4, 9);
+  return sink;
+}
+
 function drawEditorButton(widget, pointer) {
   const hover = !widget.disabled && editorPointerIn(pointer, widget);
+  const alpha = widget.disabled ? 110 : 255;
+  const lit = widget.on || widget.focused;
   push();
-  stroke(widget.on || widget.focused ? PALETTE.highlight : PALETTE.slate);
-  strokeWeight(widget.on || widget.focused ? 2 : 1);
-  let fillColor = PALETTE.charcoal;
-  if (widget.primary) {
-    fillColor = PALETTE.green;
-  } else if (widget.on || hover) {
-    fillColor = PALETTE.darkGrey;
-  }
-  fill(...fillColor, widget.disabled ? 110 : 255);
-  rect(widget.x, widget.y, widget.w, widget.h, 4);
-  noStroke();
-  fill(...(widget.primary ? PALETTE.black : PALETTE.white), widget.disabled ? 110 : 255);
+  const face = widget.primary ? PALETTE.green : lit ? PALETTE.highlight : hover ? PALETTE.slate : PALETTE.darkGrey;
+  const sink = drawEditorBlock(widget, face, hover, alpha);
+  fill(...(widget.primary || lit ? PALETTE.black : PALETTE.white), alpha);
   textAlign(CENTER, CENTER);
-  textSize(widget.h >= 40 ? 18 : 16);
-  text(widget.label, widget.x + widget.w / 2, widget.y + widget.h / 2);
+  textStyle(BOLD);
+  textSize(widget.h >= 40 ? 18 : widget.w < 60 ? 13 : 15);
+  text(widget.label, widget.x + widget.w / 2, widget.y + (widget.h - 4) / 2 + sink);
   pop();
 }
 
@@ -28,10 +32,7 @@ function drawEditorPaletteButton(widget, pointer) {
   const hover = !widget.disabled && editorPointerIn(pointer, widget);
   const alpha = widget.disabled ? 90 : 255;
   push();
-  stroke(widget.on ? PALETTE.highlight : PALETTE.slate);
-  strokeWeight(widget.on ? 3 : 1);
-  fill(...(hover ? PALETTE.darkGrey : PALETTE.charcoal), alpha);
-  rect(widget.x, widget.y, widget.w, widget.h, 4);
+  drawEditorBlock(widget, widget.on ? PALETTE.highlight : hover ? PALETTE.slate : PALETTE.darkGrey, false, alpha);
   pop();
   const iconX = widget.x + 4;
   const iconY = widget.y + 6;
@@ -42,7 +43,7 @@ function drawEditorPaletteButton(widget, pointer) {
     fill(...PALETTE.charcoal, 170); // dims the picture too
     rect(iconX, iconY, EDITOR_ICON_SIZE, EDITOR_ICON_SIZE);
   }
-  fill(...PALETTE.white, alpha);
+  fill(...(widget.on ? PALETTE.black : PALETTE.white), alpha);
   textAlign(LEFT, TOP);
   textSize(10);
   text(widget.label, widget.x + 34, widget.y + 6, 44, 32);

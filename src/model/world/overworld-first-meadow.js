@@ -230,6 +230,7 @@ const OVERWORLD_FIRST_MEADOW = {
           },
           shop: {
             stock: [
+              { item: "Bomb", quantity: 6 },
               { item: "HealthPotion", quantity: 5 },
               { item: "NormalPotion", quantity: 5 },
               { item: "ApprenticeHood" },

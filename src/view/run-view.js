@@ -16,6 +16,7 @@ function drawRunWorld(run, advanceDeathFades) {
   scale(WORLD_ZOOM);
   translate(shake.x - camera.x, shake.y - camera.y);
   drawRoom(room, getRoomGraphic(room));
+  drawBombs(room);
   drawRoomFeatures(room, false); // flat traps only: the shrine and torches stand, so drawActors has them
   if (room.area) drawEmbers(room); // animated floor decals, beneath all actors
   if (run.isVictoryPortalActive()) {
@@ -45,6 +46,9 @@ function drawRunWorld(run, advanceDeathFades) {
     pop();
   }
   drawActors(run, followGap);
+  if (run.inOverworld()) {
+    drawEntranceNames(room);
+  }
   push();
   followGap();
   if (!player.isAirborne()) {
@@ -165,6 +169,67 @@ function drawActors(run, followGap) {
   }
 }
 
+// Each dungeon entrance's name, over the top of it.
+function drawEntranceNames(room) {
+  push();
+  textAlign(CENTER, BOTTOM);
+  textSize(8);
+  stroke(0);
+  strokeWeight(2);
+  fill(255);
+  entrancesLeftToRight(room).forEach((entrance, i) => {
+    const definition = DUNGEON_DEFINITIONS[dungeonsForLevel(room.index)[i]];
+    if (definition) {
+      const cols = entrance.tiles.map((t) => t.col);
+      const top = Math.min(...entrance.tiles.map((t) => t.row));
+      text(definition.name, room.x + (Math.min(...cols) + Math.max(...cols) + 1) / 2 * room.tileSize,
+        room.y + top * room.tileSize - 2);
+    }
+  });
+  pop();
+}
+
+// The bombs on the floor, blinking faster as the fuse runs out.
+function drawBombs(room) {
+  push();
+  noStroke();
+  for (const bomb of room.bombs || []) {
+    const lit = Math.floor(bomb.timer / (bomb.timer < 30 ? 4 : 10)) % 2 === 0;
+    fill(lit ? "#f97316" : "#111827");
+    ellipse(bomb.x, bomb.y, 12, 12);
+    fill("#fde047");
+    rect(bomb.x + 2, bomb.y - 9, 3, 3);
+  }
+  pop();
+}
+
+// The three equip slots along the bottom of the screen: key, item and how many are left.
+function drawQuickSlots(inventory) {
+  const slots = quickSlots(inventory);
+  push();
+  textSize(14);
+  textAlign(CENTER, CENTER);
+  slots.forEach((id, i) => {
+    const x = CANVAS_WIDTH / 2 + (i - 1) * 70 - 32;
+    const y = CANVAS_HEIGHT - 44;
+    const found = id ? inventory.findById(id)[0] : null;
+    fill(0, 170);
+    stroke(255, 120);
+    rect(x, y, 64, 36);
+    noStroke();
+    fill(255);
+    const name = found ? found.item.name.split(" ").pop() : "";
+    text((i + 1) + " " + name, x + 32, y + 12);
+    const glass = found && found.item instanceof Glass ? found.item : null;
+    let amount = found ? "x" + inventory.quantityOf(id) : "-";
+    if (glass) {
+      amount = glass.count > 0 ? DRINKS[glass.drink].short + " x" + glass.count : "empty";
+    }
+    text(amount, x + 32, y + 27);
+  });
+  pop();
+}
+
 // Draws the HUD, which stays fixed on the screen however the camera moves.
 function drawRunHud(run) {
   const { player, room } = run;
@@ -174,6 +239,7 @@ function drawRunHud(run) {
   drawXpHud(player);
   drawSkillHud(player, getSkillKeyNames());
   drawWeaponHud(player);
+  drawQuickSlots(player.inventory);
   drawFirstBossBar(room);
   drawClassLabel(player.mageClass);
   if (run.dungeon) {

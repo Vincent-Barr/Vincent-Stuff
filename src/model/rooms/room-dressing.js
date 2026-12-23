@@ -230,7 +230,9 @@ function dressDungeon(dungeon, themeName, rng) {
   }
   // Caves may get shrines, up to the area's count less the ones placed by hand.
   const authoredShrines = dungeon.rooms.filter((room) => room.shrine).length;
-  const shrineCount = Math.max(0, theme.shrines - authoredShrines);
+  // fountain rooms take the place of shrines
+  const fountains = dungeon.rooms.some((room) => room.role === "fountain");
+  const shrineCount = fountains ? 0 : Math.max(0, theme.shrines - authoredShrines);
   const open = dungeon.rooms.filter((r) => r.isCave && r.lockRole === null && !r.shrine);
   const candidates = shuffled(open, rng);
   for (const room of candidates.slice(0, shrineCount)) {

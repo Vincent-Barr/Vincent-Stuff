@@ -136,6 +136,7 @@ function parseRoomTemplate(source) {
     player: null,
     chests: [],
     smallBerries: [],
+    fountains: [],
     keySpot: null,
     chestSpot: null,
     doors: [],
@@ -163,6 +164,8 @@ function parseRoomTemplate(source) {
       } else {
         if (ch === CHEST_CHAR) {
           parsed.chests.push({ col, row });
+        } else if (FOUNTAIN_CHARS[ch]) {
+          parsed.fountains.push({ col, row, drink: FOUNTAIN_CHARS[ch] });
         } else if (ch === SMALL_BERRY_CHAR) {
           parsed.smallBerries.push({ col, row });
         } else if (ch === KEY_CHAR) {

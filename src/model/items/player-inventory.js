@@ -292,6 +292,9 @@ class PlayerInventory extends Inventory {
     if (!item.canUse(target)) {
       return false;
     }
+    if (item.keptWhenUsed) {
+      return item.applyTo(target);
+    }
 
     const state = this._captureState();
     const previousHealth = target.health;

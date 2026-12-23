@@ -60,6 +60,12 @@ function itemToSave(item) {
     const { id, name, value, description } = item;
     return withUpgradesSaved(item, { kind: "armor", slot, id, name, value, description, rarity: item.rarity });
   }
+  if (item instanceof Glass) {
+    return { kind: "glass", drink: item.drink, count: item.count };
+  }
+  if (item instanceof Bomb) {
+    return { kind: "bomb" };
+  }
   if (item instanceof Consumable && Number.isFinite(item.maxStackSize)) {
     const { id, name, value, maxStackSize, healthRestore, description } = item;
     return { kind: "consumable", id, name, value, maxStackSize, healthRestore, description };
@@ -132,6 +138,10 @@ function itemFromSaveWithoutUpgrades(entry) {
         }
         return piece;
       }
+      case "glass":
+        return new Glass(entry);
+      case "bomb":
+        return new Bomb();
       case "consumable": {
         const { id, name, value, maxStackSize, healthRestore, description } = entry;
         return new Consumable({ id, name, value, maxStackSize, healthRestore, description });
@@ -230,6 +240,7 @@ function runToSave(run) {
       y: player.pos.y,
       facing: player.facing,
       activeSlot: player.activeSlot,
+      quickSlots: quickSlots(inventory).slice(),
       health: player.health,
       mageClass: player.mageClass,
       modelName: player.modelName,
@@ -375,6 +386,9 @@ function runFromSave(data, overworlds, dungeonFactory = null, finalRoom = null, 
   player.activeSlot = saved.activeSlot;
   player.inventory = inventoryFromSave(data);
   player.health = Math.min(player.maxHealth, saved.health);
+  if (Array.isArray(saved.quickSlots)) {
+    player.inventory.quickSlots = quickSlots(player.inventory).map((_, i) => saved.quickSlots[i] || null);
+  }
   run.stats = {
     roomsCleared: data.stats.roomsCleared,
     kills: data.stats.kills,

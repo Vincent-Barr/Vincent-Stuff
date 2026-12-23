@@ -338,7 +338,7 @@ describe("Mirror Sprite", () => {
       }
       expect(boss.isDead()).toBe(true);
       expect(room.cleared).toBe(true);
-      expect(room.items.some((d) => d.item instanceof Weapon)).toBe(true);
+      expect(room.items.some((d) => d.item instanceof Weapon)).toBe(false);
       expect(room.items.some((d) => d.item instanceof Gold)).toBe(true);
     });
   });

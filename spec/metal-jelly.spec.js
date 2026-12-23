@@ -180,7 +180,7 @@ describe("Metal Jelly", () => {
     const room = new TemplateRoom(0, 0, parseRoomTemplate(template));
     room.spawnEnemies();
     expect(room.enemies.filter((enemy) => enemy.typeName === "MetalJelly").length).toBe(3);
-    expect(DUNGEON_DEFINITIONS.map((dungeon) => dungeon.rooms.includes("metal-yard")))
+    expect(BASE_DUNGEONS.map((dungeon) => dungeon.rooms.includes("metal-yard")))
       .toEqual([false, false, true]);
   });
 

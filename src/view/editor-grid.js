@@ -22,28 +22,7 @@ function drawEditorGrid(session, grid, pointer) {
         grid.y + (d.row + 0.25) * grid.cell, grid.cell / 2, 255);
     }
   }
-  // an enemy route, in the order its pathing enemy walks it
-  stroke(PALETTE.frost);
-  strokeWeight(2);
-  for (const route of editor.validPatrols()) {
-    for (let i = 1; i < route.length; i++) {
-      line(grid.x + (route[i - 1].col + 0.5) * grid.cell, grid.y + (route[i - 1].row + 0.5) * grid.cell,
-        grid.x + (route[i].col + 0.5) * grid.cell, grid.y + (route[i].row + 0.5) * grid.cell);
-    }
-    noStroke();
-    textAlign(CENTER, CENTER);
-    textSize(Math.max(8, Math.floor(grid.cell * 0.35)));
-    route.forEach((stop, i) => {
-      const x = grid.x + (stop.col + 0.5) * grid.cell;
-      const y = grid.y + (stop.row + 0.5) * grid.cell;
-      fill(...PALETTE.black, 190);
-      ellipse(x, y, grid.cell * 0.52, grid.cell * 0.52);
-      fill(PALETTE.frost);
-      text(String(i + 1), x, y);
-    });
-    stroke(PALETTE.frost);
-    strokeWeight(2);
-  }
+  drawEditorRoutes(session, grid, pointer);
   if (session.pathStart !== null) {
     noFill();
     stroke(PALETTE.highlight);
@@ -224,3 +203,61 @@ function drawEditorTooltip(session, layout, pointer) {
 }
 
 // ---- the screens
+
+const EDITOR_ROUTE_COLORS = ["sky", "pink", "green", "orange", "violet"];
+
+// Each route has its own color. Only the one being drawn or pointed at shows its stop numbers.
+function drawEditorRoutes(session, grid, pointer) {
+  const at = (stop) => [grid.x + (stop.col + 0.5) * grid.cell, grid.y + (stop.row + 0.5) * grid.cell];
+  const col = Math.floor((pointer.x - grid.x) / grid.cell);
+  const row = Math.floor((pointer.y - grid.y) / grid.cell);
+  const focus = session.pathStart || { col, row };
+  push();
+  session.editor.validPatrols().forEach((route, n) => {
+    const active = route[0].col === focus.col && route[0].row === focus.row;
+    const color = PALETTE[EDITOR_ROUTE_COLORS[n % EDITOR_ROUTE_COLORS.length]];
+    if (session.pathsHidden && !active) {
+      noStroke();
+      fill(...color);
+      ellipse(at(route[0])[0] + grid.cell * 0.3, at(route[0])[1] - grid.cell * 0.3, grid.cell * 0.22);
+      return;
+    }
+    stroke(...color, active ? 255 : 120);
+    strokeWeight(active ? 4 : 2);
+    for (let i = 1; i < route.length; i++) {
+      line(...at(route[i - 1]), ...at(route[i]));
+    }
+    noStroke();
+    textAlign(CENTER, CENTER);
+    textSize(Math.max(8, Math.floor(grid.cell * 0.35)));
+    route.slice(1).forEach((stop, i) => {
+      fill(...color, active ? 255 : 150);
+      ellipse(...at(stop), grid.cell * (active ? 0.52 : 0.2));
+      if (active) {
+        fill(PALETTE.black);
+        text(String(i + 2), ...at(stop));
+      }
+    });
+  });
+  pop();
+}
+
+// The held enemy's bubble menu.
+function drawEditorMenu(session, grid, pointer) {
+  if (session.menu === null) {
+    return;
+  }
+  const menu = session.menuLayout(grid);
+  push();
+  stroke(PALETTE.highlight);
+  strokeWeight(3);
+  fill(PALETTE.night);
+  rect(menu.x, menu.y, menu.w, menu.h, 14);
+  pop();
+  for (const button of menu.buttons) {
+    drawEditorButton(button, pointer);
+    if (button.char) {
+      drawEditorIcon(button.char, button.x + 6, button.y + 4, EDITOR_ICON_SIZE);
+    }
+  }
+}

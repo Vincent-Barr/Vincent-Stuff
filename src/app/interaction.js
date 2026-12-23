@@ -44,6 +44,10 @@ function interact() {
     activeDialogue.start(npc);
     return true;
   }
+  if (useFountain(run.player, run.room)) {
+    gameAudio.playSfx("menu");
+    return true;
+  }
   if (useShrine(run.player, run.room)) {
     gameAudio.playSfx("chest");
     return true;

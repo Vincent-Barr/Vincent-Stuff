@@ -221,19 +221,6 @@ function dropMoneyFor(enemy, room, rng = Math.random) {
   return tossMoney(pieces, center.x, center.y, rng, startHeight);
 }
 
-// The weapon a dead elite or boss drops, as a list for room.items. Enemies without a lootTable,
-// and enemies that fell into a pit, drop none. Pass the room to keep the drop inside its walls.
-function dropGearFor(enemy, depth, rng = Math.random, room = null) {
-  const table = LOOT_TABLES[enemy.type.lootTable];
-  if (!table || enemy.fell) {
-    return [];
-  }
-  const center = dropPoint(enemy, room);
-  const weapon = generateWeapon(rng, { depth, source: table.source });
-  const half = ITEM_DROP_SIZE / 2;
-  return [makeChoiceDrop(center.x - half, center.y - half, weapon)];
-}
-
 // The regular heart berry a boss leaves behind. Each kind of boss gives its berry only once for the whole
 // save: the profile remembers, and a boss whose berry was found leaves nothing. [] for anything else.
 function dropHeartBerryFor(enemy, room, profile) {

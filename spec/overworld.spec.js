@@ -968,10 +968,10 @@ describe("the three overworlds", function () {
     }
   });
 
-  it("each have one dungeon entrance, some NPCs and some houses to enter", function () {
-    for (const template of OVERWORLD_TEMPLATES) {
+  it("have one dungeon entrance per dungeon of their level, some NPCs and some houses to enter", function () {
+    for (const [level, template] of OVERWORLD_TEMPLATES.entries()) {
       const parsed = parseOverworldTemplate(template);
-      expect(parsed.entrances.length).toBe(1);
+      expect(parsed.entrances.length).toBe(dungeonsForLevel(level).length);
       expect(template.npcs.length).toBeGreaterThanOrEqual(3);
       expect(template.houses.length).toBeGreaterThanOrEqual(2);
     }
@@ -1033,7 +1033,8 @@ describe("the three overworlds", function () {
 
 describe("the three dungeons", function () {
   it("are defined by good definitions", function () {
-    expect(DUNGEON_DEFINITIONS.length).toBe(OVERWORLD_TEMPLATES.length); // one dungeon per overworld
+    expect([0, 1, 2].map((level) => dungeonsForLevel(level).length)).toEqual([1, 3, 3]);
+    DUNGEON_DEFINITIONS.forEach((d, i) => expect(dungeonsForLevel(d.level)).toContain(i));
     expect(validateDungeonDefinitions()).toEqual([]);
   });
 
@@ -1055,11 +1056,11 @@ describe("the three dungeons", function () {
       DUNGEON_DEFINITIONS.forEach((definition, stage) => {
         for (let seed = 1; seed <= 25; seed++) {
           const dungeon = generateDungeonFor(stage, { seed, screenX: 320, screenY: 160 });
-          expect(dungeon.stage).toBe(stage);
+          expect(dungeon.stage).toBe(definition.level);
           expect(dungeon.name).toBe(definition.name);
-          expect(dungeon.rooms.length).toBe(definition.roomCount);
+          expect(dungeon.rooms.filter((r) => r.role !== "secret" && r.role !== "fountain").length).toBe(definition.roomCount);
           for (const room of dungeon.rooms) {
-            if (!room.isCave) {
+            if (!room.isCave && !["secret", "fountain"].includes(room.role)) {
               expect(definition.rooms).toContain(room.template.name); // caves are made fresh
             }
             expect(room.healthScale).toBe(definition.healthScale);
@@ -1082,11 +1083,11 @@ describe("the three dungeons", function () {
     it("refuses a dungeon that does not exist", function () {
       let message = "";
       try {
-        generateDungeonFor(3);
+        generateDungeonFor(DUNGEON_DEFINITIONS.length);
       } catch (e) {
         message = e.message;
       }
-      expect(message).toContain("no dungeon number 4");
+      expect(message).toContain("no dungeon number 8");
     });
 
     it("gives later dungeons enemies with more health, boss included", function () {

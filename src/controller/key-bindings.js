@@ -18,7 +18,10 @@ const KEY_PRESETS = Object.freeze({
     switchWeapon: [81], // Q
     skill: [69], // E, uses the equipped skill
     switchSkill: [82], // R, moves on to the next skill the player knows. Not Shift: that strafes here
-    jump: [32] // Space
+    jump: [32], // Space
+    item1: [49],
+    item2: [50],
+    item3: [51]
   }),
   twinStick: Object.freeze({
     moveUp: [87],
@@ -35,13 +38,16 @@ const KEY_PRESETS = Object.freeze({
     switchWeapon: [81], // Q
     skill: [69], // E
     switchSkill: [16], // Shift, which nothing else uses in this preset
-    jump: [32] // Space
+    jump: [32], // Space
+    item1: [49],
+    item2: [50],
+    item3: [51]
   })
 });
 
 // How a key that is not a letter is named in a prompt.
 const KEY_NAMES = Object.freeze({
-  9: "Tab", 13: "Enter", 16: "Shift", 27: "Esc", 32: "Space",
+  49: "1", 50: "2", 51: "3", 9: "Tab", 13: "Enter", 16: "Shift", 27: "Esc", 32: "Space",
   37: "Left", 38: "Up", 39: "Right", 40: "Down"
 });
 

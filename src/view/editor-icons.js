@@ -58,6 +58,14 @@ function drawEditorIcon(char, x, y, size) {
   const item = editorPaletteItem(char);
   if (item && item.decor) {
     drawEditorDecor(item.decor, x, y, size);
+  } else if (FOUNTAIN_CHARS[char]) {
+    push();
+    noStroke();
+    fill("#9ca3af");
+    ellipse(x + size / 2, y + size * 0.65, size * 0.9, size * 0.5);
+    fill(FOUNTAIN_COLORS[FOUNTAIN_CHARS[char]]);
+    ellipse(x + size / 2, y + size * 0.55, size * 0.65, size * 0.35);
+    pop();
   } else if (char === "b" || char === "q") {
     image(editorIconProp(char), x, y, size, size);
   } else if (char === "^" || char === "!") {

@@ -25,6 +25,9 @@ class TemplateRoom extends Room {
       col, row, kind: type,
       dx: ((col * 7 + row * 3) % 10) / 10, dy: ((col * 3 + row * 7) % 10) / 10, flip: (col + row) % 2 === 1
     }));
+    this.fountains = (template.fountains || []).map(({ col, row, drink }) => ({
+      drink, x: x + (col + 0.5) * this.tileSize, y: y + (row + 0.5) * this.tileSize
+    }));
     this.spawned = false;
     this.berriesPlaced = false;
     this.tileGrid = [];

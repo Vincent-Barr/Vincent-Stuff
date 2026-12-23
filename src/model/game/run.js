@@ -191,7 +191,9 @@ class Run {
       if (typeof this.dungeonFactory !== "function") {
         return false;
       }
-      dungeon = this.dungeonFactory(entrance, this.overworld, this.dungeonSeeds[this.stage]);
+      dungeon = this.dungeonFactory(entrance, this.overworld, // each entrance of an overworld gets a seed of its own, made from the overworld's
+        (this.dungeonSeeds[this.stage] + 1009 * Math.max(0, entrancesLeftToRight(this.overworld)
+          .findIndex((e) => e.id === entrance.id))) % 4294967296);
       this.dungeons.set(key, dungeon);
     }
     this.overworldReturn = this.overworld.getEntranceLanding(entrance);
@@ -567,7 +569,6 @@ class Run {
       }
       room.items.push(...dropMoneyFor(enemy, room)); // coins, ingots and gems for the kill
       player.gainXp(xpForEnemy(enemy)); // experience goes straight to the player
-      room.items.push(...dropGearFor(enemy, this.stage + 1, Math.random, room)); // elites and bosses
       room.items.push(...dropHeartBerryFor(enemy, room, player.profile)); // a boss's heart berry, once
     }
     const inFinalRoom = this.inFinalRoom();
@@ -590,6 +591,7 @@ class Run {
       this.wasInVictoryPortal = inPortal;
       this.winFrames++;
     }
+    updateBombs(this);
     if (!room.cleared && room.enemies.every((e) => e.isDead())) {
       room.onClear(); // opens the doors
       if (dead.length > 0) {

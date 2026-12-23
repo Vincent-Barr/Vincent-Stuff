@@ -9,6 +9,21 @@
 
 // { what it is, how to use it } for everything that is not an enemy, by its character.
 const EDITOR_ITEM_HELP = Object.freeze({
+  j: {
+    title: "Juice fountain",
+    what: "A fountain that fills the glass with Heart Berry Juice. It blocks nothing.",
+    use: "Goes on floor. Press the interact key beside it in the game."
+  },
+  y: {
+    title: "Fury fountain",
+    what: "A fountain that fills the glass with Fury. It blocks nothing.",
+    use: "Goes on floor. Press the interact key beside it in the game."
+  },
+  z: {
+    title: "Swift fountain",
+    what: "A fountain that fills the glass with Swiftness. It blocks nothing.",
+    use: "Goes on floor. Press the interact key beside it in the game."
+  },
   "#": {
     title: "Wall",
     what: "A solid wall. Nothing walks through it.",
@@ -134,7 +149,7 @@ const EDITOR_ENEMY_HELP = Object.freeze({
   },
   K: {
     what: "A big armored knight that bounces toward the player through walls and stabs when close. Hits never shove it.",
-    use: "Keep a 3x3 tile area around it clear. It drops a weapon."
+    use: "Keep a 3x3 tile area around it clear. It is worth extra gold."
   },
   r: {
     what: "Riley, our CS professor, an easter egg. He paces slowly with his calculator, keeps his distance and fires two math and computer science symbols at a time: integrals, sigmas, curly braces, O(n) and more.",
@@ -146,11 +161,11 @@ const EDITOR_ENEMY_HELP = Object.freeze({
   },
   D: {
     what: "The boss. It stomps toward the player, fires bolts, and sometimes flies above the player to slam down. Below half health it speeds up and fires a spread of three, then a spread of two. Hits never shove it.",
-    use: "For boss rooms. Keep a 5x5 tile area around it clear. It drops a weapon."
+    use: "For boss rooms. Keep a 5x5 tile area around it clear. It is worth extra gold."
   },
   g: {
     what: "A fast flying boss with a body of segments. It has no shots: it weaves at the player and rams. Cut its segments off one by one, since its head takes only a quarter of each hit while any are left. Below half health it lunges in straight lines. Hits never shove it.",
-    use: "For boss rooms. It flies, so pits do not stop it. Keep a 5x5 tile area around it clear. It drops a weapon."
+    use: "For boss rooms. It flies, so pits do not stop it. Keep a 5x5 tile area around it clear. It is worth extra gold."
   },
   u: {
     what: "Walks at the player. When beaten it collapses into a pile of bandages and gets up again after a while; only a sword blow on the pile kills it.",
@@ -210,7 +225,7 @@ const EDITOR_ENEMY_HELP = Object.freeze({
   },
   G: {
     what: "A big wizard that marks the spot where the player is standing and calls lightning down on it a moment later.",
-    use: "Keep a 3x3 tile area around it clear. It drops a weapon."
+    use: "Keep a 3x3 tile area around it clear. It is worth extra gold."
   },
   s: {
     what: "A boss mirror. Nothing hurts it but its own slow orbs, which a sword swing sends back.",
@@ -315,6 +330,8 @@ function editorWidgetHelp(id) {
     "role:start": ["Start room", "The first room of a dungeon. It needs one player start (@) and one way out to the overworld (=)."],
     "role:normal": ["Normal room", "Any room between the start and the boss. It needs at least one door."],
     "role:boss": ["Boss room", "The last room of a dungeon. It needs a next-area door (>), which stays shut until the room is cleared."],
+    "role:secret": ["Secret room", "A hidden room. A dungeon builds one against walls that could have been doors, and a bomb opens the way in. It needs at least one door, best on all four walls."],
+    "role:fountain": ["Fountain room", "A room with a fountain that fills the glass. A dungeon builds in one of them."],
     "role:key": ["Key room", "A room that holds a key (k). A dungeon builds in one key room for each of its locked chests, and leaves each chest's key in a different one. It needs at least one door, and enemies guarding the key make it a challenge."],
     "role:chest": ["Chest room", "A room that holds a locked chest ($). A dungeon builds in one chest room for each of its locked chests: one in dungeon 1, two in dungeon 2 and three in dungeon 3. It needs at least one door."],
     "cols-": ["Narrower", "One tile narrower, down to 8. Tiles and doors keep their place counted from the top left."],
@@ -331,6 +348,7 @@ function editorWidgetHelp(id) {
     clear: ["Clear", "Empty the room down to bare floor. The doors and the pieces its kind needs stay. You can undo it."],
     library: ["Library", "Open a room you saved, or copy one of the game's rooms to change. The game's own rooms are never changed."],
     new: ["New", "Start a new empty room. If this one has unsaved changes it asks you to press again first."],
+    paths: ["Paths", "Hide or show enemy paths (V). A dot marks an enemy that has a hidden path. The path you are drawing always shows."],
     "test-loadout": ["Test Loadout", "Choose the class, starting weapon and skills used for this room's throwaway Play Test. These choices do not change your saved profile or run."],
     "test-loadout-close": ["Close", "Close the test loadout panel and return to the room editor."],
     "test-all-skills": ["All skills", "Give every skill to the throwaway Play Test player. Turn this off for a plain player with only the dash skill."],
@@ -352,10 +370,11 @@ function editorWidgetHelp(id) {
     }
   }
   if (id.startsWith("stage:")) {
-    const definition = DUNGEON_DEFINITIONS[Number(id.slice(6))];
+    const level = Number(id.slice(6));
+    const names = dungeonsForLevel(level).map((n) => DUNGEON_DEFINITIONS[n].name).join(", ");
     return {
-      title: "Use in " + definition.name,
-      text: "Let " + definition.name + " pick this room when it builds a run. A room with problems is never used, whatever is ticked."
+      title: "Use in level " + (level + 1),
+      text: "Let the dungeons of level " + (level + 1) + " (" + names + ") pick this room. A room with problems is never used, whatever is ticked."
     };
   }
   if (id.startsWith("test-class:")) {

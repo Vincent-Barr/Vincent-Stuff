@@ -1,12 +1,13 @@
-// The three dungeons of the game: which rooms each one is built from, how many rooms it has, how
+// The dungeons of the game, in three levels of one, three and three: which rooms each one is built from, how many rooms it has, how
 // tough its enemies are and how its tiles are tinted. The rooms themselves are in
-// room-templates.js, and a dungeon is made fresh (and randomly) every run; the overworld
-// entrances lead to these in order (the first overworld to the first dungeon, and so on).
+// room-templates.js, and a dungeon is made fresh (and randomly) every run. The entrances of an
+// overworld lead to the dungeons of its level, left to right in the order of dungeonsForLevel.
 // No p5 drawing calls, so Jasmine can test it without a canvas.
 // Load after dungeon-generator.js (and so after room-templates.js).
 //
 // Fields:
-//   name         shown nowhere yet, but handy in specs and logs
+//   name         shown over the dungeon's entrance
+//   level        0, 1 or 2: which overworld it is entered from
 //   roomCount    how many rooms, counting the start and boss rooms
 //   enemyDensity fraction of each room's enemies that spawn (0 to 1; boss-type enemies always do)
 //   healthScale  enemies spawn with this many times their normal health
@@ -52,9 +53,15 @@ const STAGE_3_ROOMS = Object.freeze([
   "chest-moat", "metal-peeper", "embalming-hall", "tomb-crossfire"
 ]);
 
-const DUNGEON_DEFINITIONS = Object.freeze([
+const LEVEL_COUNT = 3;
+const FOUNTAIN_ROOMS = Object.freeze(["fountain-heart", "fountain-fury", "fountain-swift"]);
+const SECRET_ROOMS = Object.freeze(["secret-berry-nook", "secret-berry-vault", "secret-berry-cache", "secret-berry-den"]);
+
+// The first three keep the places they had when there were only three dungeons.
+const BASE_DUNGEONS = [
   {
     name: "Mossy Cellars",
+    level: 0,
     roomCount: 10,
     healthScale: 1,
     enemyDensity: 0.7,
@@ -74,6 +81,7 @@ const DUNGEON_DEFINITIONS = Object.freeze([
   },
   {
     name: "Sunken Crypt",
+    level: 1,
     roomCount: 13,
     healthScale: 1.25,
     enemyDensity: 0.8,
@@ -92,6 +100,7 @@ const DUNGEON_DEFINITIONS = Object.freeze([
   },
   {
     name: "Ember Vault",
+    level: 2,
     bossPool: [
       { type: "DemonKnight", rooms: ["boss-demon", "boss-pits", "boss-court"] },
       { type: "BrassWidow", rooms: ["boss-brass-widow"] },
@@ -108,27 +117,48 @@ const DUNGEON_DEFINITIONS = Object.freeze([
     caveEnemies: "JBSZTPYE",
     rooms: [...STAGE_3_ROOMS, "boss-demon", "boss-pits", "boss-court", "boss-brass-widow", "mirror-hall"], // Enemies: every room, including the turret and killing rooms
   }
+];
+
+// Placeholders until each has rooms and enemies of its own: the same rooms and bosses as the dungeon
+// already at their level, with a different look.
+const DUNGEON_DEFINITIONS = Object.freeze([
+  ...BASE_DUNGEONS,
+  { ...BASE_DUNGEONS[1], name: "Plant Dungeon", theme: "mossy", tileTint: [160, 235, 140] },
+  { ...BASE_DUNGEONS[1], name: "Plasma Dungeon", tileTint: [210, 155, 255] },
+  { ...BASE_DUNGEONS[2], name: "Mind Dungeon", theme: "crypt", tileTint: [255, 165, 230] },
+  { ...BASE_DUNGEONS[2], name: "Ice Dungeon", theme: "crypt", tileTint: [195, 240, 255] }
 ]);
+
+// The entrances of each level's overworld, left to right, by place in DUNGEON_DEFINITIONS:
+// level 1 is Plant, Plasma, Water (the Sunken Crypt); level 2 is Fire (the Ember Vault), Mind, Ice.
+const LEVEL_DUNGEONS = Object.freeze([[0], [3, 4, 1], [2, 5, 6]].map((list) => Object.freeze(list)));
+
+function dungeonsForLevel(level) {
+  return LEVEL_DUNGEONS[level] || [];
+}
 
 // The room templates a dungeon is built from, in room-templates.js order.
 function templatesForDungeon(definition, templates = ROOM_TEMPLATES) {
-  return templates.filter((t) => definition.rooms.includes(t.name));
+  return templates.filter((t) => definition.rooms.includes(t.name) || SECRET_ROOMS.includes(t.name)
+    || FOUNTAIN_ROOMS.includes(t.name));
 }
 
-// Makes the dungeon for stage 0, 1 or 2 (the first, second or third). options are the ones for
+// Makes the dungeon at a place in DUNGEON_DEFINITIONS. options are the ones for
 // generateDungeon (seed, screenX, screenY and so on); the roomCount, templates, healthScale and
 // tileTint come from the dungeon's definition, and so do its locked chests and the keys for them
 // (see stockDungeonLocks). options.extraTemplates is a list of rooms to use as well as the
 // definition's (the rooms made in the room editor, see custom-rooms.js). The result also says which
-// dungeon it is: dungeon.stage (0, 1 or 2) and dungeon.name.
-function generateDungeonFor(stage, options = {}) {
-  const definition = DUNGEON_DEFINITIONS[stage];
+// dungeon it is: dungeon.index, dungeon.stage (its level: 0, 1 or 2) and dungeon.name.
+function generateDungeonFor(index, options = {}) {
+  const definition = DUNGEON_DEFINITIONS[index];
   if (!definition) {
-    throw new Error("There is no dungeon number " + (stage + 1) + " (there are " + DUNGEON_DEFINITIONS.length + ")");
+    throw new Error("There is no dungeon number " + (index + 1) + " (there are " + DUNGEON_DEFINITIONS.length + ")");
   }
   const dungeon = generateDungeon({
     ...options,
     roomCount: definition.roomCount,
+    secretRooms: 1, // these two are on top of roomCount
+    fountainRooms: 1,
     lockedRooms: (definition.lockedChests || []).length,
     templates: [...templatesForDungeon(definition), ...(options.extraTemplates || [])],
     bossPool: options.bossPool || definition.bossPool,
@@ -139,7 +169,8 @@ function generateDungeonFor(stage, options = {}) {
     maxCaves: definition.maxCaves,
     caveEnemies: definition.caveEnemies
   });
-  dungeon.stage = stage;
+  dungeon.index = index;
+  dungeon.stage = definition.level;
   dungeon.name = definition.name;
   stockDungeonLocks(dungeon, definition.lockedChests || []);
   // after the locks, so their chests stay clear
@@ -162,6 +193,9 @@ function validateDungeonDefinitions(definitions = DUNGEON_DEFINITIONS, templates
       bad("the name is used by another dungeon too");
     } else {
       names.add(d.name);
+    }
+    if (!d || !Number.isInteger(d.level) || d.level < 0 || d.level >= LEVEL_COUNT) {
+      bad("level must be a whole number from 0 to " + (LEVEL_COUNT - 1));
     }
     if (!Number.isInteger(d.roomCount) || d.roomCount < 4) {
       bad("roomCount must be a whole number of at least 4");

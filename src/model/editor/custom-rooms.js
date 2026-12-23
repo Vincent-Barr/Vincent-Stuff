@@ -123,7 +123,7 @@ function loadCustomRooms(storage) {
     }
     const entry = customRoomTemplate(saved);
     migrateLockedChests(entry);
-    entry.stages = DUNGEON_DEFINITIONS.map((_, i) => Array.isArray(saved.stages) && saved.stages[i] === true);
+    entry.stages = Array.from({ length: LEVEL_COUNT }, (_, i) => Array.isArray(saved.stages) && saved.stages[i] === true);
     rooms.push(entry);
   }
   return rooms;
@@ -170,7 +170,8 @@ function usableCustomTemplates(rooms, stage, builtIns = ROOM_TEMPLATES) {
 function roomExportText(entry) {
   const lines = ["  {", "    name: " + JSON.stringify(entry.name) + ",", "    role: " + JSON.stringify(entry.role) + ","];
   const stages = entry.stages || [];
-  const wanted = DUNGEON_DEFINITIONS.map((d, i) => stages[i] === true ? "dungeon " + (i + 1) + " (" + d.name + ")" : null)
+  const wanted = Array.from({ length: LEVEL_COUNT }, (_, i) => stages[i] === true
+    ? "level " + (i + 1) + " (" + dungeonsForLevel(i).map((n) => DUNGEON_DEFINITIONS[n].name).join(", ") + ")" : null)
     .filter((label) => label !== null);
   lines.push("    // " + (wanted.length > 0
     ? "Also add " + JSON.stringify(entry.name) + " to the rooms of " + wanted.join(", ") + " in dungeon-definitions.js."

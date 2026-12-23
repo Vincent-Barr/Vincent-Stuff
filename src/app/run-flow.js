@@ -4,23 +4,24 @@
 // The dungeon for a stage, built with the rooms saved from the room editor that are switched on for
 // it (see custom-rooms.js). If anything goes wrong with those rooms the dungeon is built without
 // them, so a room made in the editor can never stop a run.
-function generateDungeonWithCustomRooms(stage, seed) {
+function generateDungeonWithCustomRooms(index, seed) {
   const options = { screenX: ROOM_X, screenY: ROOM_Y, seed };
   try {
-    const extraTemplates = usableCustomTemplates(loadCustomRooms(getBrowserStorage()), stage);
-    return generateDungeonFor(stage, { ...options, extraTemplates });
+    const extraTemplates = usableCustomTemplates(loadCustomRooms(getBrowserStorage()),
+      DUNGEON_DEFINITIONS[index].level);
+    return generateDungeonFor(index, { ...options, extraTemplates });
   } catch (error) {
     console.warn("The rooms from the room editor were left out of the dungeon:", error.message);
-    return generateDungeonFor(stage, options);
+    return generateDungeonFor(index, options);
   }
 }
 
-// Makes the dungeon for the overworld the player is entering it from (the first overworld has the
-// first dungeon, and so on). The run calls this the first time the
+// Makes the dungeon behind the entrance the player is walking into. The run calls this the first time the
 // player walks onto the dungeon entrance in an overworld.
 function makeDungeon(entrance, fromOverworld, seed) {
   releaseRoomGraphics(overworlds); // the last dungeon's pictures go, the overworlds' stay
-  const dungeon = generateDungeonWithCustomRooms(fromOverworld.index, seed);
+  const position = entrancesLeftToRight(fromOverworld).findIndex((e) => e.id === entrance.id);
+  const dungeon = generateDungeonWithCustomRooms(dungeonsForLevel(fromOverworld.index)[position], seed);
   console.log(dungeon.name + " seed:", dungeon.seed); // pass this as seed to replay a dungeon
   dungeon.start.items = []; // nothing lies in the starting room
   clearDyingEnemies();
@@ -44,6 +45,10 @@ function startRun() {
     null, game.selectedClass, game.selectedModel, game.appearance, overworlds, makeDungeon, makeFinalRoom(),
     game.profile, bankedGold
   );
+  run.player.inventory.add(new Bomb(), BOMB_STARTING_COUNT);
+  run.player.inventory.add(new Glass());
+  equipQuickSlot(run.player.inventory, 0, new Bomb());
+  equipQuickSlot(run.player.inventory, 1, new Glass());
   resetRunScreens();
 }
 
@@ -66,7 +71,7 @@ function continueGame() {
 // The room after the last dungeon's boss.
 function makeFinalRoom() {
   const finalRoom = new FinalRoom(ROOM_X, ROOM_Y);
-  finalRoom.tileTint = DUNGEON_DEFINITIONS[DUNGEON_DEFINITIONS.length - 1].tileTint;
+  finalRoom.tileTint = DUNGEON_DEFINITIONS[2].tileTint;
   return finalRoom;
 }
 

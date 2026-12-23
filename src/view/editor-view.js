@@ -55,6 +55,10 @@ function drawEditorScreen(session, pointer) {
     text("unsaved changes", 1268, 28);
   }
 
+  noStroke();
+  fill(PALETTE.night);
+  rect(6, 58, 172, 610, 12);
+  rect(1048, 58, 228, 642, 12);
   drawEditorGrid(session, layout.grid, pointer);
   drawEditorWidgets(layout, pointer);
   drawEditorProblems(session, 1056, 470, 212);
@@ -68,14 +72,15 @@ function drawEditorScreen(session, pointer) {
   } else if (session.pathMode) {
     fill(PALETTE.hint);
     textSize(15);
-    text("Enemy path: click walkable tiles in order. Click another pathing enemy to switch; right-click one to clear. Esc: finish.",
+    text("Drawing a path: click tiles in order   Backspace: remove last stop   Enter or click the last stop: finish",
       612, 688);
   } else {
     fill(PALETTE.hint);
     textSize(15);
-    text("Click or drag to paint   Click a pathing enemy to draw its path   Right-click or E: erase   Ctrl+Z / Ctrl+Y: undo, redo   Ctrl+S: save   Esc: back",
+    text("Click or drag to paint   Hold an enemy: variants and path   V: hide paths   Right-click or E: erase   Ctrl+Z / Ctrl+Y: undo, redo   Ctrl+S: save   Esc: back",
       612, 688);
   }
+  drawEditorMenu(session, layout.grid, pointer);
   drawEditorTooltip(session, layout, pointer);
   pop();
 }

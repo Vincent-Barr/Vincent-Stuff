@@ -122,6 +122,7 @@ function drawBarrelTile(g, dx, dy, type) {
 
 // The traps, the shrine and the torches of a dressed room.
 function drawRoomFeatures(room, includeStanding = true) {
+  drawFountains(room);
   if (!room.area && room.traps.length === 0 && !room.shrine && room.torches.length === 0) {
     return;
   }
@@ -269,4 +270,24 @@ function drawShrineBuff(player) {
   textAlign(LEFT, CENTER);
   text(kind.buff + " " + Math.ceil(player.shrineBuff.frames / 60) + "s", 20, 96);
   pop();
+}
+
+// A basin of the drink's color, with its name under it.
+const FOUNTAIN_COLORS = Object.freeze({ heart: "#ef4444", fury: "#f97316", swift: "#38bdf8" });
+
+function drawFountains(room) {
+  for (const fountain of room.fountains || []) {
+    push();
+    noStroke();
+    fill("#9ca3af");
+    ellipse(fountain.x, fountain.y + 4, 30, 18);
+    fill(FOUNTAIN_COLORS[fountain.drink]);
+    ellipse(fountain.x, fountain.y + 2, 22, 11);
+    ellipse(fountain.x, fountain.y - 7, 6, 10);
+    fill(255);
+    textAlign(CENTER, TOP);
+    textSize(8);
+    text(DRINKS[fountain.drink].label, fountain.x, fountain.y + 15);
+    pop();
+  }
 }

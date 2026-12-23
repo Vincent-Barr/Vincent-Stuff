@@ -236,7 +236,7 @@ function placeKeys(dungeon, rng) {
         drops.push(addKeyAtSpot(keyRoom, chest.lockColor));
         continue;
       }
-      const usable = dungeon.rooms.filter((r) => r.role !== "boss");
+      const usable = dungeon.rooms.filter((r) => r.role !== "boss" && r.role !== "secret"); // a key is never hidden
       const others = usable.filter((r) => r !== chestRoom && r.lockRole !== "vault");
       const keyRooms = dungeon.rooms.filter((r) => r.lockRole === "key");
       // The best choice first: a free ordinary room (its enemies guard the key), then a key room

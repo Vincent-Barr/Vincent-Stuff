@@ -274,6 +274,54 @@ class LayoutAttempt {
     return farthestFirst.some((a) => this.attach(a, bossRooms, "boss"));
   }
 
+  // Hangs a fountain room off any room with a free door, with a random stream of its own.
+  addFountainRoom(rng) {
+    const layoutRng = this.rng;
+    this.rng = rng;
+    const pool = this.pools.library.filter((t) => t.role === "fountain");
+    shuffled(this.placed.filter((p) => p.role !== "boss"), rng).some((a) => this.attach(a, pool, "fountain"));
+    this.rng = layoutRng;
+  }
+
+  // Hangs a secret room where it backs onto as many spots that could have been doors as possible.
+  // Its links are hidden: walls until bombed. It draws from a random stream of its own, so it does
+  // not change the rest of the layout.
+  addSecretRoom(rng) {
+    const neighbors = this.placed.filter((p) => p.role !== "boss" && p.role !== "secret");
+    let best = null;
+    for (const tb of shuffled(this.pools.library.filter((t) => t.role === "secret"), rng)) {
+      for (const a of shuffled(neighbors, rng)) {
+        for (const da of this.openDoors(a)) {
+          for (const db of tb.doors.filter((d) => d.side === SIDES[da.side].opposite)) {
+            const spot = { template: tb, ...originAcross(a, da, tb, db) };
+            if (this.placed.some((p) => boxesOverlap(p, spot))) {
+              continue;
+            }
+            const meets = [];
+            for (const other of neighbors) {
+              for (const od of this.openDoors(other)) {
+                const sd = tb.doors.find((d) => doorsMeet(other, od, spot, d));
+                if (sd) meets.push({ other, od, sd });
+              }
+            }
+            if (best === null || meets.length > best.meets.length) {
+              best = { spot, meets };
+            }
+          }
+        }
+      }
+    }
+    if (best === null) {
+      return;
+    }
+    const secret = this.place(best.spot.template, best.spot.wx, best.spot.wy, "secret");
+    for (const { other, od, sd } of best.meets) {
+      this.connect(other, od, secret, sd);
+      other.links[other.links.length - 1].hidden = true;
+      secret.links[secret.links.length - 1].hidden = true;
+    }
+  }
+
   // Opens extra doors wherever two rooms touch with doors straight across. The boss room keeps just
   // the one door it was placed on.
   openLoops() {
@@ -309,7 +357,12 @@ function buildRooms(layout, { screenX, screenY, healthScale, enemyDensity, tileT
   });
   for (const p of layout) {
     for (const link of p.links) {
-      rooms[p.id].openDoor(p.template.doors[link.doorIndex], link.toId, link.toDoor);
+      const door = p.template.doors[link.doorIndex];
+      if (link.hidden) {
+        rooms[p.id].hiddenDoors = (rooms[p.id].hiddenDoors || []).concat({ door, toId: link.toId, toDoor: link.toDoor });
+      } else {
+        rooms[p.id].openDoor(door, link.toId, link.toDoor);
+      }
     }
   }
   return rooms;
@@ -349,7 +402,9 @@ function generateDungeon(options = {}) {
     caveChance = 0,
     maxCaves = 1,
     caveEnemies = "JZSB",
-    bossPool = null
+    bossPool = null,
+    secretRooms = 0,
+    fountainRooms = 0
   } = options;
 
   const problems = validateRoomTemplates(templates);
@@ -363,14 +418,25 @@ function generateDungeon(options = {}) {
   const layoutOptions = { roomCount, branchiness, loopChance, lockedRooms, caveChance, maxCaves, caveEnemies };
 
   let layout = null;
+  let built = null;
   for (let attempt = 0; attempt < 200 && layout === null; attempt++) {
-    layout = new LayoutAttempt(library, pools, rng, layoutOptions).run();
+    built = new LayoutAttempt(library, pools, rng, layoutOptions);
+    layout = built.run();
   }
   if (layout === null) {
     throw new Error(
       "Could not fit " + roomCount + " rooms together. Try fewer rooms, or add rooms with " +
       "doors on more walls."
     );
+  }
+
+  const fountainRng = createRng(seed ^ 0xf0017);
+  for (let i = 0; i < fountainRooms; i++) {
+    built.addFountainRoom(fountainRng);
+  }
+  const secretRng = createRng(seed ^ 0x5ec2e7);
+  for (let i = 0; i < secretRooms; i++) {
+    built.addSecretRoom(secretRng);
   }
 
   const rooms = buildRooms(layout, { screenX, screenY, healthScale, enemyDensity, tileTint });

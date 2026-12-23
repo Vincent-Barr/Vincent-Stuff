@@ -20,6 +20,9 @@ const ROOM_CHARS = Object.freeze({
   ">": TILE.DOOR_CLOSED,
   C: TILE.FLOOR,
   h: TILE.FLOOR,
+  j: TILE.FLOOR,
+  y: TILE.FLOOR,
+  z: TILE.FLOOR,
   k: TILE.FLOOR,
   $: TILE.FLOOR,
   b: TILE.BARREL,
@@ -73,11 +76,12 @@ const ONWARD_DOOR_CHAR = ">";
 const PLAYER_START_CHAR = "@";
 const CHEST_CHAR = "C";
 const SMALL_BERRY_CHAR = "h";
+const FOUNTAIN_CHARS = Object.freeze({ j: "heart", y: "fury", z: "swift" });
 const KEY_CHAR = "k"; // a key room has exactly one
 const LOCKED_CHEST_CHAR = "$"; // a chest room has exactly one
 // start: where a dungeon begins. normal: any ordinary room. boss: the last room. key: holds a key.
 // chest: holds a locked chest. A key room and a chest room are ordinary rooms in every other way.
-const ROOM_ROLES = Object.freeze(["start", "normal", "boss", "key", "chest"]);
+const ROOM_ROLES = Object.freeze(["start", "normal", "boss", "key", "chest", "secret", "fountain"]);
 const SIDE_LABELS = Object.freeze({ N: "north", E: "east", S: "south", W: "west" });
 // The biggest a room or house may be, in tiles: two screens each way. The camera follows the player
 // around anything bigger than the view.
@@ -86,7 +90,7 @@ const ROOM_MAX_ROWS = 50;
 const DOOR_WIDTH = 2; // tiles. Every door is this wide so any two doors can meet.
 
 function isWalkableChar(ch) {
-  return ch === "." || ch === CHEST_CHAR || ch === SMALL_BERRY_CHAR || ch === KEY_CHAR || ch === LOCKED_CHEST_CHAR
+  return ch === "." || ch === CHEST_CHAR || ch === SMALL_BERRY_CHAR || Object.prototype.hasOwnProperty.call(FOUNTAIN_CHARS, ch) || ch === KEY_CHAR || ch === LOCKED_CHEST_CHAR
     || ch === PLAYER_START_CHAR
     || ch === OVERWORLD_EXIT_CHAR || ENEMY_CHARS[ch] !== undefined
     || TRAP_CHARS[ch] !== undefined || SHRINE_CHARS[ch] !== undefined;

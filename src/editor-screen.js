@@ -67,13 +67,20 @@ function editorMousePressed() {
     }
     return;
   }
+  if (session.menu !== null) {
+    const chosen = session.menuLayout(editorLayout(session).grid).buttons.find((b) => editorContains(b, pointer.x, pointer.y));
+    session.chooseMenu(chosen ? chosen.id : null);
+    return;
+  }
   const hit = editorHit(editorLayout(session), pointer.x, pointer.y);
   if (hit === null) {
     session.nameFocused = false;
   } else if (hit.type === "cell") {
     const char = session.editor.cellAt(hit.col, hit.row);
-    if (session.pathMode || (!rightButton && !session.eraser && isPathingEnemyChar(char))) {
+    if (session.pathMode) {
       session.patrolCell(hit.col, hit.row, rightButton);
+    } else if (!rightButton && !session.eraser && ENEMY_CHARS[char] !== undefined) {
+      session.startHold(hit.col, hit.row); // a tap paints on release, a hold opens the menu
     } else {
       session.pressCell(hit.col, hit.row, rightButton);
       editorPainting = rightButton ? "erase" : "paint";
@@ -84,6 +91,16 @@ function editorMousePressed() {
 }
 
 function editorMouseDragged() {
+  const held = editorSession && editorSession.hold;
+  if (held) {
+    const at = canvasPointer();
+    const over = editorHit(editorLayout(editorSession), at.x, at.y);
+    if (over !== null && over.type === "cell" && (over.col !== held.col || over.row !== held.row)) {
+      editorSession.hold = null;
+      editorSession.pressCell(held.col, held.row);
+      editorPainting = "paint";
+    }
+  }
   if (editorPainting === null || editorSession === null) {
     return;
   }
@@ -95,6 +112,11 @@ function editorMouseDragged() {
 }
 
 function editorMouseReleased() {
+  if (editorSession !== null && editorSession.hold) {
+    editorSession.pressCell(editorSession.hold.col, editorSession.hold.row);
+    editorSession.hold = null;
+    editorSession.releaseStroke();
+  }
   if (editorPainting !== null && editorSession !== null) {
     editorSession.releaseStroke();
   }

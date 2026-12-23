@@ -30,7 +30,7 @@ const EDITOR_PALETTE_CATEGORIES = Object.freeze([
   Object.freeze({ id: "terrain", label: "Terrain", chars: Object.freeze(["#", ".", "o", "x"]) }),
   Object.freeze({ id: "markers", label: "Markers", chars: Object.freeze(["+", "=", ">", "@"]) }),
   Object.freeze({ id: "objects", label: "Objects", chars: Object.freeze([
-    "C", "k", "$", "b", "q", "^", "w", "!", "F", "W", "N"
+    "C", "k", "$", "b", "q", "^", "w", "!", "F", "W", "N", "j", "y", "z"
   ]) }),
   Object.freeze({ id: "enemies", label: "Enemies", enemyTypes: true }),
   Object.freeze({ id: "decor", label: "Decor",
@@ -60,6 +60,9 @@ const EDITOR_PALETTE = Object.freeze([
   { char: "W", label: SHRINES.swiftness.label },
   { char: "N", label: SHRINES.renewal.label },
   ...Object.keys(ENEMY_CHARS).map((char) => ({ char, label: EDITOR_ENEMY_LABELS[char] || ENEMY_CHARS[char] })),
+  { char: "j", label: "Juice fount" },
+  { char: "y", label: "Fury fount" },
+  { char: "z", label: "Swift fount" },
   ...DECOR_TYPES.map((type, i) => ({
     char: String.fromCharCode(0xE100 + i), decor: type, label: type.charAt(0).toUpperCase() + type.slice(1)
   }))

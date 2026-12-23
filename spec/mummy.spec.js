@@ -190,7 +190,7 @@ describe("the Mummy rooms", () => {
 
   it("are in the right dungeons: the Crypt rooms from Sunken Crypt on, the others only in Ember Vault", () => {
     for (const [name, stages] of Object.entries(ROOMS)) {
-      DUNGEON_DEFINITIONS.forEach((definition, stage) => {
+      BASE_DUNGEONS.forEach((definition, stage) => {
         expect(definition.rooms.includes(name)).toBe(stages.includes(stage));
       });
     }

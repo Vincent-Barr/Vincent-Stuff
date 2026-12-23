@@ -33,6 +33,12 @@ function handleInventoryKey(keyCode) {
   if (action.type === "move") {
     inventoryUi.cursor = moveInventoryCursor(inventory, inventoryUi.cursor, action.dx, action.dy);
     gameAudio.playSfx("menu");
+  } else if (action.type === "equip") {
+    const slot = inventoryCursorSlot(inventory, inventoryUi.cursor);
+    const held = inventory.contents().find((c) => c.slotIndex === slot.slotIndex);
+    if (held && equipQuickSlot(inventory, action.index, held.item)) {
+      gameAudio.playSfx("menu");
+    }
   } else if (action.type === "use") {
     useInventorySlot(inventory, run.player, inventoryCursorSlot(inventory, inventoryUi.cursor));
   } else {

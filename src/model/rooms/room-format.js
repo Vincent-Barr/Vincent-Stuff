@@ -14,7 +14,7 @@
 
 const TERRAIN_CHARS = "#.ox+=>";
 const THING_CHARS = Object.freeze({
-  PlayerStart: "@", Chest: "C", Key: "k", LockedChest: "$", SmallBerry: "h", Barrel: "b", Keg: "q",
+  PlayerStart: "@", Chest: "C", Key: "k", LockedChest: "$", SmallBerry: "h", HeartFountain: "j", FuryFountain: "y", SwiftFountain: "z", Barrel: "b", Keg: "q",
   Spikes: "^", FireTrap: "!", FuryShrine: "F", SwiftnessShrine: "W", RenewalShrine: "N"
 });
 

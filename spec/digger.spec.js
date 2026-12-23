@@ -120,7 +120,7 @@ describe("Digger", () => {
   });
 
   it("only shows up in the second dungeon", () => {
-    const where = DUNGEON_DEFINITIONS.map((d) => d.rooms.includes("dig-site") && d.rooms.includes("dig-crew"));
+    const where = BASE_DUNGEONS.map((d) => d.rooms.includes("dig-site") && d.rooms.includes("dig-crew"));
     expect(where).toEqual([false, true, false]);
     expect(DUNGEON_DEFINITIONS[1].caveEnemies).toContain("H");
     expect(DUNGEON_DEFINITIONS[0].caveEnemies).not.toContain("H");

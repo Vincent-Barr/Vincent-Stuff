@@ -108,8 +108,7 @@
 //                  attack replace the base ones. Every key except below is optional. List
 //                  them from the highest below to the lowest. The lowest matching one wins.
 //   lootTable      optional name of a loot pool in LOOT_TABLES (money.js). Every enemy drops gold
-//                  by its power, and a pool scales that ("boss" pays three times as much) and
-//                  adds a weapon ("elite" or "boss")
+//                  by its power, and a pool scales that ("boss" pays three times as much).
 //   color          [r, g, b] square drawn when the type has no sprite in enemy-art.js
 //   wanderSpeed    only for move "wanderChase"
 //   keepRange      only for move "keepDistance"

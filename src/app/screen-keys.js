@@ -156,6 +156,9 @@ function playingKey(key, keyCode) {
     }
     return false;
   }
+  if (action === "item1" || action === "item2" || action === "item3") {
+    useQuickSlot(run, Number(action.slice(4)) - 1);
+  }
   if (action === "switchSkill") {
     run.player.switchSkill();
     return false;

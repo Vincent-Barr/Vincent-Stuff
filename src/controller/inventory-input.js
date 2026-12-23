@@ -296,6 +296,9 @@ function getInventoryKeyAction(keyCode, bindings) {
   if (keyCode === 13) {
     return { type: "use" };
   }
+  if (keyCode >= 49 && keyCode <= 51) {
+    return { type: "equip", index: keyCode - 49 };
+  }
   if (keyCode === 88) {
     return { type: "drop" };
   }

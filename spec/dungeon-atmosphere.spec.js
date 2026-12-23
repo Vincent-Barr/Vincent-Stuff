@@ -104,7 +104,7 @@ describe("Room dressing", () => {
     let barrels = 0;
     for (const dungeon of dungeons) {
       const theme = AREA_THEMES[DUNGEON_DEFINITIONS[dungeon.stage].theme];
-      for (const room of dungeon.rooms) {
+      for (const room of dungeon.rooms.filter((r) => r.role !== "secret" && r.role !== "fountain")) { // drawn by hand
         const count = room.tileGrid.flat().filter((t) => TILE_PROPERTIES[t].breakable).length;
         barrels += count;
         if (room.role !== "normal") {

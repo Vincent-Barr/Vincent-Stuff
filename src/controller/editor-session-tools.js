@@ -59,17 +59,23 @@ class EditorSessionToolsMethods {
       }
       return;
     }
-    if (isPathingEnemyChar(char)) {
+    if (this.pathStart === null && isPathingEnemyChar(char)) {
       this.paletteCategory = editorCategoryFor(char).id;
       this.selected = char;
       this.eraser = false;
       this.pathMode = true;
       this.pathStart = { col, row, reset: true };
-      this.say("Enemy selected. Click walkable tiles in order to draw its path.");
+      this.say("Click tiles to add stops. Click the last stop again to finish.");
       return;
     }
     if (this.pathStart === null) {
       this.say("Click a pathing enemy in the room to start its path.");
+      return;
+    }
+    const route = this.routeAt(this.pathStart.col, this.pathStart.row);
+    const last = this.pathStart.reset || !route ? this.pathStart : route[route.length - 1];
+    if (last.col === col && last.row === row) {
+      this.finishPath();
       return;
     }
     const changed = this.editor.addPatrolStop(

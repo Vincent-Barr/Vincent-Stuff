@@ -5,6 +5,9 @@ describe("KeyBindings", function () {
   }
 
   const shared = {
+    item1: [49],
+    item2: [50],
+    item3: [51],
     moveUp: [87],
     moveDown: [83],
     moveLeft: [65],

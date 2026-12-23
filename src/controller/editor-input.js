@@ -80,6 +80,9 @@ class EditorSession {
     this.eraser = false;
     this.pathMode = false;
     this.pathStart = null;
+    this.pathsHidden = false;
+    this.hold = null;
+    this.menu = null;
     this.nameFocused = false;
     this.nameSelected = false; // the name is all selected, so the next key replaces it
     this.message = "";
@@ -128,6 +131,7 @@ class EditorSession {
 
   // Counts the message and the "press again" window down. Call once a frame.
   tick() {
+    this.tickHold();
     if (this.messageFrames > 0 && --this.messageFrames === 0) {
       this.message = "";
     }
@@ -222,7 +226,7 @@ function editorLayout(session) {
 
   add("name", 184, 10, 230, 36, editor.name, { focused: session.nameFocused });
   ROOM_ROLES.forEach((role, i) => {
-    add("role:" + role, 430 + i * 60, 10, 56, 36, role.charAt(0).toUpperCase() + role.slice(1), { on: editor.role === role });
+    add("role:" + role, 422 + i * 46, 10, 44, 36, role === "fountain" ? "Fount" : role.charAt(0).toUpperCase() + role.slice(1), { on: editor.role === role });
   });
   add("cols-", 748, 10, 28, 36, "-");
   add("cols+", 836, 10, 28, 36, "+");
@@ -253,11 +257,12 @@ function editorLayout(session) {
   add("redo", x + 109, 192, 103, 32, "Redo", { disabled: editor.redoStack.length === 0 });
   add("eraser", x, 230, 103, 32, "Eraser", { on: session.eraser });
   add("clear", x + 109, 230, 103, 32, "Clear");
-  add("test-loadout", x, 268, 212, 32, "Test Loadout");
+  add("test-loadout", x, 268, 103, 32, "Loadout");
+  add("paths", x + 109, 268, 103, 32, session.pathsHidden ? "Show paths" : "Hide paths", { on: session.pathsHidden });
   add("library", x, 306, 103, 32, "Library");
   add("new", x + 109, 306, 103, 32, "New");
-  DUNGEON_DEFINITIONS.forEach((definition, i) => {
-    add("stage:" + i, x, 366 + i * 32, 212, 28, definition.name, { on: session.stages[i] === true, checkbox: true });
+  Array.from({ length: LEVEL_COUNT }, (_, i) => i).forEach((i) => {
+    add("stage:" + i, x, 366 + i * 32, 212, 28, "Level " + (i + 1) + " dungeons", { on: session.stages[i] === true, checkbox: true });
   });
   add("music-prev", x, 620, 28, 32, "<");
   add("music", x + 32, 620, 148, 32, editorMusicName(session.musicId));
