@@ -17,6 +17,7 @@ function drawRunWorld(run, advanceDeathFades) {
   translate(shake.x - camera.x, shake.y - camera.y);
   drawRoom(room, getRoomGraphic(room));
   drawBombs(room);
+  drawPrizeBoxShadows(room);
   drawRoomFeatures(room, false); // flat traps only: the shrine and torches stand, so drawActors has them
   if (room.area) drawEmbers(room); // animated floor decals, beneath all actors
   if (run.isVictoryPortalActive()) {
@@ -127,6 +128,10 @@ function drawActors(run, followGap) {
   }
   for (const chest of room.chests) {
     add(chest.x, chest.y, chest.size, chest.size, 0, chest.size, () => drawChest(chest));
+  }
+  for (const box of room.prizeBoxes || []) {
+    const lift = box.z + player.height;
+    add(box.x, box.y, box.size, box.size, lift, PRIZE_BOX_FRAME.h, () => drawPrizeBox(box, lift));
   }
   for (const drop of room.items) {
     add(drop.x, drop.y, drop.size, drop.size, drop.z, drop.height, () => drawItemDrop(drop));

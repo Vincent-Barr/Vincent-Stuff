@@ -175,6 +175,7 @@ function generateDungeonFor(index, options = {}) {
   stockDungeonLocks(dungeon, definition.lockedChests || []);
   // after the locks, so their chests stay clear
   dressDungeon(dungeon, definition.theme, createRng(dungeon.seed + 7919));
+  placePrizeBox(dungeon, createRng(dungeon.seed + 104729));
   return dungeon;
 }
 

@@ -442,6 +442,11 @@ class Run {
     for (const chest of room.chests) {
       chest.update();
     }
+    for (const box of room.prizeBoxes || []) {
+      if (box.bump(player, room)) {
+        this.sounds.push("pickup");
+      }
+    }
     for (const drop of pickupItemDrops(player, room)) {
       recordFoundItem(this.stats, drop.item);
       this.sounds.push("pickup");
