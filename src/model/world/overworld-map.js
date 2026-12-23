@@ -28,7 +28,7 @@
 //       { label: "Show me your wares", action: "shop" },   // opens the shop (merchants only)
 //       { label: "Tell me about the cave", goto: "cave" }, // jumps to the page with id "cave"
 //       { label: "Goodbye", action: "end" } ] }            // closes the dialogue
-// Keep a page to about three lines; the box grows for longer ones. Art: see view/npc-art.js.
+// Keep a page to about three lines; the box grows for longer ones. Looks: see npcs/npc-life.js.
 // A house's shopkeeper is an NPC with its own shop: { stock } (see shop.js): talking to them opens it.
 
 // The overworlds in the order the run visits them. Each is in its own file (overworld-*.js), loaded before this one.

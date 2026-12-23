@@ -128,7 +128,7 @@ const OVERWORLD_AUTUMN_HOLLOW = {
         ]
       },
       gearStation: true },
-    { name: "Harvester", col: 18, row: 60,
+    { name: "Harvester", wander: true, col: 18, row: 60,
       dialogue: [
         "Back from the cellars? You do not look worse for wear.",
         "The crypt below the chapel is colder and deeper than the cellars. Mind the pits.",
@@ -140,7 +140,7 @@ const OVERWORLD_AUTUMN_HOLLOW = {
         "Aldric came to me for herbs near the end. Nightshade and grave moss. I did not ask what for. I wish I had.",
         "Go and see the Healer down the path. She knew Maren best."
       ] },
-    { name: "Pilgrim", col: 62, row: 30,
+    { name: "Pilgrim", wander: true, col: 62, row: 30,
       dialogue: [
         "I walked all the way from the meadow to see that crypt.",
         "People say Aldric can bring back the dead. I lost my wife two winters ago.",

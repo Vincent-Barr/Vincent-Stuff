@@ -142,7 +142,7 @@ const OVERWORLD_ASHEN_PEAK = {
         "I walked into the vault once, a long time ago. I still hear the turrets in my sleep.",
         "There were four of us. I came back. Take your time out here. The way back to the cottages is short."
       ] },
-    { name: "Traveler", col: 26, row: 32,
+    { name: "Traveler", wander: true, col: 26, row: 32,
       dialogue: [
         "Whatever is at the end of the vault, it is not just another Demon Knight.",
         "I saw him once, through the vault's grate. He was talking to somebody. There was nobody there."

@@ -108,11 +108,12 @@ const OVERWORLD_FIRST_MEADOW = {
     { name: "Mentor", col: 54, row: 60,
       dialogue: {
         first: [
-          "So the old Mage took another apprentice. The last one was Aldric. You will hear that name a lot.",
-          "Gold you earn in a fight is yours to keep, even if the fight ends badly. Spend it with me and come back stronger."
+          "Hello there. I'm a mentor, and I'm cool.",
+          "You will gain Thrills when you defeat enemies in the dungeon, and later on, solve puzzles and complete side quests.",
+          "And then, you can use those Thrills by talking to me or other NPCs who can help you improve your skills and gear."
         ],
         repeat: [
-          "Back again. Let us see what you have learned."
+          "Welcome back. Are you prepared to make your skills more skillful?"
         ]
       },
       skillStation: true },
@@ -121,57 +122,58 @@ const OVERWORLD_FIRST_MEADOW = {
       dialogue: {
         first: [
           "Oh! A customer! I fix things, and I make them better.",
-          "Bring me your weapons and your gear, and some Thrills, and I will teach them new tricks."
+          "Bring me your weapons and your gear, and some Thrills, and I will make them suck less."
         ],
         repeat: [
           "Got something that needs tinkering?"
         ]
       },
       gearStation: true },
-    { name: "Wanderer", col: 46, row: 58,
+    { name: "Wanderer", wander: true, col: 46, row: 58,
       dialogue: {
         first: [
-          "Welcome to Thornvale, traveler. Or what is left of it.",
+          "I'm just a rambling kind of guy. Rambling, rambling, rambling.",
           ...STORY_WANDERER_TOPICS
         ],
         repeat: STORY_WANDERER_TOPICS
       } },
-    { name: "Gardener", col: 38, row: 58,
+    { name: "Gardener", wander: true, col: 38, row: 58,
       dialogue: {
         first: [
-          "These trees take forever to grow. Maren planted half of them, before the fever.",
-          "Her brother used to sit under that one and read. Funny how quiet it is now."
+          "These trees are too damn slow! If only Annette were here, she'd know what to do.",
+          "I need to find a way to make them grow faster, or else this garden will never flourish."
         ],
         repeat: [
-          "If you see Aldric up there... no, never mind. Mind the bats."
+          ""
         ]
       } },
     { name: "Scout", col: 52, row: 22,
       dialogue: {
         first: [
           "I have watched that cave all week. Strange noises come out of it at night.",
+          "Then again, strange noises come out of it during the day as well.",
           {
             id: "ask",
-            text: "My brother Bram went ahead to the peak to fight whatever is up there. If you get that far, will you look for him?",
+            text: "My big ol' brother Bram went ahead to the peak to fight whatever is up there. If you get that far, will you look for him?",
             choices: [
-              { label: "I will find him.", goto: "yes" },
+              { label: "I will find him!", goto: "yes" },
               { label: "Why did he go alone?", goto: "why" }
             ]
           },
           {
             id: "why",
-            text: "He wanted to be a hero. He was always the brave one, and I was the one who watched.",
+            text: "He thought he'd be able to deflect the blows against his big fat belly, but I doubt it will go that way.",
             choices: [
-              { label: "I will find him.", goto: "yes" }
+              { label: "Ha ha, I will find him!", goto: "yes" }
             ]
           },
           {
             id: "yes",
-            text: "Thank you. Red scarf, talks too much. And shut the doors behind you only when a room is clear."
+            text: "Good! He has a red scarf and talks too much. You'll recognize him easily."
           }
         ],
         repeat: [
-          "Any sign of Bram? Red scarf, talks too much. He has to be up on the peak somewhere."
+          "Still can't find Bram?"
         ]
       } }
   ],
@@ -195,7 +197,7 @@ const OVERWORLD_FIRST_MEADOW = {
         { name: "Mage", col: 8, row: 4,
           dialogue: {
             first: [
-              "Another apprentice. Sit, sit. Mind the books, some of them bite.",
+              "Hello, hello. I'm a mage, and I once went on a quest.",
               ...STORY_MAGE_TOPICS
             ],
             repeat: STORY_MAGE_TOPICS
@@ -221,11 +223,11 @@ const OVERWORLD_FIRST_MEADOW = {
         { name: "Trader", col: 6, row: 3,
           dialogue: {
             first: [
-              "Welcome! Potions and plain robes, all fairly priced.",
-              "Gold only. The monsters carry plenty, and I have stopped asking where they get it."
+              "Welcome! I only have stuff that's somewhat cool, unfortunately.",
+              "There's cool stuff later on, though. On a side note, I may need to work on my advertising skills."
             ],
             repeat: [
-              "Back for more? Have a look."
+              "Wassup?"
             ]
           },
           shop: {
@@ -241,7 +243,8 @@ const OVERWORLD_FIRST_MEADOW = {
         { name: "Customer", col: 11, row: 7,
           dialogue: [
             "I have been waiting here all morning.",
-            "The trader says the shipments get stuck near the cave."
+            "The trader says the shipments get stuck near the cave.",
+            "Not in the cave, near the cave. I wonder why that is..."
           ] }
       ]
     },
@@ -263,7 +266,7 @@ const OVERWORLD_FIRST_MEADOW = {
         { name: "Elder", col: 5, row: 3,
           dialogue: {
             first: [
-              "Greetings, traveler. I have outlived everyone else who could tell you this story, so it falls to me.",
+              "I am old. Ha ha ha.",
               ...STORY_ELDER_TOPICS
             ],
             repeat: STORY_ELDER_TOPICS

@@ -217,6 +217,12 @@ class Shopkeeper extends Npc {
 // when it has a shop, a SkillStation when it has skillStation: true, a GearStation when it has
 // gearStation: true, an ordinary Npc when it has none of these. x and y are its position in pixels.
 function createNpcFromTemplate(def, x, y, rng = Math.random) {
+  const npc = createNpcOfKind(def, x, y, rng);
+  npc.wander = def.wander === true;
+  return npc;
+}
+
+function createNpcOfKind(def, x, y, rng) {
   if (def.skillStation === true) {
     return new SkillStation(x, y, def.name, def.dialogue);
   }

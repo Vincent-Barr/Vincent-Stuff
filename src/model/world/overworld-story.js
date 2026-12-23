@@ -10,22 +10,16 @@ const STORY_BACK = [
 const STORY_WANDERER_TOPICS = [
   {
     id: "ask",
-    text: "Most folk left when monsters started crawling out of the cellars. What do you want to know?",
+    text: "There used to be more people here, but they got driven off.",
     choices: [
       { label: "What happened here?", goto: "what" },
-      { label: "Who is Aldric?", goto: "aldric" },
       { label: "Any advice?", goto: "advice" },
       { label: "Goodbye", action: "end" }
     ]
   },
   {
     id: "what",
-    text: "A year ago the ground started to hum. Then the cellars filled with jelly and bones. Then the glow started up on the peak.",
-    choices: STORY_BACK
-  },
-  {
-    id: "aldric",
-    text: "The old Mage's last apprentice. Brightest kid this valley ever had. He went up the peak after his sister died and never came down.",
+    text: "Whatever happened here, it was probably the work of Lord Hat. That guy really sucks.",
     choices: STORY_BACK
   },
   {
@@ -102,7 +96,6 @@ const STORY_HERMIT_TOPICS = [
     text: "I have lived on this peak since before the glow. Ask.",
     choices: [
       { label: "What is in the vault?", goto: "vault" },
-      { label: "How do I beat Aldric?", goto: "beat" },
       { label: "What is he trying to do?", goto: "goal" },
       { label: "Goodbye", action: "end" }
     ]
@@ -113,13 +106,9 @@ const STORY_HERMIT_TOPICS = [
     choices: STORY_BACK
   },
   {
-    id: "beat",
-    text: "His ice is the coldest in the world, so do not answer it with more. Mind magic gets through. He never could guard his own thoughts.",
-    choices: STORY_BACK
-  },
-  {
     id: "goal",
     text: "He is not trying to rule anything. He is trying to open a door that only opens one way. If he does, I do not think it closes again.",
     choices: STORY_BACK
   }
-];
+];
+

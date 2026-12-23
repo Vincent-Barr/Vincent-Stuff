@@ -43,6 +43,9 @@ function stepRun({ inputBlocked, halted }) {
     }
     if (!halted) {
       worldFrame++;
+      if (!debugMenu.open) {
+        updateNpcs(run.room, run.player);
+      }
       run.effects.update();
       activeSkillChoice.update(); // the "Learned ..." notice counts down with the world
     }

@@ -53,6 +53,11 @@ class Npc {
 
     // Whether the player has talked to this NPC yet during the current run.
     this.talked = false;
+
+    this.facing = "down";
+    this.walkFrames = 0;
+    this.wander = false;
+    this.home = { x, y };
   }
 
   // Records that the player has finished meeting this NPC, so later talks use repeat lines.

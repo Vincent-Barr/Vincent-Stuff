@@ -1,36 +1,27 @@
-// Drawing code for NPCs. Reads the model, never changes it. Art comes from NPC_ART (npc-art.js).
+// Drawing code for NPCs. Reads the model, never changes it. NPCs are drawn with the character
+// creator sheets, dressed as NPC_LOOKS (npc-life.js) says.
 
-const NPC_COLOR = [240, 220, 60]; // yellow, friendly and distinct from enemies
-
-const npcSprites = {}; // NPC name -> picture, filled by loadNpcSprites
-
-// Call once in setup(), with await. A picture that fails to load is skipped with a warning, so
-// missing art leaves the yellow square and never stops the game from starting.
-async function loadNpcSprites() {
-  for (const name of Object.keys(NPC_ART)) {
-    const path = getNpcSpritePath(name);
-    try {
-      npcSprites[name] = await loadImageFile(path);
-    } catch (error) {
-      console.warn("NPC art for " + name + " did not load from " + path);
-    }
-  }
-}
+const NPC_COLOR = [240, 220, 60]; // a yellow square for a name with no look yet
 
 // The y of an NPC's top edge as drawn, so the name and prompt sit above a tall picture.
 function npcDrawTop(npc) {
-  const sprite = npcSprites[npc.name];
-  const height = sprite ? sprite.height : npc.width;
+  const look = NPC_LOOKS[npc.name];
+  const height = look ? PLAYER_ART[look.model].spriteH : npc.width;
   return npc.pos.y + npc.width - height;
 }
 
-// The NPC's picture (or a yellow square), standing on its tile.
+// The NPC, standing on its tile.
 function drawNpcBody(npc) {
-  const sprite = npcSprites[npc.name];
+  const look = NPC_LOOKS[npc.name];
   push();
-  if (sprite) {
-    const x = npc.pos.x + (npc.length - sprite.width) / 2;
-    image(sprite, Math.round(x), Math.round(npcDrawTop(npc)));
+  if (look) {
+    const model = PLAYER_ART[look.model];
+    const cycle = model.walkCycles[npc.facing];
+    // Counted from the start of the stroll, so it always begins on a step.
+    const step = Math.floor((NPC_WALK_FRAMES - npc.walkFrames) / 10);
+    const col = npc.walkFrames > 0 ? cycle[step % cycle.length] : 0;
+    drawPlayerSprite(look.model, look.appearance, col, FACING_ROW[npc.facing],
+      Math.round(npc.pos.x), Math.round(npcDrawTop(npc)), model.spriteW, model.spriteH);
   } else {
     noStroke();
     fill(NPC_COLOR[0], NPC_COLOR[1], NPC_COLOR[2]);

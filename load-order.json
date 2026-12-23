@@ -96,7 +96,7 @@
     "src/view/enemy-art.js",
     "src/view/enemy-art-frames.js",
     "src/view/enemy-art-validation.js",
-    "src/view/npc-art.js",
+    "src/model/npcs/npc-life.js",
     "src/view/player-art.js",
     "src/view/weapon-art.js",
     "src/view/palette.js",

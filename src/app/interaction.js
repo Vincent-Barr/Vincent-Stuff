@@ -41,6 +41,7 @@ function interact() {
   }
   const npc = findNearestNpc(run.room.npcs, run.player);
   if (npc) {
+    faceNpcToward(npc, run.player.getCenter());
     activeDialogue.start(npc);
     return true;
   }
