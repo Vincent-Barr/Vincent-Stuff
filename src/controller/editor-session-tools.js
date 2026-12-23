@@ -152,7 +152,7 @@ class EditorSessionToolsMethods {
   }
 
   toggleStage(index) {
-    this.stages[index] = !this.stages[index];
+    this.dungeons[index] = !this.dungeons[index];
   }
 
   // The music button: the next (step 1) or previous (step -1) choice, kept for next time.

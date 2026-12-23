@@ -60,7 +60,7 @@ const SECRET_ROOMS = Object.freeze(["secret-berry-nook", "secret-berry-vault", "
 // The first three keep the places they had when there were only three dungeons.
 const BASE_DUNGEONS = [
   {
-    name: "Mossy Cellars",
+    name: "Brick Dungeon",
     level: 0,
     roomCount: 10,
     healthScale: 1,
@@ -80,7 +80,7 @@ const BASE_DUNGEONS = [
     rooms: [...STAGE_1_ROOMS, "ballrog-den", "guardener-garden", "boss-wyrm"], // Enemies: Jelly, Bat, Skeleton, Ghoul, Bouncer, Spark Bark (easy rooms only)
   },
   {
-    name: "Sunken Crypt",
+    name: "Water Dungeon",
     level: 1,
     roomCount: 13,
     healthScale: 1.25,
@@ -99,7 +99,7 @@ const BASE_DUNGEONS = [
       "boss-demon", "boss-pits", "ballrog-den"], // Enemies: adds Bomb Bat, Rackette, SWMG Members, Mummies, turrets
   },
   {
-    name: "Ember Vault",
+    name: "Fire Dungeon",
     level: 2,
     bossPool: [
       { type: "DemonKnight", rooms: ["boss-demon", "boss-pits", "boss-court"] },
@@ -130,7 +130,7 @@ const DUNGEON_DEFINITIONS = Object.freeze([
 ]);
 
 // The entrances of each level's overworld, left to right, by place in DUNGEON_DEFINITIONS:
-// level 1 is Plant, Plasma, Water (the Sunken Crypt); level 2 is Fire (the Ember Vault), Mind, Ice.
+// level 1 is Plant, Plasma, Water (the Water Dungeon); level 2 is Fire (the Fire Dungeon), Mind, Ice.
 const LEVEL_DUNGEONS = Object.freeze([[0], [3, 4, 1], [2, 5, 6]].map((list) => Object.freeze(list)));
 
 function dungeonsForLevel(level) {

@@ -8,7 +8,7 @@ function generateDungeonWithCustomRooms(index, seed) {
   const options = { screenX: ROOM_X, screenY: ROOM_Y, seed };
   try {
     const extraTemplates = usableCustomTemplates(loadCustomRooms(getBrowserStorage()),
-      DUNGEON_DEFINITIONS[index].level);
+      index);
     return generateDungeonFor(index, { ...options, extraTemplates });
   } catch (error) {
     console.warn("The rooms from the room editor were left out of the dungeon:", error.message);

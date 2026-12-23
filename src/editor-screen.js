@@ -78,7 +78,11 @@ function editorMousePressed() {
   } else if (hit.type === "cell") {
     const char = session.editor.cellAt(hit.col, hit.row);
     if (session.pathMode) {
-      session.patrolCell(hit.col, hit.row, rightButton);
+      if (!rightButton) {
+        session.grabPath(hit.col, hit.row);
+      } else if (!session.deleteStop(hit.col, hit.row)) {
+        session.patrolCell(hit.col, hit.row, true);
+      }
     } else if (!rightButton && !session.eraser && ENEMY_CHARS[char] !== undefined) {
       session.startHold(hit.col, hit.row); // a tap paints on release, a hold opens the menu
     } else {
@@ -91,15 +95,23 @@ function editorMousePressed() {
 }
 
 function editorMouseDragged() {
-  const held = editorSession && editorSession.hold;
-  if (held) {
+  if (editorSession !== null && (editorSession.hold || editorSession.moving || editorSession.grab)) {
     const at = canvasPointer();
     const over = editorHit(editorLayout(editorSession), at.x, at.y);
-    if (over !== null && over.type === "cell" && (over.col !== held.col || over.row !== held.row)) {
-      editorSession.hold = null;
-      editorSession.pressCell(held.col, held.row);
-      editorPainting = "paint";
+    if (over === null || over.type !== "cell") {
+      return;
     }
+    const held = editorSession.hold;
+    if (editorSession.grab) {
+      editorSession.dragPath(over.col, over.row);
+    } else if (held && (over.col !== held.col || over.row !== held.row)) {
+      editorSession.moving = { col: held.col, row: held.row, toCol: over.col, toRow: over.row };
+      editorSession.hold = null;
+    } else if (editorSession.moving) {
+      editorSession.moving.toCol = over.col;
+      editorSession.moving.toRow = over.row;
+    }
+    return;
   }
   if (editorPainting === null || editorSession === null) {
     return;
@@ -112,6 +124,16 @@ function editorMouseDragged() {
 }
 
 function editorMouseReleased() {
+  if (editorSession !== null && editorSession.grab) {
+    editorSession.releasePath();
+  }
+  if (editorSession !== null && editorSession.moving) {
+    const { col, row, toCol, toRow } = editorSession.moving;
+    editorSession.moving = null;
+    if (col !== toCol || row !== toRow) {
+      editorSession.moveEnemy(col, row, toCol, toRow);
+    }
+  }
   if (editorSession !== null && editorSession.hold) {
     editorSession.pressCell(editorSession.hold.col, editorSession.hold.row);
     editorSession.hold = null;

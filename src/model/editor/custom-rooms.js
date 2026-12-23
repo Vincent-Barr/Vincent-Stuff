@@ -3,7 +3,7 @@
 // Load after template-room.js, room-templates.js and dungeon-definitions.js.
 //
 // A saved room is its template (name, role, rows and maybe patrols or wall spikes, see
-// room-templates.js) plus stages: one true or false for each dungeon, saying whether that dungeon
+// room-templates.js) plus dungeons: one true or false for each dungeon, saying whether that dungeon
 // may use the room.
 
 const CUSTOM_ROOMS_KEY = "mageQuest.customRooms";
@@ -123,7 +123,10 @@ function loadCustomRooms(storage) {
     }
     const entry = customRoomTemplate(saved);
     migrateLockedChests(entry);
-    entry.stages = Array.from({ length: LEVEL_COUNT }, (_, i) => Array.isArray(saved.stages) && saved.stages[i] === true);
+    // Rooms saved before this ticked whole levels, so each of that level's dungeons gets the tick.
+    entry.dungeons = DUNGEON_DEFINITIONS.map((definition, i) => (Array.isArray(saved.dungeons)
+      ? saved.dungeons[i] === true
+      : Array.isArray(saved.stages) && saved.stages[definition.level] === true));
     rooms.push(entry);
   }
   return rooms;
@@ -148,17 +151,17 @@ function saveCustomRooms(storage, rooms) {
   }
 }
 
-// The saved rooms that dungeon stage (0, 1 or 2) may use, as plain templates for the generator.
+// The saved rooms the dungeon at that place in DUNGEON_DEFINITIONS may use, as plain templates for the generator.
 // A room that has problems, or shares a name with a built-in room or an earlier saved one, is left
 // out, so a bad room can never break a dungeon.
-function usableCustomTemplates(rooms, stage, builtIns = ROOM_TEMPLATES) {
+function usableCustomTemplates(rooms, dungeon, builtIns = ROOM_TEMPLATES) {
   const taken = builtIns.map((t) => t.name);
   const usable = [];
   for (const entry of rooms) {
     const template = customRoomTemplate(entry);
     const fine = roomProblems(template, taken).length === 0;
     taken.push(template.name);
-    if (fine && entry.stages && entry.stages[stage] === true) {
+    if (fine && entry.dungeons && entry.dungeons[dungeon] === true) {
       usable.push(template);
     }
   }
@@ -169,10 +172,8 @@ function usableCustomTemplates(rooms, stage, builtIns = ROOM_TEMPLATES) {
 // as the rooms there. entry is a template, with stages if it has them.
 function roomExportText(entry) {
   const lines = ["  {", "    name: " + JSON.stringify(entry.name) + ",", "    role: " + JSON.stringify(entry.role) + ","];
-  const stages = entry.stages || [];
-  const wanted = Array.from({ length: LEVEL_COUNT }, (_, i) => stages[i] === true
-    ? "level " + (i + 1) + " (" + dungeonsForLevel(i).map((n) => DUNGEON_DEFINITIONS[n].name).join(", ") + ")" : null)
-    .filter((label) => label !== null);
+  const ticked = entry.dungeons || [];
+  const wanted = DUNGEON_DEFINITIONS.filter((definition, i) => ticked[i] === true).map((definition) => definition.name);
   lines.push("    // " + (wanted.length > 0
     ? "Also add " + JSON.stringify(entry.name) + " to the rooms of " + wanted.join(", ") + " in dungeon-definitions.js."
     : "Add " + JSON.stringify(entry.name) + " to the rooms of a dungeon in dungeon-definitions.js to use it."));

@@ -61,7 +61,7 @@ function drawEditorScreen(session, pointer) {
   rect(1048, 58, 228, 642, 12);
   drawEditorGrid(session, layout.grid, pointer);
   drawEditorWidgets(layout, pointer);
-  drawEditorProblems(session, 1056, 470, 212);
+  drawEditorProblems(session, 1056, 500, 212);
 
   noStroke();
   textAlign(CENTER, CENTER);
@@ -72,12 +72,12 @@ function drawEditorScreen(session, pointer) {
   } else if (session.pathMode) {
     fill(PALETTE.hint);
     textSize(15);
-    text("Drawing a path: click tiles in order   Backspace: remove last stop   Enter or click the last stop: finish",
+    text("Drag from the end to draw, drag a stop or line to move it, right-click a stop to delete   Enter: finish",
       612, 688);
   } else {
     fill(PALETTE.hint);
     textSize(15);
-    text("Click or drag to paint   Hold an enemy: variants and path   V: hide paths   Right-click or E: erase   Ctrl+Z / Ctrl+Y: undo, redo   Ctrl+S: save   Esc: back",
+    text("Click or drag to paint   Hold an enemy: variants and path   Drag it: move   V: hide paths   Right-click or E: erase   Ctrl+Z / Ctrl+Y: undo, redo   Ctrl+S: save   Esc: back",
       612, 688);
   }
   drawEditorMenu(session, layout.grid, pointer);
@@ -122,7 +122,7 @@ function drawEditorLibrary(session, pointer) {
     if (row.source === "mine") {
       fill(PALETTE.green);
       text("yours", place.x + 500, place.y + place.h / 2);
-      const used = row.stages.map((on, i) => (on ? "D" + (i + 1) : null)).filter((label) => label !== null);
+      const used = row.dungeons.map((on, i) => (on ? DUNGEON_DEFINITIONS[i].name.replace(" Dungeon", "") : null)).filter((label) => label !== null);
       fill(PALETTE.silver);
       text(used.length > 0 ? "in " + used.join(" ") : "in no dungeon", place.x + 580, place.y + place.h / 2);
       if (!row.usable) {

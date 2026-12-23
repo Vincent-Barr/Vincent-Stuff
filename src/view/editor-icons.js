@@ -83,17 +83,16 @@ function drawEditorIcon(char, x, y, size) {
     pop();
   } else if (SHRINE_CHARS[char] !== undefined) {
     push();
-    translate(x + size / 2, y + size / 2);
-    scale(size / TILE_SIZE);
-    drawShrine({
-      kind: SHRINE_CHARS[char],
-      x: TILE_SIZE / 2,
-      y: TILE_SIZE / 2,
-      used: false
-    }, frameCount);
+    // the shrine is about 28 pixels from its gem to its shadow, centered 6 above its own position
+    translate(x + size / 2, y + size / 2 + (6 * size) / 28);
+    scale(size / 28);
+    drawShrine({ kind: SHRINE_CHARS[char], x: 0, y: 0, used: false }, frameCount);
     pop();
   } else if (ENEMY_CHARS[char] !== undefined) {
     const enemy = editorIconEnemy(char);
+    if (drawEditorSheetIcon(enemy, x, y, size)) {
+      return;
+    }
     push();
     translate(x + size / 2, y + size - 1);
     scale(size / editorEnemyPictureSize(enemy));
@@ -110,11 +109,7 @@ function drawEditorIcon(char, x, y, size) {
     pop();
   } else if (char === KEY_CHAR) {
     const key = editorIconKey();
-    push();
-    translate(x, y);
-    scale(size / key.size);
-    drawItemDrop(key);
-    pop();
+    drawEditorTrimmed(itemSpriteImage(key.item), x, y, size);
   } else if (char === CHEST_CHAR || char === LOCKED_CHEST_CHAR) {
     if (chestSheet === null) {
       drawEditorFlatSwatch(char, x, y, size, 255);
@@ -131,6 +126,59 @@ function drawEditorIcon(char, x, y, size) {
   } else {
     drawEditorTileIcon(char, x, y, size);
   }
+}
+
+const editorIconBounds = new Map(); // picture -> the part of it that is not see-through
+
+// Draws a picture without its empty margin, as large as fits in the square.
+function drawEditorTrimmed(picture, x, y, size) {
+  if (!picture) {
+    return;
+  }
+  let box = editorIconBounds.get(picture);
+  if (!box) {
+    let left = picture.width, top = picture.height, right = -1, bottom = -1;
+    for (let row = 0; row < picture.height; row++) {
+      for (let col = 0; col < picture.width; col++) {
+        if (picture.get(col, row)[3] > 0) {
+          left = Math.min(left, col);
+          right = Math.max(right, col);
+          top = Math.min(top, row);
+          bottom = Math.max(bottom, row);
+        }
+      }
+    }
+    box = right < 0 ? { x: 0, y: 0, w: picture.width, h: picture.height }
+      : { x: left, y: top, w: right - left + 1, h: bottom - top + 1 };
+    editorIconBounds.set(picture, box);
+  }
+  const fit = size / Math.max(box.w, box.h);
+  push();
+  noSmooth();
+  image(picture, x + (size - box.w * fit) / 2, y + (size - box.h * fit) / 2, box.w * fit, box.h * fit,
+    box.x, box.y, box.w, box.h);
+  pop();
+}
+
+// The enemy's standing frame cut straight from its sprite sheet. False if it has no single sprite.
+function drawEditorSheetIcon(enemy, x, y, size) {
+  const art = ENEMY_ART[enemy.typeName];
+  if (!art || !art.sprite || enemy.rig) {
+    return false;
+  }
+  const frame = enemySpriteFrame(enemy, art.sprite, 0);
+  const sheet = enemySheets[frame.sheet];
+  if (!sheet) {
+    return false;
+  }
+  const w = frame.w || ENEMY_SPRITE_SIZE;
+  const h = frame.h || ENEMY_SPRITE_SIZE;
+  const fit = size / Math.max(w, h);
+  push();
+  noSmooth();
+  image(sheet, x + (size - w * fit) / 2, y + (size - h * fit) / 2, w * fit, h * fit, frame.x, frame.y, w, h);
+  pop();
+  return true;
 }
 
 // One decoration as the game draws it, on the tile square at x, y.

@@ -44,7 +44,7 @@ function getEditorPreview(editor, tint) {
 
 // The tile color of the first dungeon the room is ticked for, so it shows in that dungeon's colors.
 function editorPreviewTint(session) {
-  const stage = session.stages.findIndex((on) => on);
+  const stage = session.dungeons.findIndex((on) => on);
   return stage >= 0 ? DUNGEON_DEFINITIONS[stage].tileTint || null : null;
 }
 

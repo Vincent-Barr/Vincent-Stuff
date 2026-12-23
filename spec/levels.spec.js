@@ -1,8 +1,8 @@
 describe("Dungeon levels", function () {
   it("put one, three and three dungeons behind the entrances", function () {
     const names = [0, 1, 2].map((level) => dungeonsForLevel(level).map((n) => DUNGEON_DEFINITIONS[n].name));
-    expect(names).toEqual([["Mossy Cellars"], ["Plant Dungeon", "Plasma Dungeon", "Sunken Crypt"],
-      ["Ember Vault", "Mind Dungeon", "Ice Dungeon"]]);
+    expect(names).toEqual([["Brick Dungeon"], ["Plant Dungeon", "Plasma Dungeon", "Water Dungeon"],
+      ["Fire Dungeon", "Mind Dungeon", "Ice Dungeon"]]);
   });
 
   it("make a different dungeon behind each entrance of an overworld, and move on from any of them", function () {

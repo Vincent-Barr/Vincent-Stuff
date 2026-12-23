@@ -107,7 +107,7 @@ describe("Brass Widow", function () {
     boss.stun(10);
     expect(player.isStunned()).toBeFalse();
   });
-  it("uses both seeded Ember Vault boss types and never chooses the spider earlier", function () {
+  it("uses both seeded Fire Dungeon boss types and never chooses the spider earlier", function () {
     const types=new Set();
     for(let seed=1;seed<=16;seed++){
       const d=generateDungeonFor(2,{seed});

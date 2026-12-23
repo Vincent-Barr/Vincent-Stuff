@@ -34,13 +34,13 @@ describe("music", function () {
     it("names a dungeon room by its dungeon and its kind", function () {
       const run = fakeRun({ stage: 1, role: "key" });
       expect(contexts(GAME_STATES.PLAYING, { run })).toEqual([
-        "dungeon:sunken-crypt:key", "dungeon:key", "dungeon:sunken-crypt", "dungeon"
+        "dungeon:water-dungeon:key", "dungeon:key", "dungeon:water-dungeon", "dungeon"
       ]);
     });
 
     it("calls a cave a cave whatever its role", function () {
       const run = fakeRun({ stage: 0, role: "normal", isCave: true });
-      expect(contexts(GAME_STATES.PLAYING, { run })[0]).toBe("dungeon:mossy-cellars:cave");
+      expect(contexts(GAME_STATES.PLAYING, { run })[0]).toBe("dungeon:brick-dungeon:cave");
       expect(contexts(GAME_STATES.PLAYING, { run })).toContain("dungeon:cave");
     });
 
@@ -79,7 +79,7 @@ describe("music", function () {
     it("plays the editor's music in the editor, and the room's music in Play Test", function () {
       expect(contexts(GAME_STATES.EDITOR)).toEqual(["editor"]);
       expect(contexts(GAME_STATES.EDITOR, { editorMusic: "dungeon-cave" })).toEqual(["track:dungeon-cave"]);
-      expect(contexts(GAME_STATES.EDITOR, { run: fakeRun({ role: "chest" }) })[0]).toBe("dungeon:mossy-cellars:chest");
+      expect(contexts(GAME_STATES.EDITOR, { run: fakeRun({ role: "chest" }) })[0]).toBe("dungeon:brick-dungeon:chest");
     });
 
     it("plays boss music in the boss room of every real dungeon once the player is in, and the final room's boss", function () {
@@ -106,7 +106,7 @@ describe("music", function () {
       const run = new Run(dungeon, "Fire", "Tall", DEFAULT_APPEARANCE);
       const found = contexts(GAME_STATES.PLAYING, { run });
       expect(found[found.length - 1]).toBe("dungeon");
-      expect(found.some((context) => context.startsWith("dungeon:mossy-cellars"))).toBe(true);
+      expect(found.some((context) => context.startsWith("dungeon:brick-dungeon"))).toBe(true);
     });
   });
 

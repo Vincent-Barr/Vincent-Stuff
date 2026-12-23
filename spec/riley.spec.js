@@ -38,7 +38,7 @@ describe("Riley", function () {
     const riley = () => {
       const editor = new RoomEditor();
       editor.paint(8, 6, "r");
-      return { ...editor.toTemplate(), name: "riley-room", stages: [false, false, false] };
+      return { ...editor.toTemplate(), name: "riley-room", dungeons: [false, false, false] };
     };
 
     it("is kept in storage and read back with his letter", function () {

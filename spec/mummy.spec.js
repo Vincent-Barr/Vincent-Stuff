@@ -188,7 +188,7 @@ describe("the Mummy rooms", () => {
     expect(validateRoomTemplates()).toEqual([]);
   });
 
-  it("are in the right dungeons: the Crypt rooms from Sunken Crypt on, the others only in Ember Vault", () => {
+  it("are in the right dungeons: the Crypt rooms from Water Dungeon on, the others only in Fire Dungeon", () => {
     for (const [name, stages] of Object.entries(ROOMS)) {
       BASE_DUNGEONS.forEach((definition, stage) => {
         expect(definition.rooms.includes(name)).toBe(stages.includes(stage));

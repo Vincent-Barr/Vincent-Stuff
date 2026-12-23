@@ -341,7 +341,7 @@ function buildDebugCategories() {
       }
     },
     {
-      label: "Test Brass Widow (Ember Vault)",
+      label: "Test Brass Widow (Fire Dungeon)",
       run: (ctx) => {
         const run = ctx.run;
         const dungeon = generateDungeonFor(2, { bossPool: [

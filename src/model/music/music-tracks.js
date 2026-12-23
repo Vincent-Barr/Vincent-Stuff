@@ -42,8 +42,8 @@ const MUSIC_TRACKS = Object.freeze({
 //   house                      inside a house (otherwise the overworld's music carries on)
 //   dungeon                    any dungeon room
 //   dungeon:<kind>             one kind of dungeon room: start, normal, key, chest, boss or cave
-//   dungeon:<dungeon>          one dungeon, by its name in lowercase with dashes (mossy-cellars,
-//                              sunken-crypt, ember-vault)
+//   dungeon:<dungeon>          one dungeon, by its name in lowercase with dashes (brick-dungeon,
+//                              water-dungeon, fire-dungeon)
 //   dungeon:<dungeon>:<kind>   one kind of room in one dungeon
 //   boss                       while any boss is alive in the room you are in
 //   boss:<Enemy>               one boss, by its key in ENEMY_TYPES: Ballrog, BrassWidow, DemonKnight,
@@ -55,7 +55,7 @@ const MUSIC_TRACKS = Object.freeze({
 //
 // Examples:
 //   "boss:BrassWidow": "brass-widow-theme",   (after adding that track to MUSIC_TRACKS)
-//   "dungeon:ember-vault": "ember-vault",
+//   "dungeon:fire-dungeon": "fire-dungeon",
 //   "dead": "none",
 const MUSIC_ASSIGNMENTS = Object.freeze({
   title: "title",

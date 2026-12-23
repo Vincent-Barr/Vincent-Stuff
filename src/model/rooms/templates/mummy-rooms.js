@@ -1,4 +1,4 @@
-// The Mummy rooms, for Sunken Crypt and Ember Vault.
+// The Mummy rooms, for Water Dungeon and Fire Dungeon.
 // Part of the pre-made room list: the legend and drawing rules are in ../room-templates.js.
 // Load before ../room-templates.js, which joins every part into ROOM_TEMPLATES.
 const ROOM_TEMPLATES_MUMMY = [

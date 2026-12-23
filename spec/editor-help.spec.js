@@ -150,7 +150,7 @@ describe("Editor help", function () {
     });
 
     it("names the dungeon on its tick box", function () {
-      expect(editorWidgetHelp("stage:1").text).toContain("Sunken Crypt");
+      expect(editorWidgetHelp("stage:1").text).toContain(DUNGEON_DEFINITIONS[1].name);
     });
 
     it("says that Play Test leaves saved progress alone", function () {

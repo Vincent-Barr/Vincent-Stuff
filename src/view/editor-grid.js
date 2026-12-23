@@ -244,6 +244,10 @@ function drawEditorRoutes(session, grid, pointer) {
 
 // The held enemy's bubble menu.
 function drawEditorMenu(session, grid, pointer) {
+  if (session.moving) {
+    const { col, row, toCol, toRow } = session.moving;
+    drawEditorIcon(session.editor.cellAt(col, row), grid.x + toCol * grid.cell, grid.y + toRow * grid.cell, grid.cell);
+  }
   if (session.menu === null) {
     return;
   }

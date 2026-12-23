@@ -3,7 +3,7 @@
 // MUSIC_ASSIGNMENTS (music-tracks.js). Both are plain functions of their arguments, so Jasmine can test
 // them. No p5 drawing calls. Load after music-tracks.js, game.js and dungeon-definitions.js.
 
-// "Mossy Cellars" -> "mossy-cellars"
+// "Brick Dungeon" -> "brick-dungeon"
 function musicSlug(name) {
   return String(name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
 }

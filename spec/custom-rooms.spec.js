@@ -10,9 +10,9 @@ function fakeStorage() {
 }
 
 // A built-in room under a new name, as a saved room would be.
-function copyOfRoom(roomName, newName, stages = [true, true, true]) {
+function copyOfRoom(roomName, newName, dungeons = [true, true, true]) {
   const original = ROOM_TEMPLATES.find((t) => t.name === roomName);
-  return { name: newName, role: original.role, rows: original.rows.slice(), stages };
+  return { name: newName, role: original.role, rows: original.rows.slice(), dungeons };
 }
 
 describe("Custom rooms", function () {
@@ -82,7 +82,7 @@ describe("Custom rooms", function () {
       const back = loadCustomRooms(storage);
       expect(back.map((r) => r.name)).toEqual(["one", "two"]);
       expect(back[0].rows).toEqual(rooms[0].rows);
-      expect(back[0].stages).toEqual([true, false, false]);
+      expect(back[0].dungeons).toEqual([true, false, false, false, false, false, false]);
     });
 
     it("keeps Ballrog wall spike placements when saving a room", function () {
@@ -93,7 +93,7 @@ describe("Custom rooms", function () {
         role: "normal",
         rows: den.rows.slice(),
         wallSpikes: den.wallSpikes.map((spike) => ({ ...spike })),
-        stages: [true, false, false]
+        dungeons: [true, false, false]
       };
       expect(saveCustomRooms(storage, [room])).toBe(true);
       expect(loadCustomRooms(storage)[0].wallSpikes).toEqual(den.wallSpikes);
@@ -210,20 +210,20 @@ describe("Custom rooms", function () {
       const room = copyOfRoom("pillars", "my-pillars", [true, false, true]);
       const [back] = read(roomExportText(room));
       expect(expandRoomTemplate(back)).toEqual({ name: "my-pillars", role: "normal", rows: room.rows });
-      expect(roomExportText(room)).toContain("level 1");
-      expect(roomExportText(room)).toContain("level 3");
-      expect(roomExportText(room)).not.toContain("level 2");
+      expect(roomExportText(room)).toContain(DUNGEON_DEFINITIONS[0].name);
+      expect(roomExportText(room)).toContain(DUNGEON_DEFINITIONS[2].name);
+      expect(roomExportText(room)).not.toContain(DUNGEON_DEFINITIONS[1].name);
     });
 
     it("keeps patrol routes", function () {
       const withRoute = ROOM_TEMPLATES.find((t) => t.patrols && t.patrols.length > 0);
-      const [back] = read(roomExportText({ ...withRoute, name: "routed", stages: [] }));
+      const [back] = read(roomExportText({ ...withRoute, name: "routed", dungeons: [] }));
       expect(back.patrols).toEqual(withRoute.patrols);
     });
 
     it("exports Ballrog wall spike placements", function () {
       const den = ROOM_TEMPLATES.find((room) => room.name === "ballrog-den");
-      const [back] = read(roomExportText({ ...den, name: "my-ballrog", stages: [] }));
+      const [back] = read(roomExportText({ ...den, name: "my-ballrog", dungeons: [] }));
       expect(back.wallSpikes).toEqual(den.wallSpikes);
     });
 

@@ -137,7 +137,7 @@ describe("EditorSession", function () {
       session.editor.setName("first");
       session.toggleStage(1);
       session.save();
-      expect(new EditorSession(storage).library[0].stages).toEqual([false, true, false]);
+      expect(new EditorSession(storage).library[0].dungeons).toEqual([false, true, false, false, false, false, false]);
       expect(usableCustomTemplates(loadCustomRooms(storage), 1).length).toBe(1);
       expect(usableCustomTemplates(loadCustomRooms(storage), 0).length).toBe(0);
     });
@@ -234,7 +234,7 @@ describe("EditorSession", function () {
       other.openLibraryRow(0);
       expect(other.editor.name).toBe("first");
       expect(other.editor.cellAt(5, 5)).toBe("J");
-      expect(other.stages).toEqual([true, false, false]);
+      expect(other.dungeons).toEqual([true, false, false, false, false, false, false]);
       expect(other.savedName).toBe("first");
       expect(other.isDirty()).toBe(false);
     });

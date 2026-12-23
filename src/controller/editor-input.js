@@ -83,6 +83,8 @@ class EditorSession {
     this.pathsHidden = false;
     this.hold = null;
     this.menu = null;
+    this.grab = null;
+    this.moving = null;
     this.nameFocused = false;
     this.nameSelected = false; // the name is all selected, so the next key replaces it
     this.message = "";
@@ -94,7 +96,7 @@ class EditorSession {
     this.tipsCache = null;
     this.hoverId = null; // the widget the mouse is resting on
     this.hoverFrames = 0;
-    this.open(new RoomEditor(), [false, false, false], null);
+    this.open(new RoomEditor(), DUNGEON_DEFINITIONS.map(() => false), null);
     this.testLoadoutOpen = false;
     this.testClass = "Fire";
     this.testWeapon = "Fireballer";
@@ -102,9 +104,9 @@ class EditorSession {
   }
 
   // Starts working on a room. savedName is the name it has in the library, or null if it is not there.
-  open(editor, stages, savedName) {
+  open(editor, dungeons, savedName) {
     this.editor = editor;
-    this.stages = stages.slice();
+    this.dungeons = dungeons.slice();
     this.savedName = savedName;
     this.mode = "edit";
     this.nameFocused = false;
@@ -116,7 +118,7 @@ class EditorSession {
   }
 
   currentKey() {
-    return JSON.stringify([this.editor.toTemplate(), this.stages]);
+    return JSON.stringify([this.editor.toTemplate(), this.dungeons]);
   }
 
   // True when the room has changed since it was opened or saved.
@@ -261,8 +263,9 @@ function editorLayout(session) {
   add("paths", x + 109, 268, 103, 32, session.pathsHidden ? "Show paths" : "Hide paths", { on: session.pathsHidden });
   add("library", x, 306, 103, 32, "Library");
   add("new", x + 109, 306, 103, 32, "New");
-  Array.from({ length: LEVEL_COUNT }, (_, i) => i).forEach((i) => {
-    add("stage:" + i, x, 366 + i * 32, 212, 28, "Level " + (i + 1) + " dungeons", { on: session.stages[i] === true, checkbox: true });
+  DUNGEON_DEFINITIONS.forEach((definition, i) => {
+    add("stage:" + i, x + (i % 2) * 109, 366 + Math.floor(i / 2) * 32, 103, 28, definition.name.replace(" Dungeon", ""),
+      { on: session.dungeons[i] === true, checkbox: true });
   });
   add("music-prev", x, 620, 28, 32, "<");
   add("music", x + 32, 620, 148, 32, editorMusicName(session.musicId));

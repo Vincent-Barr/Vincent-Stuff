@@ -370,11 +370,10 @@ function editorWidgetHelp(id) {
     }
   }
   if (id.startsWith("stage:")) {
-    const level = Number(id.slice(6));
-    const names = dungeonsForLevel(level).map((n) => DUNGEON_DEFINITIONS[n].name).join(", ");
+    const name = DUNGEON_DEFINITIONS[Number(id.slice(6))].name;
     return {
-      title: "Use in level " + (level + 1),
-      text: "Let the dungeons of level " + (level + 1) + " (" + names + ") pick this room. A room with problems is never used, whatever is ticked."
+      title: "Use in " + name,
+      text: "Let the " + name + " pick this room. A room with problems is never used, whatever is ticked."
     };
   }
   if (id.startsWith("test-class:")) {

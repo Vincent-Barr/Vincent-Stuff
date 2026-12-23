@@ -18,7 +18,7 @@ class EditorSessionLibraryMethods {
       this.say("Another saved room is already called " + name + ".");
       return false;
     }
-    const entry = { ...template, stages: this.stages.slice() };
+    const entry = { ...template, dungeons: this.dungeons.slice() };
     const index = this.library.findIndex((e) => e.name === this.savedName);
     if (index >= 0) {
       this.library[index] = entry;
@@ -35,7 +35,7 @@ class EditorSessionLibraryMethods {
     const problems = this.problems();
     if (problems.length > 0) {
       this.say("Saved, but it cannot be used in a dungeon until its problems are fixed.");
-    } else if (this.stages.some((on) => on)) {
+    } else if (this.dungeons.some((on) => on)) {
       this.say("Saved. Dungeons can use it now.");
     } else {
       this.say("Saved. Tick a dungeon on the right to use it in runs.");
@@ -51,7 +51,7 @@ class EditorSessionLibraryMethods {
     if (role !== "normal") {
       editor.makeBlank(role, EDITOR_DEFAULT_COLS, EDITOR_DEFAULT_ROWS);
     }
-    this.open(editor, [false, false, false], null);
+    this.open(editor, DUNGEON_DEFINITIONS.map(() => false), null);
     this.editor.setName(this.uniqueName("new-room"));
     this.cleanKey = this.currentKey();
     return true;
@@ -76,7 +76,7 @@ class EditorSessionLibraryMethods {
         role: entry.role,
         size: entry.rows[0].length + "x" + entry.rows.length,
         source: "mine",
-        stages: entry.stages,
+        dungeons: entry.dungeons,
         usable: roomProblems(customRoomTemplate(entry), taken).length === 0
       }));
       const builtIn = this.builtIns.map((t) => ({
@@ -84,7 +84,7 @@ class EditorSessionLibraryMethods {
         role: t.role || "normal",
         size: t.rows[0].length + "x" + t.rows.length,
         source: "built-in",
-        stages: null,
+        dungeons: null,
         usable: true
       }));
       this.rowsCache = { version: this.libraryVersion, rows: [...mine, ...builtIn] };
@@ -115,12 +115,12 @@ class EditorSessionLibraryMethods {
     }
     if (row.source === "mine") {
       const entry = this.library.find((e) => e.name === row.name);
-      this.open(new RoomEditor(customRoomTemplate(entry)), entry.stages, entry.name);
+      this.open(new RoomEditor(customRoomTemplate(entry)), entry.dungeons, entry.name);
     } else {
       const template = this.builtIns.find((t) => t.name === row.name);
       const editor = new RoomEditor(template);
       editor.name = this.uniqueName(template.name + "-copy");
-      this.open(editor, [false, false, false], null);
+      this.open(editor, DUNGEON_DEFINITIONS.map(() => false), null);
       this.say("A copy of " + template.name + ". The original is not changed.");
     }
     return true;
@@ -150,7 +150,7 @@ class EditorSessionLibraryMethods {
 
   // The text to copy for the room on the screen.
   exportText() {
-    return roomExportText({ ...this.editor.toTemplate(), stages: this.stages });
+    return roomExportText({ ...this.editor.toTemplate(), dungeons: this.dungeons });
   }
 
   // The text to copy for every saved room, or null when there are none.
