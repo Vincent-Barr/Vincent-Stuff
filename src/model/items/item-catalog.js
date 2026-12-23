@@ -32,39 +32,37 @@ const ITEM_CATALOG = Object.freeze({
   },
   ApprenticeHood: {
     price: 200,
-    make: () => new Helmet({ id: "apprentice-hood", name: "Apprentice Hood", defense: 1 })
+    make: () => new Helmet({ id: "apprentice-hood", name: "Apprentice Hood" })
   },
   ApprenticeRobe: {
     price: 300,
     make: () => new ChestArmor({
       id: "apprentice-robe",
       name: "Apprentice Robe",
-      defense: 1,
-      description: "A light robe with basic protection."
+      description: "A light robe with a plain cut."
     })
   },
   ApprenticeTrousers: {
     price: 250,
-    make: () => new LegArmor({ id: "apprentice-trousers", name: "Apprentice Trousers", defense: 1 })
+    make: () => new LegArmor({ id: "apprentice-trousers", name: "Apprentice Trousers" })
   },
   IronHelm: {
     price: 600,
-    make: () => new Helmet({ id: "iron-helm", name: "Iron Helm", defense: 3 })
+    make: () => new Helmet({ id: "iron-helm", name: "Iron Helm" })
   },
   IronChestplate: {
     price: 1000,
-    make: () => new ChestArmor({ id: "iron-chestplate", name: "Iron Chestplate", defense: 5 })
+    make: () => new ChestArmor({ id: "iron-chestplate", name: "Iron Chestplate" })
   },
   IronGreaves: {
     price: 750,
-    make: () => new LegArmor({ id: "iron-greaves", name: "Iron Greaves", defense: 3 })
+    make: () => new LegArmor({ id: "iron-greaves", name: "Iron Greaves" })
   },
   EmberHat: {
     price: 250,
     make: () => new Helmet({
       id: "ember-hat",
       name: "Ember Hat",
-      defense: 1,
       description: "The Fire mage's hat."
     })
   },
@@ -73,7 +71,6 @@ const ITEM_CATALOG = Object.freeze({
     make: () => new ChestArmor({
       id: "ember-robe",
       name: "Ember Robe",
-      defense: 1,
       description: "The Fire mage's robe."
     })
   },
@@ -82,7 +79,6 @@ const ITEM_CATALOG = Object.freeze({
     make: () => new LegArmor({
       id: "ember-leggings",
       name: "Ember Leggings",
-      defense: 1,
       description: "The Fire mage's leggings."
     })
   },
@@ -91,7 +87,6 @@ const ITEM_CATALOG = Object.freeze({
     make: () => new Helmet({
       id: "frost-hat",
       name: "Frost Hat",
-      defense: 1,
       description: "The Ice mage's hat."
     })
   },
@@ -100,7 +95,6 @@ const ITEM_CATALOG = Object.freeze({
     make: () => new ChestArmor({
       id: "frost-robe",
       name: "Frost Robe",
-      defense: 1,
       description: "The Ice mage's robe."
     })
   },
@@ -109,7 +103,6 @@ const ITEM_CATALOG = Object.freeze({
     make: () => new LegArmor({
       id: "frost-leggings",
       name: "Frost Leggings",
-      defense: 1,
       description: "The Ice mage's leggings."
     })
   },
@@ -118,7 +111,6 @@ const ITEM_CATALOG = Object.freeze({
     make: () => new Helmet({
       id: "dream-hat",
       name: "Dream Hat",
-      defense: 1,
       description: "The Mind mage's hat."
     })
   },
@@ -127,7 +119,6 @@ const ITEM_CATALOG = Object.freeze({
     make: () => new ChestArmor({
       id: "dream-robe",
       name: "Dream Robe",
-      defense: 1,
       description: "The Mind mage's robe."
     })
   },
@@ -136,7 +127,6 @@ const ITEM_CATALOG = Object.freeze({
     make: () => new LegArmor({
       id: "dream-leggings",
       name: "Dream Leggings",
-      defense: 1,
       description: "The Mind mage's leggings."
     })
   },

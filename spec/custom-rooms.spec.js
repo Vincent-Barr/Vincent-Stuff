@@ -209,7 +209,7 @@ describe("Custom rooms", function () {
     it("is the room in the style of room-templates.js and reads back the same", function () {
       const room = copyOfRoom("pillars", "my-pillars", [true, false, true]);
       const [back] = read(roomExportText(room));
-      expect(back).toEqual({ name: "my-pillars", role: "normal", rows: room.rows });
+      expect(expandRoomTemplate(back)).toEqual({ name: "my-pillars", role: "normal", rows: room.rows });
       expect(roomExportText(room)).toContain("dungeon 1");
       expect(roomExportText(room)).toContain("dungeon 3");
       expect(roomExportText(room)).not.toContain("dungeon 2");
@@ -230,7 +230,7 @@ describe("Custom rooms", function () {
     it("exports a key room and a chest room with their kind", function () {
       const [key] = read(roomExportText(copyOfRoom("key-hall", "my-key")));
       expect(key.role).toBe("key");
-      expect(key.rows.join("")).toContain("k");
+      expect(expandRoomTemplate(key).rows.join("")).toContain("k");
       const [chest] = read(roomExportText(copyOfRoom("chest-vault", "my-chest")));
       expect(chest.role).toBe("chest");
       expect(validateRoomTemplates([...ROOM_TEMPLATES, key, chest])).toEqual([]);

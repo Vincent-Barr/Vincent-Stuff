@@ -55,7 +55,10 @@ function drawEditorIcon(char, x, y, size) {
     drawEditorFlatSwatch(char, x, y, size, 255);
     return;
   }
-  if (char === "b" || char === "q") {
+  const item = editorPaletteItem(char);
+  if (item && item.decor) {
+    drawEditorDecor(item.decor, x, y, size);
+  } else if (char === "b" || char === "q") {
     image(editorIconProp(char), x, y, size, size);
   } else if (char === "^" || char === "!") {
     push();
@@ -120,6 +123,34 @@ function drawEditorIcon(char, x, y, size) {
   } else {
     drawEditorTileIcon(char, x, y, size);
   }
+}
+
+// One decoration as the game draws it, on the tile square at x, y.
+const editorDecorIcons = {};
+
+function drawEditorDecor(type, x, y, size) {
+  if (type === "torch") {
+    push();
+    translate(x, y);
+    scale(size / TILE_SIZE);
+    drawTorch(0, 0, AREA_THEMES.mossy.light, frameCount);
+    pop();
+    return;
+  }
+  if (!editorDecorIcons[type]) {
+    const graphic = createGraphics(TILE_SIZE, TILE_SIZE);
+    graphic.noSmooth();
+    graphic.translate(TILE_SIZE / 2, TILE_SIZE / 2);
+    if (type === "ember") { // the game animates embers each frame, so this is a still of one
+      graphic.noStroke();
+      graphic.fill(255, 130, 40);
+      graphic.rect(-2, -1, 3, 3);
+    } else {
+      drawDecal(graphic, type);
+    }
+    editorDecorIcons[type] = graphic;
+  }
+  image(editorDecorIcons[type], x, y, size, size);
 }
 
 // A wall, floor, pit, interior wall, door or exit tile, cut from the game's tile pictures.

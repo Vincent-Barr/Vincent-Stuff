@@ -722,19 +722,13 @@ describe("Appearance palettes", function () {
 });
 
 
-describe("Player i-frames and armor", function () {
+describe("Player i-frames and damage", function () {
   const right = () => new p5.Vector(1, 0);
   let player;
 
   beforeEach(function () {
     player = new Player(100, 100);
   });
-
-  const wear = (defense) => {
-    const robe = new ChestArmor({ id: "robe", name: "Robe", defense });
-    player.inventory.add(robe);
-    player.inventory.equip(robe);
-  };
 
   it("takes no second hit in the same frame, and is shoved", function () {
     player.takeDamage(1, right());
@@ -755,13 +749,15 @@ describe("Player i-frames and armor", function () {
     expect(player.health).toBe(player.maxHealth - 2);
   });
 
-  it("lowers damage by armor, never below the minimum", function () {
-    wear(10); // halves a hit
+  it("takes the full hit whatever is worn, never below the minimum", function () {
+    const robe = new ChestArmor({ id: "robe", name: "Robe" });
+    player.inventory.add(robe);
+    player.inventory.equip(robe);
     player.takeDamage(4);
-    expect(player.health).toBe(player.maxHealth - 2);
+    expect(player.health).toBe(player.maxHealth - 4);
     player.invulnFrames = 0;
-    player.takeDamage(0.25);
-    expect(player.health).toBe(player.maxHealth - 2 - MIN_HIT_DAMAGE);
+    player.takeDamage(0.1);
+    expect(player.health).toBe(player.maxHealth - 4 - MIN_HIT_DAMAGE);
   });
 
   it("does not heal from negative damage", function () {

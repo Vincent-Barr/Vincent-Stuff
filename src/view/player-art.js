@@ -20,7 +20,7 @@ const PLAYER_ART = Object.freeze({
     // hitbox, for each way the player faces. The weapon's grip is drawn here.
     hand: {
       down: { x: 4, y: 5 },
-      up: { x: -4, y: -15 },
+      up: { x: -4, y: -20 },
       right: { x: 11, y: -8 },
       left: { x: -11, y: -8 }
     },

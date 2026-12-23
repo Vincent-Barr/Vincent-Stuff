@@ -54,6 +54,7 @@ function drawEditorPreview(preview, grid) {
   translate(grid.x, grid.y);
   scale(grid.cell / TILE_SIZE);
   image(preview.graphic, 0, 0);
+  drawEmbers(preview.room);
   drawWallSpikes(preview.room);
   preview.room.hazardFrame = frameCount; // so the traps cycle: warn, fire, rest
   drawRoomFeatures(preview.room);

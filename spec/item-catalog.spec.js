@@ -72,7 +72,6 @@ describe("street clothes", function () {
       for (const slot of ["head", "body", "legs"]) {
         expect(player.inventory.getEquipped(slot)).toBeNull();
       }
-      expect(player.getDefense()).toBe(0);
     }
   });
 });

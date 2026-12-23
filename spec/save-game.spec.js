@@ -89,7 +89,6 @@ describe("Saved items", function () {
         stats: { damage: 1, cooldown: 25, projectileSpeed: 6, range: 220 }, affixes: ["Sparkly"] },
       { kind: "generated", base: "wand", rarity: "rare", stats: null, affixes: [] },
       { kind: "armor", slot: "feet", id: "boots", name: "Boots", defense: 1 },
-      { kind: "armor", slot: "head", id: "cap", name: "Cap", defense: -1 },
       { kind: "consumable", id: "", name: "Potion", healthRestore: 2 }
     ];
     for (const entry of bad) {
@@ -211,7 +210,6 @@ describe("Saved game", function () {
     }
     const loaded = runFromSave(data, createOverworlds(320, 160));
     expect(loaded).not.toBeNull();
-    expect(loaded.player.getDefense()).toBe(run.player.getDefense());
   });
 
   it("keeps the bag slot by slot, the equipment and the gold, with no extra starting weapons", function () {

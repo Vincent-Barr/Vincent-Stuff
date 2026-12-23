@@ -160,11 +160,7 @@ class ProjectileWeapon extends Weapon {
 
 class Armor extends Item {
   constructor(options = {}) {
-    const resolved = { ...options, maxStackSize: 1 };
-    super(resolved);
-    const defense = options.defense === undefined ? 0 : options.defense;
-    requireNonNegativeNumber(defense, "defense");
-    this.defense = defense;
+    super({ ...options, maxStackSize: 1 });
   }
 }
 

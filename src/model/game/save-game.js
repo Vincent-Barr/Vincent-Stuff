@@ -36,7 +36,7 @@
 //   { kind: "generated", base, rarity, stats, affixes }
 //                                            a rolled weapon: its base id, rarity id, the stats it
 //                                            rolled and its affix names, built with no rolling
-//   { kind: "armor", slot, id, name, value, defense, description, rarity }
+//   { kind: "armor", slot, id, name, value, description, rarity }
 //   { kind: "consumable", id, name, value, maxStackSize, healthRestore, description }
 //   { kind: "key", color }                    a key for a locked chest, made by createKey (locks.js)
 // Armor and potions are plain data, so their fields are kept as they are.
@@ -57,8 +57,8 @@ function itemToSave(item) {
     if (slot === undefined) {
       return null;
     }
-    const { id, name, value, defense, description } = item;
-    return withUpgradesSaved(item, { kind: "armor", slot, id, name, value, defense, description, rarity: item.rarity });
+    const { id, name, value, description } = item;
+    return withUpgradesSaved(item, { kind: "armor", slot, id, name, value, description, rarity: item.rarity });
   }
   if (item instanceof Consumable && Number.isFinite(item.maxStackSize)) {
     const { id, name, value, maxStackSize, healthRestore, description } = item;
@@ -125,8 +125,8 @@ function itemFromSaveWithoutUpgrades(entry) {
         if (type === null) {
           return null;
         }
-        const { id, name, value, defense, description } = entry; // an old save's statBonuses are ignored
-        const piece = new type({ id, name, value, defense, description });
+        const { id, name, value, description } = entry; // an old save's defense and statBonuses are ignored
+        const piece = new type({ id, name, value, description });
         if (RARITIES.some((r) => r.id === entry.rarity)) {
           piece.rarity = entry.rarity; // gear from a chest
         }

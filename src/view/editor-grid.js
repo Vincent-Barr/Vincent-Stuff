@@ -16,6 +16,12 @@ function drawEditorGrid(session, grid, pointer) {
       }
     }
   }
+  if (preview === null || preview.room === null) {
+    for (const d of editor.validDecor()) {
+      drawEditorFlatSwatch(d.type.charAt(0), grid.x + (d.col + 0.25) * grid.cell,
+        grid.y + (d.row + 0.25) * grid.cell, grid.cell / 2, 255);
+    }
+  }
   // an enemy route, in the order its pathing enemy walks it
   stroke(PALETTE.frost);
   strokeWeight(2);

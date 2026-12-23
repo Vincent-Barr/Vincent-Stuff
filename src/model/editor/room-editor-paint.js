@@ -16,6 +16,9 @@ class RoomEditorPaintMethods {
     if (item.roles && !item.roles.includes(this.role)) {
       return this.refuse(item.label + " is only for " + item.roles.join(" or ") + " rooms.");
     }
+    if (item.decor) {
+      return this.setDecor(col, row, item.decor);
+    }
     if (char === WALL_SPIKE_TOOL) {
       return this.setWallSpike(col, row, true);
     }
@@ -54,6 +57,13 @@ class RoomEditorPaintMethods {
     if (!this.inBounds(col, row)) {
       return false;
     }
+    // a piece standing on a decoration goes first, then the decoration under it
+    const under = this.decor.findIndex((d) => d.col === col && d.row === row);
+    if (under >= 0 && (this.grid[row][col] === "." || this.grid[row][col] === "#")) {
+      this.decor.splice(under, 1);
+      this.version++;
+      return true;
+    }
     if (this.isBorder(col, row)) {
       if (this.grid[row][col] === "#" && this.hasBallrog() && this.setWallSpike(col, row, false)) {
         return true;
@@ -64,6 +74,20 @@ class RoomEditorPaintMethods {
       return false;
     }
     this.grid[row][col] = ".";
+    this.version++;
+    return true;
+  }
+
+  // Puts a decoration on a tile, in place of any already there.
+  setDecor(col, row, type) {
+    const next = { type, col, row };
+    if (!decorFits(this.grid, next)) {
+      return this.refuse(type === "torch" ? "A torch goes on a wall with floor below it." : "That goes on floor.");
+    }
+    if (this.decor.some((d) => d.col === col && d.row === row && d.type === type)) {
+      return false;
+    }
+    this.decor = this.decor.filter((d) => d.col !== col || d.row !== row).concat(next);
     this.version++;
     return true;
   }

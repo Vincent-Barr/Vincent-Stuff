@@ -188,8 +188,8 @@ function validateHouseTemplate(template) {
     bad("every row must be the same length");
     return problems;
   }
-  if (cols < 6 || rows < 6 || cols > SCREEN_COLS || rows > SCREEN_ROWS) {
-    bad("size " + cols + "x" + rows + " must be 6 to " + SCREEN_COLS + " wide and 6 to " + SCREEN_ROWS + " tall");
+  if (cols < 6 || rows < 6 || cols > ROOM_MAX_COLS || rows > ROOM_MAX_ROWS) {
+    bad("size " + cols + "x" + rows + " must be 6 to " + ROOM_MAX_COLS + " wide and 6 to " + ROOM_MAX_ROWS + " tall");
     return problems;
   }
   const unknown = new Set();

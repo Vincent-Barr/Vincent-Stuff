@@ -6,6 +6,22 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "open-field",
     role: "normal",
     // Full-screen room with two doors on every wall.
+    decor: [
+      { type: "torch", col: 10, row: 0 }, { type: "torch", col: 31, row: 0 },
+      { type: "pebbles", col: 23, row: 1 }, { type: "pebbles", col: 29, row: 1 },
+      { type: "crack", col: 3, row: 2 }, { type: "crack", col: 4, row: 2 },
+      { type: "crack", col: 16, row: 3 }, { type: "crack", col: 32, row: 3 },
+      { type: "pebbles", col: 3, row: 4 }, { type: "pebbles", col: 8, row: 4 },
+      { type: "pebbles", col: 16, row: 5 }, { type: "crack", col: 20, row: 6 },
+      { type: "pebbles", col: 26, row: 6 }, { type: "crack", col: 30, row: 6 },
+      { type: "crack", col: 35, row: 7 }, { type: "crack", col: 38, row: 7 },
+      { type: "crack", col: 10, row: 9 }, { type: "pebbles", col: 38, row: 12 },
+      { type: "crack", col: 38, row: 13 }, { type: "crack", col: 11, row: 16 },
+      { type: "pebbles", col: 19, row: 16 }, { type: "pebbles", col: 2, row: 17 },
+      { type: "crack", col: 21, row: 18 }, { type: "crack", col: 37, row: 19 },
+      { type: "pebbles", col: 11, row: 21 }, { type: "crack", col: 3, row: 22 },
+      { type: "pebbles", col: 16, row: 22 }
+    ],
     rows: [
       "########++###################++#########",
       "#......................................#",
@@ -38,6 +54,18 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "pillars",
     role: "normal",
     // Four pillars, bats and jellies. Two doors on the west wall.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 24, row: 0 },
+      { type: "pebbles", col: 22, row: 2 }, { type: "pebbles", col: 21, row: 4 },
+      { type: "crack", col: 1, row: 6 }, { type: "pebbles", col: 17, row: 6 },
+      { type: "pebbles", col: 20, row: 6 }, { type: "pebbles", col: 1, row: 7 },
+      { type: "pebbles", col: 11, row: 7 }, { type: "pebbles", col: 2, row: 9 },
+      { type: "crack", col: 2, row: 11 }, { type: "pebbles", col: 6, row: 12 },
+      { type: "pebbles", col: 16, row: 13 }, { type: "pebbles", col: 18, row: 13 },
+      { type: "crack", col: 3, row: 14 }, { type: "crack", col: 4, row: 14 },
+      { type: "pebbles", col: 27, row: 14 }, { type: "crack", col: 13, row: 15 },
+      { type: "pebbles", col: 18, row: 15 }, { type: "pebbles", col: 24, row: 16 }
+    ],
     rows: [
       "##############++################",
       "#..............................#",
@@ -64,6 +92,15 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "pit-moat",
     role: "normal",
     // A big pit in the middle. Walk around it.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 21, row: 0 },
+      { type: "pebbles", col: 18, row: 1 }, { type: "crack", col: 7, row: 2 },
+      { type: "pebbles", col: 17, row: 2 }, { type: "pebbles", col: 22, row: 3 },
+      { type: "crack", col: 13, row: 4 }, { type: "pebbles", col: 7, row: 5 },
+      { type: "crack", col: 23, row: 6 }, { type: "pebbles", col: 23, row: 9 },
+      { type: "pebbles", col: 24, row: 11 }, { type: "pebbles", col: 16, row: 13 },
+      { type: "pebbles", col: 21, row: 14 }, { type: "crack", col: 11, row: 15 }
+    ],
     rows: [
       "######++###########++#######",
       "#..........................#",
@@ -88,6 +125,13 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "gauntlet",
     role: "normal",
     // Wide hall with two barriers to weave around.
+    decor: [
+      { type: "torch", col: 9, row: 0 }, { type: "torch", col: 27, row: 0 },
+      { type: "crack", col: 4, row: 1 }, { type: "crack", col: 21, row: 2 },
+      { type: "pebbles", col: 32, row: 2 }, { type: "pebbles", col: 13, row: 3 },
+      { type: "pebbles", col: 19, row: 5 }, { type: "pebbles", col: 22, row: 8 },
+      { type: "crack", col: 4, row: 11 }
+    ],
     rows: [
       "###++########################++#####",
       "#...........x......................#",
@@ -108,6 +152,13 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "turret-room",
     role: "normal",
     // Peeper Jr. turrets in the corners.
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 18, row: 0 },
+      { type: "pebbles", col: 3, row: 1 }, { type: "pebbles", col: 11, row: 3 },
+      { type: "crack", col: 22, row: 3 }, { type: "crack", col: 4, row: 7 },
+      { type: "crack", col: 3, row: 8 }, { type: "crack", col: 13, row: 8 },
+      { type: "crack", col: 3, row: 9 }, { type: "crack", col: 6, row: 9 }
+    ],
     rows: [
       "###########++###########",
       "#......................#",
@@ -132,6 +183,14 @@ const ROOM_TEMPLATES_ENEMY = [
     // Two Blockettes patrol down the room, one on each side of the middle: the left one goes across
     // the top, down and back, and the right one the other way. Shoot them from behind or the side.
     // A Ghoul waits in the middle of the room.
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 18, row: 0 },
+      { type: "pebbles", col: 2, row: 4 }, { type: "crack", col: 5, row: 4 },
+      { type: "pebbles", col: 6, row: 4 }, { type: "pebbles", col: 17, row: 5 },
+      { type: "crack", col: 8, row: 6 }, { type: "crack", col: 10, row: 8 },
+      { type: "crack", col: 5, row: 10 }, { type: "pebbles", col: 6, row: 11 },
+      { type: "crack", col: 9, row: 11 }
+    ],
     rows: [
       "###########++###########",
       "#......................#",
@@ -156,6 +215,15 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "dig-site",
     role: "normal",
     // Diggers around the pits and barrels: their boulders hop over a pit and break where they land in one.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 25, row: 0 },
+      { type: "pebbles", col: 4, row: 3 }, { type: "crack", col: 13, row: 5 },
+      { type: "pebbles", col: 27, row: 5 }, { type: "crack", col: 1, row: 6 },
+      { type: "crack", col: 18, row: 6 }, { type: "pebbles", col: 25, row: 8 },
+      { type: "pebbles", col: 31, row: 8 }, { type: "pebbles", col: 10, row: 9 },
+      { type: "pebbles", col: 23, row: 9 }, { type: "crack", col: 4, row: 10 },
+      { type: "crack", col: 8, row: 11 }, { type: "pebbles", col: 29, row: 11 }
+    ],
     rows: [
       "###############++################",
       "#...............................#",
@@ -176,6 +244,19 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "dig-crew",
     role: "normal",
     // Two Diggers, a Skeleton and a purple Shadow Wizard behind pillars.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 25, row: 0 },
+      { type: "crack", col: 5, row: 1 }, { type: "pebbles", col: 14, row: 2 },
+      { type: "pebbles", col: 18, row: 4 }, { type: "crack", col: 1, row: 5 },
+      { type: "crack", col: 23, row: 5 }, { type: "pebbles", col: 5, row: 6 },
+      { type: "pebbles", col: 16, row: 6 }, { type: "pebbles", col: 28, row: 6 },
+      { type: "pebbles", col: 31, row: 6 }, { type: "crack", col: 19, row: 7 },
+      { type: "crack", col: 13, row: 8 }, { type: "crack", col: 14, row: 8 },
+      { type: "pebbles", col: 9, row: 9 }, { type: "crack", col: 12, row: 9 },
+      { type: "crack", col: 29, row: 9 }, { type: "pebbles", col: 30, row: 9 },
+      { type: "crack", col: 7, row: 10 }, { type: "pebbles", col: 10, row: 10 },
+      { type: "crack", col: 26, row: 10 }
+    ],
     rows: [
       "###############++################",
       "#...............................#",
@@ -196,6 +277,16 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "splash-pool",
     role: "normal",
     // Three Splash Jellies among pillars: an Ice hit freezes one, and sliding it into a pillar shatters it.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 25, row: 0 },
+      { type: "pebbles", col: 14, row: 1 }, { type: "crack", col: 13, row: 2 },
+      { type: "crack", col: 11, row: 3 }, { type: "crack", col: 13, row: 3 },
+      { type: "pebbles", col: 14, row: 5 }, { type: "crack", col: 17, row: 5 },
+      { type: "pebbles", col: 18, row: 5 }, { type: "pebbles", col: 7, row: 6 },
+      { type: "crack", col: 7, row: 7 }, { type: "pebbles", col: 27, row: 7 },
+      { type: "pebbles", col: 11, row: 8 }, { type: "pebbles", col: 13, row: 11 },
+      { type: "crack", col: 24, row: 11 }
+    ],
     rows: [
       "###############++################",
       "#...............................#",
@@ -215,6 +306,15 @@ const ROOM_TEMPLATES_ENEMY = [
   {
     name: "hypno-hall",
     role: "normal",
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 25, row: 0 },
+      { type: "crack", col: 6, row: 4 }, { type: "pebbles", col: 25, row: 5 },
+      { type: "pebbles", col: 26, row: 6 }, { type: "pebbles", col: 6, row: 7 },
+      { type: "pebbles", col: 5, row: 8 }, { type: "crack", col: 5, row: 9 },
+      { type: "pebbles", col: 24, row: 9 }, { type: "crack", col: 1, row: 10 },
+      { type: "pebbles", col: 15, row: 10 }, { type: "crack", col: 25, row: 10 },
+      { type: "crack", col: 4, row: 11 }, { type: "crack", col: 18, row: 11 }
+    ],
     rows: [
       "###############++################",
       "#...............................#",
@@ -235,6 +335,16 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "metal-yard",
     role: "normal",
     // Three Metal Jellies among pillars: a pillar blocks a slow walker, but not a jump.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 25, row: 0 },
+      { type: "pebbles", col: 11, row: 4 }, { type: "crack", col: 19, row: 4 },
+      { type: "pebbles", col: 7, row: 5 }, { type: "pebbles", col: 19, row: 5 },
+      { type: "pebbles", col: 11, row: 8 }, { type: "crack", col: 17, row: 8 },
+      { type: "crack", col: 20, row: 9 }, { type: "crack", col: 3, row: 10 },
+      { type: "crack", col: 13, row: 11 }, { type: "pebbles", col: 21, row: 11 },
+      { type: "pebbles", col: 27, row: 11 }, { type: "pebbles", col: 28, row: 11 },
+      { type: "crack", col: 29, row: 11 }
+    ],
     rows: [
       "###############++################",
       "#...............................#",
@@ -255,6 +365,13 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "wizard-gang",
     role: "normal",
     // The Shadow Wizard Money Gang: one of each colour, with Peeper Jr. watching from a corner.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 25, row: 0 },
+      { type: "crack", col: 23, row: 4 }, { type: "pebbles", col: 3, row: 5 },
+      { type: "pebbles", col: 24, row: 5 }, { type: "crack", col: 28, row: 5 },
+      { type: "pebbles", col: 31, row: 5 }, { type: "pebbles", col: 17, row: 8 },
+      { type: "crack", col: 30, row: 10 }
+    ],
     rows: [
       "################++################",
       "#................................#",
@@ -276,6 +393,15 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "split",
     role: "normal",
     // A wall with a gap through the middle.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 24, row: 0 },
+      { type: "crack", col: 19, row: 1 }, { type: "crack", col: 28, row: 1 },
+      { type: "crack", col: 5, row: 2 }, { type: "crack", col: 20, row: 2 },
+      { type: "pebbles", col: 3, row: 5 }, { type: "pebbles", col: 1, row: 7 },
+      { type: "pebbles", col: 30, row: 7 }, { type: "pebbles", col: 9, row: 8 },
+      { type: "pebbles", col: 27, row: 9 }, { type: "crack", col: 8, row: 16 },
+      { type: "crack", col: 24, row: 16 }, { type: "pebbles", col: 8, row: 17 }
+    ],
     rows: [
       "##############++################",
       "#..............................#",
@@ -302,6 +428,15 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "zombie-den",
     role: "normal",
     // Lots of zombies.
+    decor: [
+      { type: "torch", col: 7, row: 0 }, { type: "torch", col: 21, row: 0 },
+      { type: "pebbles", col: 6, row: 2 }, { type: "crack", col: 16, row: 4 },
+      { type: "crack", col: 24, row: 6 }, { type: "pebbles", col: 9, row: 7 },
+      { type: "pebbles", col: 8, row: 10 }, { type: "crack", col: 26, row: 11 },
+      { type: "crack", col: 7, row: 12 }, { type: "pebbles", col: 12, row: 13 },
+      { type: "pebbles", col: 13, row: 14 }, { type: "pebbles", col: 1, row: 15 },
+      { type: "pebbles", col: 25, row: 17 }
+    ],
     rows: [
       "#############++#############",
       "#..........................#",
@@ -330,6 +465,13 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "bat-cave",
     role: "normal",
     // Bats and a few stalagmites.
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 18, row: 0 },
+      { type: "crack", col: 14, row: 2 }, { type: "pebbles", col: 16, row: 4 },
+      { type: "crack", col: 21, row: 4 }, { type: "crack", col: 2, row: 8 },
+      { type: "crack", col: 15, row: 9 }, { type: "crack", col: 3, row: 10 },
+      { type: "pebbles", col: 18, row: 10 }, { type: "pebbles", col: 10, row: 11 }
+    ],
     rows: [
       "###########++###########",
       "#......................#",
@@ -350,6 +492,20 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "skeleton-hall",
     role: "normal",
     // Skeletons shooting between pillars.
+    decor: [
+      { type: "torch", col: 9, row: 0 }, { type: "torch", col: 27, row: 0 },
+      { type: "crack", col: 2, row: 2 }, { type: "crack", col: 9, row: 2 },
+      { type: "pebbles", col: 17, row: 2 }, { type: "crack", col: 25, row: 2 },
+      { type: "pebbles", col: 29, row: 4 }, { type: "crack", col: 2, row: 5 },
+      { type: "crack", col: 31, row: 8 }, { type: "pebbles", col: 12, row: 9 },
+      { type: "crack", col: 7, row: 10 }, { type: "crack", col: 1, row: 11 },
+      { type: "crack", col: 2, row: 11 }, { type: "pebbles", col: 6, row: 11 },
+      { type: "pebbles", col: 20, row: 11 }, { type: "crack", col: 31, row: 11 },
+      { type: "crack", col: 15, row: 12 }, { type: "pebbles", col: 25, row: 12 },
+      { type: "crack", col: 26, row: 12 }, { type: "pebbles", col: 16, row: 13 },
+      { type: "crack", col: 20, row: 13 }, { type: "pebbles", col: 34, row: 13 },
+      { type: "crack", col: 23, row: 15 }, { type: "crack", col: 30, row: 15 }
+    ],
     rows: [
       "#################++#################",
       "#..................................#",
@@ -374,6 +530,14 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "bouncer-court",
     role: "normal",
     // Two Bouncers in an open court. Pillars give the player something to dodge around.
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 19, row: 0 },
+      { type: "pebbles", col: 15, row: 2 }, { type: "crack", col: 20, row: 2 },
+      { type: "pebbles", col: 21, row: 2 }, { type: "crack", col: 7, row: 3 },
+      { type: "crack", col: 9, row: 5 }, { type: "pebbles", col: 13, row: 5 },
+      { type: "pebbles", col: 12, row: 9 }, { type: "crack", col: 21, row: 10 },
+      { type: "pebbles", col: 13, row: 12 }, { type: "pebbles", col: 4, row: 13 }
+    ],
     rows: [
       "###########++############",
       "#.......................#",
@@ -396,6 +560,12 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "bouncer-hall",
     role: "normal",
     // A long hall with three Bouncers in a row. The gaps between the pillars are the only way through.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 23, row: 0 },
+      { type: "crack", col: 3, row: 4 }, { type: "pebbles", col: 3, row: 6 },
+      { type: "pebbles", col: 17, row: 6 }, { type: "pebbles", col: 7, row: 8 },
+      { type: "pebbles", col: 16, row: 9 }
+    ],
     rows: [
       "##############++###############",
       "#.............................#",
@@ -414,6 +584,14 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "spark-grove",
     role: "normal",
     // Spark Bark turrets among scattered tree trunks. The trunks block their sight.
+    decor: [
+      { type: "torch", col: 7, row: 0 }, { type: "torch", col: 20, row: 0 },
+      { type: "crack", col: 18, row: 1 }, { type: "pebbles", col: 6, row: 2 },
+      { type: "pebbles", col: 14, row: 2 }, { type: "crack", col: 1, row: 4 },
+      { type: "crack", col: 18, row: 5 }, { type: "crack", col: 21, row: 5 },
+      { type: "pebbles", col: 17, row: 8 }, { type: "pebbles", col: 17, row: 9 },
+      { type: "pebbles", col: 3, row: 11 }, { type: "crack", col: 5, row: 11 }
+    ],
     rows: [
       "############++#############",
       "#.........................#",
@@ -439,6 +617,13 @@ const ROOM_TEMPLATES_ENEMY = [
     role: "normal",
     // Spark Bark turrets either side of a pit band. Pits do not block sight or shots, so they can
     // see across it, and anything that falls in is gone.
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 19, row: 0 },
+      { type: "pebbles", col: 9, row: 1 }, { type: "pebbles", col: 10, row: 1 },
+      { type: "crack", col: 14, row: 1 }, { type: "crack", col: 7, row: 2 },
+      { type: "crack", col: 10, row: 2 }, { type: "crack", col: 5, row: 3 },
+      { type: "pebbles", col: 19, row: 10 }, { type: "pebbles", col: 14, row: 11 }
+    ],
     rows: [
       "###########++############",
       "#.......................#",
@@ -459,6 +644,13 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "knight-and-bark",
     role: "normal",
     // A Bouncer and two Spark Barks. Hide behind a pillar from the Barks and the Bouncer bounces after you.
+    decor: [
+      { type: "torch", col: 7, row: 0 }, { type: "torch", col: 22, row: 0 },
+      { type: "pebbles", col: 15, row: 5 }, { type: "crack", col: 8, row: 8 },
+      { type: "pebbles", col: 2, row: 9 }, { type: "crack", col: 13, row: 9 },
+      { type: "crack", col: 8, row: 11 }, { type: "crack", col: 1, row: 12 },
+      { type: "pebbles", col: 12, row: 12 }, { type: "pebbles", col: 18, row: 12 }
+    ],
     rows: [
       "#############++##############",
       "#...........................#",

@@ -161,6 +161,9 @@ class Run {
       this.player.dashFrames = 0; // a dash ends at the door
     }
     room.onEnter();
+    if (this.player && typeof room.placeBerries === "function") {
+      room.placeBerries(this.player.profile);
+    }
     room.startEnemyDelay(); // enemies by the door hold still a moment, so they cannot hit on arrival
   }
 

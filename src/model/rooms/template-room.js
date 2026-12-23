@@ -18,7 +18,15 @@ class TemplateRoom extends Room {
     this.wallSpikes = template.wallSpikes || [];
     this.overworldExit = template.overworldExit; // null unless this is a start room
     this.onwardDoor = template.onwardDoor; // null unless this is a boss room with a > door
+    // A decal's place within its tile comes from the tile, so it looks the same every time.
+    const decor = template.decor || [];
+    this.torches = decor.filter((d) => d.type === "torch").map(({ col, row }) => ({ col, row }));
+    this.decals = decor.filter((d) => d.type !== "torch").map(({ type, col, row }) => ({
+      col, row, kind: type,
+      dx: ((col * 7 + row * 3) % 10) / 10, dy: ((col * 3 + row * 7) % 10) / 10, flip: (col + row) % 2 === 1
+    }));
     this.spawned = false;
+    this.berriesPlaced = false;
     this.tileGrid = [];
     this.generateLayout();
     this.chests = template.chests.map(({ col, row }) => new Chest(
@@ -72,6 +80,24 @@ class TemplateRoom extends Room {
         enemy.rig.startStartup();
       }
       this.enemies.push(enemy);
+    });
+  }
+
+  // Lays out the room's small heart berry, once, unless this save has found it before.
+  placeBerries(profile) {
+    if (this.berriesPlaced) {
+      return;
+    }
+    this.berriesPlaced = true;
+    (this.template.smallBerries || []).forEach(({ col, row }, i) => {
+      const sourceKey = "room:" + this.template.name + (i > 0 ? ":" + i : "");
+      if (!profile.hasFoundBerry(sourceKey)) {
+        this.items.push(new ItemDrop(
+          this.x + (col + 0.5) * this.tileSize - ITEM_DROP_SIZE / 2,
+          this.y + (row + 0.5) * this.tileSize - ITEM_DROP_SIZE / 2,
+          new HeartBerry({ small: true, sourceKey })
+        ));
+      }
     });
   }
 

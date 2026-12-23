@@ -16,7 +16,6 @@ const PLAYER_HURT_FRAMES = 20; // how long the hurt pose shows: the player and w
 // No more hits for this long after one lands: the hurt pose, then half a second to get away.
 const PLAYER_IFRAMES = PLAYER_HURT_FRAMES + 30;
 const MIN_HIT_DAMAGE = 0.5; // armor never takes a hit below this
-const ARMOR_SCALE = 10; // a hit is multiplied by ARMOR_SCALE / (ARMOR_SCALE + defense)
 const MELEE_BUFFER_FRAMES = 8; // a swing pressed this close to the end of one is remembered
 const COMBO_WINDOW_FRAMES = 8; // how soon after a swing the next one still counts toward the combo
 const COMBO_STEPS = 3;

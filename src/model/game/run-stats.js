@@ -17,7 +17,7 @@ function itemWorth(item) {
   } else if (item instanceof Consumable) {
     kind = 1;
   }
-  return rarity * 10000 + kind * 1000 + (item.damage || item.defense || 0);
+  return rarity * 10000 + kind * 1000 + (item.damage || 0);
 }
 
 // Keeps item as the best find if it beats the one so far. Money does not count.

@@ -134,9 +134,11 @@ function buildRoomGraphic(room) {
       }
     }
   }
+  if (room.decals.length > 0) {
+    drawFloorDressing(g, room);
+  }
   if (room.area) {
     g.noTint();
-    drawFloorDressing(g, room);
   }
   return g;
 }

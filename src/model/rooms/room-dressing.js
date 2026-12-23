@@ -1,7 +1,7 @@
-// Dresses a dungeon's rooms for their area (area-themes.js): floor decoration, wall torches,
-// barrels and powder kegs, trap strips and shrines. Everything comes from the dungeon's seed, so
-// the same seed dresses the same way. Nothing is put where it could block a door, an enemy, a
-// chest or the path between them. Start and boss rooms only get decoration and torches.
+// Dresses a dungeon's rooms for their area (area-themes.js). Rooms are laid out by hand, so only
+// caves get random floor decoration, wall torches, barrels and powder kegs, trap strips and
+// shrines. Everything comes from the dungeon's seed, so the same seed dresses the same way. Nothing
+// is put where it could block a door, an enemy, a chest or the path between them.
 // No p5 drawing calls, so Jasmine can test it without a canvas.
 // Load after rng.js, tile-types.js, area-themes.js and dungeon-hazards.js.
 
@@ -216,21 +216,22 @@ function dressDungeon(dungeon, themeName, rng) {
   }
   for (const room of dungeon.rooms) {
     room.area = theme;
+    // Every other room is laid out by hand. Caves are generated, so they are filled at random.
+    if (!room.isCave) {
+      continue;
+    }
     placeDecals(room, theme, rng);
     placeTorches(room, theme, rng);
-    if (room.role !== "normal") {
-      continue; // start and boss rooms stay clear for the way in and the boss fight
-    }
     const keyTiles = keyTilesOf(room);
     placeBarrels(room, theme, rng, keyTiles);
     if (room.traps.length === 0 && theme.trap && rng() < theme.trapChance) {
       placeTraps(room, theme, rng);
     }
   }
-  // Keep authored shrines and add only enough generated ones to meet the area's count.
+  // Caves may get shrines, up to the area's count less the ones placed by hand.
   const authoredShrines = dungeon.rooms.filter((room) => room.shrine).length;
   const shrineCount = Math.max(0, theme.shrines - authoredShrines);
-  const open = dungeon.rooms.filter((r) => r.role === "normal" && r.lockRole === null && !r.shrine);
+  const open = dungeon.rooms.filter((r) => r.isCave && r.lockRole === null && !r.shrine);
   const candidates = shuffled(open, rng);
   for (const room of candidates.slice(0, shrineCount)) {
     const keyTiles = keyTilesOf(room);

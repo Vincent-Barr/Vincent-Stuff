@@ -8,7 +8,8 @@ class RoomEditorHistoryMethods {
       role: this.role,
       rows: this.rowsText(),
       patrols: this.patrols,
-      wallSpikes: this.wallSpikes
+      wallSpikes: this.wallSpikes,
+      decor: this.decor
     });
   }
 
@@ -17,6 +18,7 @@ class RoomEditorHistoryMethods {
     this.role = saved.role;
     this.grid = saved.rows.map((row) => [...row]);
     this.patrols = saved.patrols;
+    this.decor = saved.decor;
     this.wallSpikes = Array.isArray(saved.wallSpikes)
       ? saved.wallSpikes.map((spike) => ({ ...spike }))
       : undefined;
@@ -32,6 +34,7 @@ class RoomEditorHistoryMethods {
     if (this.pending === null) {
       return;
     }
+    this.decor = this.validDecor(); // a wall or pit painted over one takes it away
     if (this.pending !== this.snapshot()) {
       this.undoStack.push(this.pending);
       if (this.undoStack.length > EDITOR_UNDO_LIMIT) {

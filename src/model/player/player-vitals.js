@@ -1,4 +1,4 @@
-// Health, damage taken and given, defense, stuns, shoves, hypnosis and experience.
+// Health, damage taken and given, stuns, shoves, hypnosis and experience.
 // Part of the Player class: player.js holds the constructor and update(), and loads first. These methods
 // are added to Player by addPlayerMethods(), so they are used exactly as if they were written in the class.
 
@@ -98,18 +98,6 @@ class PlayerVitalsMethods {
     });
   }
 
-  // The defense of the armor worn, added up.
-  getDefense() {
-    let defense = 0;
-    for (const name of ["head", "body", "legs"]) {
-      const slot = this.inventory.equipment[name];
-      if (slot !== null) {
-        defense += slot.item.defense;
-      }
-    }
-    return defense;
-  }
-
   // Gives back health, up to the maximum. The dead stay dead.
   heal(amount) {
     if (!this.isDead() && amount > 0) {
@@ -123,7 +111,7 @@ class PlayerVitalsMethods {
 
   // Enemies and hazards should call this instead of changing health directly.
   // fromDir is the direction the hit travels. Leave it out for damage with no shove.
-  // Armor lowers the damage, and after a hit the player cannot be hit again for a short while.
+  // After a hit the player cannot be hit again for a short while.
   // A hit with a direction also knocks the player back into the hurt pose.
   // Returns true when the hit landed.
   takeDamage(amount, fromDir, options = {}) {
@@ -133,11 +121,7 @@ class PlayerVitalsMethods {
     if (amount <= 0 || this.invulnFrames > 0 || this.isDead()) {
       return false;
     }
-    const bypassArmor = options.bypassArmor === true;
-    const reduced = bypassArmor
-      ? amount
-      : amount * ARMOR_SCALE / (ARMOR_SCALE + this.getDefense());
-    const left = this.health - Math.max(MIN_HIT_DAMAGE, reduced);
+    const left = this.health - Math.max(MIN_HIT_DAMAGE, amount);
     this.health = Math.max(0, Math.round(left * 100) / 100); // two decimals, so no stray slivers
     this.invulnFrames = PLAYER_IFRAMES;
     this.cancelCharge(); // a hit breaks the charge
@@ -158,7 +142,7 @@ class PlayerVitalsMethods {
     if (amount <= 0 || !source || this.stunSource !== source || !this.isStunned()
         || this.isDead() || this.isFalling() || this.isUntouchable()) return false;
     const before = this.health;
-    this.health = Math.max(0, this.health - Math.max(MIN_HIT_DAMAGE, amount - this.getDefense()));
+    this.health = Math.max(0, this.health - Math.max(MIN_HIT_DAMAGE, amount));
     return this.health < before;
   }
 

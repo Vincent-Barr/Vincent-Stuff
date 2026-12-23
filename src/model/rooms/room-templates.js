@@ -62,9 +62,13 @@
 // of each as it has locked chests (dungeon-definitions.js), so dungeon 1 uses one chest room and one
 // key room, dungeon 2 two of each and dungeon 3 three.
 //
+// Compact form: in place of rows a room can give terrain and things (see room-format.js). That form
+// has no limit on enemy types, lets fliers sit over pits, and is what the room editor exports.
+//   h  a small heart berry (four make a new heart; each room gives its own only once per save)
+//
 // mapColor: optional [r, g, b], the room's color on the dungeon map in place of the one its role gets
 // (boss rooms are red). The Moss Wyrm's room is green.
-// Size: 8 to 40 tiles wide and 8 to 25 tall. Every room needs at least one door.
+// Size: 8 to 80 tiles wide and 8 to 50 tall (ROOM_MAX_COLS and ROOM_MAX_ROWS). Every room needs at least one door.
 // A boss room is picked by the dungeon's bossPool (dungeon-definitions.js), not by chance: the boss
 // is chosen first, and then one of the rooms listed for it.
 // Patrols: a room can give its Blockettes a route. Add  patrols: [ [ { col, row }, ... ], ... ]  after
@@ -88,4 +92,4 @@ const ROOM_TEMPLATES = [
   ...ROOM_TEMPLATES_BOSS,
   ...ROOM_TEMPLATES_MUMMY,
   ...ROOM_TEMPLATES_LATER,
-];
+].map(expandRoomTemplate);

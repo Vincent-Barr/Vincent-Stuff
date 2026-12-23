@@ -61,7 +61,6 @@ describe("Gear from chests", function () {
     for (let seed = 1; seed < 200; seed++) {
       const gear = generateArmor(createRng(seed), { depth: 3 });
       expect(gear instanceof Armor).toBeTrue();
-      expect(gear.defense).toBeLessThanOrEqual(3);
       expect(itemFromSave(itemToSave(gear)).rarity).toBe(gear.rarity);
     }
   });

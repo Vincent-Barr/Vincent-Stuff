@@ -295,6 +295,15 @@ function editorItemHelp(char) {
       facts: editorEnemyFacts(ENEMY_CHARS[char])
     };
   }
+  const item = editorPaletteItem(char);
+  if (item && item.decor) {
+    return {
+      title: item.label,
+      what: "A decoration. It is only for looks and blocks nothing.",
+      use: item.decor === "torch" ? "Goes on a wall with floor below it." : "Goes on floor, and can lie under an enemy.",
+      facts: []
+    };
+  }
   const words = EDITOR_ITEM_HELP[char];
   return { title: words.title, what: words.what, use: words.use, facts: [] };
 }
@@ -309,9 +318,9 @@ function editorWidgetHelp(id) {
     "role:key": ["Key room", "A room that holds a key (k). A dungeon builds in one key room for each of its locked chests, and leaves each chest's key in a different one. It needs at least one door, and enemies guarding the key make it a challenge."],
     "role:chest": ["Chest room", "A room that holds a locked chest ($). A dungeon builds in one chest room for each of its locked chests: one in dungeon 1, two in dungeon 2 and three in dungeon 3. It needs at least one door."],
     "cols-": ["Narrower", "One tile narrower, down to 8. Tiles and doors keep their place counted from the top left."],
-    "cols+": ["Wider", "One tile wider, up to 40. Tiles and doors keep their place counted from the top left."],
+    "cols+": ["Wider", "One tile wider, up to " + ROOM_MAX_COLS + ". Tiles and doors keep their place counted from the top left."],
     "rows-": ["Shorter", "One tile shorter, down to 8. Tiles and doors keep their place counted from the top left."],
-    "rows+": ["Taller", "One tile taller, up to 25. Tiles and doors keep their place counted from the top left."],
+    "rows+": ["Taller", "One tile taller, up to " + ROOM_MAX_ROWS + ". Tiles and doors keep their place counted from the top left."],
     test: ["Play Test", "Play this room now in the real game, with doors shut. Nothing you do there changes your saved progress. In a chest room you are given a red key, so you can open the chest. Press Esc to come back. It needs a room with no problems."],
     save: ["Save", "Keep this room in your browser (Ctrl+S). A saved room is used in runs only for the dungeons ticked below, and only when it has no problems."],
     export: ["Export", "Copy this room as text to paste into the ROOM_TEMPLATES list in room-templates.js, to make it a permanent room for the whole team."],

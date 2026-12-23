@@ -5,6 +5,12 @@ const ROOM_TEMPLATES_LATER = [
   {
     name: "metal-peeper",
     role: "normal",
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 18, row: 0 },
+      { type: "crack", col: 7, row: 1 }, { type: "pebbles", col: 2, row: 5 },
+      { type: "pebbles", col: 5, row: 7 }, { type: "crack", col: 3, row: 9 },
+      { type: "crack", col: 4, row: 13 }
+    ],
     rows: [
       "########################",
       "#E........!!!...!!....E#",
@@ -26,6 +32,13 @@ const ROOM_TEMPLATES_LATER = [
   {
     name: "splash-zone",
     role: "normal",
+    decor: [
+      { type: "torch", col: 7, row: 0 }, { type: "torch", col: 18, row: 0 },
+      { type: "pebbles", col: 8, row: 4 }, { type: "pebbles", col: 20, row: 4 },
+      { type: "pebbles", col: 17, row: 7 }, { type: "crack", col: 7, row: 8 },
+      { type: "crack", col: 11, row: 8 }, { type: "pebbles", col: 18, row: 9 },
+      { type: "crack", col: 12, row: 10 }, { type: "crack", col: 19, row: 10 }
+    ],
     rows: [
       "########################",
       "######Q...b...###...####",
@@ -47,6 +60,23 @@ const ROOM_TEMPLATES_LATER = [
   {
     name: "chest-chamber",
     role: "chest",
+    decor: [
+      { type: "pebbles", col: 11, row: 2 }, { type: "pebbles", col: 20, row: 3 },
+      { type: "pebbles", col: 29, row: 3 }, { type: "pebbles", col: 26, row: 4 },
+      { type: "pebbles", col: 24, row: 5 }, { type: "crack", col: 33, row: 7 },
+      { type: "pebbles", col: 21, row: 8 }, { type: "crack", col: 4, row: 9 },
+      { type: "crack", col: 33, row: 9 }, { type: "crack", col: 2, row: 11 },
+      { type: "crack", col: 35, row: 11 }, { type: "crack", col: 30, row: 12 },
+      { type: "crack", col: 33, row: 12 }, { type: "crack", col: 26, row: 13 },
+      { type: "pebbles", col: 7, row: 14 }, { type: "crack", col: 9, row: 14 },
+      { type: "pebbles", col: 29, row: 14 }, { type: "pebbles", col: 33, row: 14 },
+      { type: "crack", col: 5, row: 15 }, { type: "pebbles", col: 13, row: 16 },
+      { type: "crack", col: 6, row: 17 }, { type: "pebbles", col: 7, row: 17 },
+      { type: "pebbles", col: 15, row: 19 }, { type: "pebbles", col: 29, row: 19 },
+      { type: "crack", col: 9, row: 20 }, { type: "crack", col: 19, row: 20 },
+      { type: "crack", col: 10, row: 21 }, { type: "pebbles", col: 13, row: 21 },
+      { type: "pebbles", col: 16, row: 22 }
+    ],
     rows: [
       "########################################",
       "########oooooooooooooooooooooooo########",
@@ -79,6 +109,17 @@ const ROOM_TEMPLATES_LATER = [
   {
     name: "wizard-fort",
     role: "chest",
+    decor: [
+      { type: "torch", col: 7, row: 0 }, { type: "torch", col: 22, row: 0 },
+      { type: "crack", col: 15, row: 1 }, { type: "crack", col: 10, row: 2 },
+      { type: "crack", col: 26, row: 3 }, { type: "pebbles", col: 14, row: 4 },
+      { type: "crack", col: 20, row: 4 }, { type: "pebbles", col: 11, row: 8 },
+      { type: "crack", col: 22, row: 8 }, { type: "pebbles", col: 23, row: 11 },
+      { type: "crack", col: 28, row: 12 }, { type: "crack", col: 13, row: 15 },
+      { type: "crack", col: 24, row: 16 }, { type: "crack", col: 27, row: 16 },
+      { type: "crack", col: 21, row: 17 }, { type: "crack", col: 15, row: 18 },
+      { type: "pebbles", col: 27, row: 18 }
+    ],
     rows: [
       "##############################",
       "#####........x...............#",
@@ -105,6 +146,14 @@ const ROOM_TEMPLATES_LATER = [
   {
     name: "big-jelly-bounce",
     role: "key",
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 17, row: 0 },
+      { type: "pebbles", col: 11, row: 1 }, { type: "pebbles", col: 6, row: 2 },
+      { type: "crack", col: 16, row: 2 }, { type: "pebbles", col: 13, row: 4 },
+      { type: "crack", col: 19, row: 5 }, { type: "pebbles", col: 17, row: 9 },
+      { type: "crack", col: 3, row: 11 }, { type: "pebbles", col: 12, row: 11 },
+      { type: "crack", col: 13, row: 11 }
+    ],
     rows: [
       "###########++##########",
       "##...................##",
@@ -126,6 +175,11 @@ const ROOM_TEMPLATES_LATER = [
     name: "hypno-cellar",
     role: "normal",
     // Two Hypno Jellies among kegs and barrels.
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 23, row: 0 },
+      { type: "pebbles", col: 16, row: 3 }, { type: "pebbles", col: 3, row: 4 },
+      { type: "crack", col: 13, row: 4 }
+    ],
     rows: [
       "##############################",
       "#......##.q...##...b.##......#",

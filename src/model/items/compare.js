@@ -142,14 +142,9 @@ function compareWeapons(candidate, equipped, player = null) {
   });
 }
 
-// Like compareWeapons, for a piece of gear against the one worn in its slot.
-function compareArmor(candidate, equipped) {
-  const list = (piece) => piece === null ? [0] : [piece.defense];
-  const old = list(equipped);
-  const labels = ["Defense"];
-  return list(candidate).map((value, i) => (
-    { label: labels[i], value, change: Math.sign(value - old[i]) }
-  ));
+// Like compareWeapons, for gear. Gear has no numbers to compare, so there are no rows.
+function compareArmor() {
+  return [];
 }
 
 // Stores a choice drop in the bag without changing equipped gear.

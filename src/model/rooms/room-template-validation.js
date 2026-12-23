@@ -14,7 +14,7 @@ function validateRoomTemplates(templates = ROOM_TEMPLATES) {
     }
   }
 
-  templates.forEach((t, i) => {
+  templates.map(expandRoomTemplate).forEach((t, i) => {
     const hasName = t && typeof t.name === "string" && t.name !== "";
     const label = hasName ? t.name : "template #" + (i + 1);
     const bad = (message) => problems.push(label + ": " + message);
@@ -25,6 +25,16 @@ function validateRoomTemplates(templates = ROOM_TEMPLATES) {
       bad("the name is used by another room too");
     } else {
       names.add(t.name);
+    }
+
+    for (const problem of t.formatProblems || []) {
+      bad(problem);
+    }
+
+    for (const decor of t.decor || []) {
+      if (!decorFits(t.rows || [], decor)) {
+        bad("the " + decor.type + " at column " + decor.col + ", row " + decor.row + " cannot go there");
+      }
     }
 
     const role = t.role === undefined ? "normal" : t.role;
@@ -45,15 +55,8 @@ function validateRoomTemplates(templates = ROOM_TEMPLATES) {
       bad("every row must be the same length");
       return;
     }
-    // Caves (cave-generator.js) are meant to be bigger than the screen; the camera follows them.
-    let maxCols = SCREEN_COLS;
-    let maxRows = SCREEN_ROWS;
-    if (t.cave === true) {
-      maxCols = CAVE_MAX_COLS;
-      maxRows = CAVE_MAX_ROWS;
-    }
-    if (cols < 8 || rows < 8 || cols > maxCols || rows > maxRows) {
-      bad("size " + cols + "x" + rows + " must be 8 to " + maxCols + " wide and 8 to " + maxRows
+    if (cols < 8 || rows < 8 || cols > ROOM_MAX_COLS || rows > ROOM_MAX_ROWS) {
+      bad("size " + cols + "x" + rows + " must be 8 to " + ROOM_MAX_COLS + " wide and 8 to " + ROOM_MAX_ROWS
         + " tall");
       return;
     }

@@ -96,10 +96,10 @@ describe("Item hierarchy", () => {
     expect(gold.stackable).toBe(true);
   });
 
-  it("stores armor defense on specialized armor subclasses", () => {
-    const armor = new ChestArmor({ id: "robe", name: "Robe", defense: 4 });
-    expect(armor.defense).toBe(4);
-    expect(armor.maxStackSize).toBe(1);
+  it("keeps one piece of armor to a slot of the bag", function () {
+    const robe = new ChestArmor({ id: "robe", name: "Robe" });
+    expect(robe instanceof Armor).toBeTrue();
+    expect(robe.maxStackSize).toBe(1);
   });
 
   it("stores consumable descriptions and healing effects", () => {

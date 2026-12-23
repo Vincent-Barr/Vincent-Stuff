@@ -19,6 +19,7 @@ const ROOM_CHARS = Object.freeze({
   "=": TILE.OVERWORLD_EXIT,
   ">": TILE.DOOR_CLOSED,
   C: TILE.FLOOR,
+  h: TILE.FLOOR,
   k: TILE.FLOOR,
   $: TILE.FLOOR,
   b: TILE.BARREL,
@@ -31,7 +32,7 @@ const ROOM_CHARS = Object.freeze({
 });
 const TRAP_CHARS = Object.freeze({ "^": "spikes", "!": "fire" });
 const SHRINE_CHARS = Object.freeze({ F: "fury", W: "swiftness", N: "renewal" });
-const ENEMY_CHARS = Object.freeze({
+const ENEMY_CHARS_BY_LETTER = Object.freeze({
   J: "Jelly",
   M: "BigJelly",
   Z: "Ghoul",
@@ -60,6 +61,8 @@ const ENEMY_CHARS = Object.freeze({
   s: "MirrorSprite",
   u: "Mummy"
 });
+// Every character that means an enemy: the letters above, plus any that room-format.js gives out.
+const ENEMY_CHARS = { ...ENEMY_CHARS_BY_LETTER };
 // The enemy letters that may turn up on their own (not the editor-only ones). Random pools use these.
 const NATURAL_ENEMY_CHARS = Object.freeze(
   Object.keys(ENEMY_CHARS).filter((ch) => naturalEnemyTypeNames().includes(ENEMY_CHARS[ch])).join("")
@@ -69,16 +72,21 @@ const OVERWORLD_EXIT_CHAR = "=";
 const ONWARD_DOOR_CHAR = ">";
 const PLAYER_START_CHAR = "@";
 const CHEST_CHAR = "C";
+const SMALL_BERRY_CHAR = "h";
 const KEY_CHAR = "k"; // a key room has exactly one
 const LOCKED_CHEST_CHAR = "$"; // a chest room has exactly one
 // start: where a dungeon begins. normal: any ordinary room. boss: the last room. key: holds a key.
 // chest: holds a locked chest. A key room and a chest room are ordinary rooms in every other way.
 const ROOM_ROLES = Object.freeze(["start", "normal", "boss", "key", "chest"]);
 const SIDE_LABELS = Object.freeze({ N: "north", E: "east", S: "south", W: "west" });
+// The biggest a room or house may be, in tiles: two screens each way. The camera follows the player
+// around anything bigger than the view.
+const ROOM_MAX_COLS = 80;
+const ROOM_MAX_ROWS = 50;
 const DOOR_WIDTH = 2; // tiles. Every door is this wide so any two doors can meet.
 
 function isWalkableChar(ch) {
-  return ch === "." || ch === CHEST_CHAR || ch === KEY_CHAR || ch === LOCKED_CHEST_CHAR
+  return ch === "." || ch === CHEST_CHAR || ch === SMALL_BERRY_CHAR || ch === KEY_CHAR || ch === LOCKED_CHEST_CHAR
     || ch === PLAYER_START_CHAR
     || ch === OVERWORLD_EXIT_CHAR || ENEMY_CHARS[ch] !== undefined
     || TRAP_CHARS[ch] !== undefined || SHRINE_CHARS[ch] !== undefined;

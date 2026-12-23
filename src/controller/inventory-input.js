@@ -176,7 +176,6 @@ function inventoryItemInformation(item, player = null) {
     lines.push(`Element: ${item.elementalType || "None"}`);
     lines.push(`Attack: ${item.attackType}`);
   } else if (item instanceof Armor) {
-    lines.push(`Defense: ${item.defense}`);
     const equipmentName = equipmentNameForItem(item);
     if (equipmentName !== null) {
       lines.push(`Slot: ${item instanceof Weapon ? "Either weapon slot" : PLAYER_EQUIPMENT_LABELS[equipmentName]}`);

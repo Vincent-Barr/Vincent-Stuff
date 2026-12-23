@@ -123,19 +123,28 @@ describe("Room dressing", () => {
     expect(dungeons.filter((d) => d.stage > 0).some(hasTraps)).toBe(true);
   });
 
-  it("puts shrines on open floor in rooms without a lock, at most the area's count", () => {
+  it("adds shrines only to caves, on open floor without a lock, at most the area's count", () => {
     for (const dungeon of dungeons) {
       const theme = AREA_THEMES[DUNGEON_DEFINITIONS[dungeon.stage].theme];
       const shrines = dungeon.rooms.filter((r) => r.shrine);
-      expect(shrines.length).toBeGreaterThan(0);
       expect(shrines.length).toBeLessThanOrEqual(theme.shrines);
       for (const room of shrines) {
+        expect(room.isCave).toBe(true); // none of the built-in rooms has a shrine drawn in it
         expect(room.role).toBe("normal");
         expect(room.lockRole).toBe(null);
         expect(room.getTile(room.shrine.col, room.shrine.row)).toBe(TILE.FLOOR);
         expect(SHRINE_KINDS).toContain(room.shrine.kind);
       }
     }
+  });
+
+  it("adds nothing to a room laid out by hand", () => {
+    const room = new DressedRoom();
+    room.role = "normal";
+    room.lockRole = null;
+    dressDungeon({ rooms: [room] }, "ember", createRng(7));
+    expect([room.decals, room.torches, room.traps, room.shrine]).toEqual([[], [], [], null]);
+    expect(floorTilesOf(room).length).toBe((room.cols - 2) * (room.rows - 2));
   });
 
   it("preserves editor-authored traps and shrines when dressing a room", () => {

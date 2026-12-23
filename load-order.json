@@ -113,6 +113,7 @@
     "src/view/weapon-view.js",
     "src/model/rooms/room.js",
     "src/model/rooms/room-chars.js",
+    "src/model/rooms/room-format.js",
     "src/model/rooms/room-template-parse.js",
     "src/model/rooms/room-template-validation.js",
     "src/model/rooms/template-room.js",

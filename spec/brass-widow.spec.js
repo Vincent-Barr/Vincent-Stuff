@@ -7,10 +7,8 @@ describe("Brass Widow", function () {
     room.spawnEnemies();
     boss = room.enemies[0];
     player = new Player(room.x + 190, room.y + 200, "Fire");
-    // Street clothes have no defense, so these grab numbers are worked out for a player in light armor.
-    const robe = new ChestArmor({ id: "test-robe", name: "Test Robe", defense: 3 });
-    player.inventory.add(robe);
-    player.inventory.equip(robe);
+    player.profile.bonusHearts = 4; // enough health to live through a whole grab
+    player.health = player.maxHealth;
     for(let i=0;i<200&&boss.rig.ai.state==="startup";i++)boss.update(player,room);
     boss.rig.ai.time=0;
     boss.rig.ai.elapsed=0;
@@ -152,7 +150,7 @@ describe("Brass Widow", function () {
     expect(player.pos.dist(pos)).toBeLessThanOrEqual(.01);
     for(let i=0;i<25;i++){boss.update(player,room);player.update(room);}
     expect(player.isStunned()).toBeFalse();
-    expect(player.health).toBe(hp-2);
+    expect(player.health).toBe(hp-8);
     const cues=boss.rig.drainSounds();
     expect(cues.filter(n=>n==="widow_grapple_launch").length).toBe(1);
     expect(cues.filter(n=>n==="widow_grab").length).toBe(1);
@@ -337,7 +335,7 @@ describe("Brass Widow", function () {
     expect(leg.hp).toBe(9);
   });
 
-  it("deals two damage through starter armor with a committed charge", function () {
+  it("deals two damage with a committed charge", function () {
     breakBoth();
     const c=boss.getCenter();
     player.pos.set(c.x+100-player.length/2,c.y-player.width/2);
@@ -425,7 +423,7 @@ describe("Brass Widow", function () {
     const protection=player.invulnFrames;
     expect(player.takeHeldDamage(4,{})).toBeFalse();
     expect(player.takeHeldDamage(4,boss)).toBeTrue();
-    expect(player.health).toBe(initial-1);
+    expect(player.health).toBe(initial-4);
     expect(player.invulnFrames).toBe(protection);
     expect(player.knockbackTimer).toBe(0);
     player.clearStun(boss);

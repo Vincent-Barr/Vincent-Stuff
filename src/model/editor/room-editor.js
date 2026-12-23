@@ -32,7 +32,9 @@ const EDITOR_PALETTE_CATEGORIES = Object.freeze([
   Object.freeze({ id: "objects", label: "Objects", chars: Object.freeze([
     "C", "k", "$", "b", "q", "^", "w", "!", "F", "W", "N"
   ]) }),
-  Object.freeze({ id: "enemies", label: "Enemies", enemyTypes: true })
+  Object.freeze({ id: "enemies", label: "Enemies", enemyTypes: true }),
+  Object.freeze({ id: "decor", label: "Decor",
+    chars: Object.freeze(DECOR_TYPES.map((type, i) => String.fromCharCode(0xE100 + i))) })
 ]);
 
 // What can be painted, in the order of the palette. roles says which rooms may have it (all when it
@@ -57,7 +59,10 @@ const EDITOR_PALETTE = Object.freeze([
   { char: "F", label: SHRINES.fury.label },
   { char: "W", label: SHRINES.swiftness.label },
   { char: "N", label: SHRINES.renewal.label },
-  ...Object.keys(ENEMY_CHARS).map((char) => ({ char, label: EDITOR_ENEMY_LABELS[char] || ENEMY_CHARS[char] }))
+  ...Object.keys(ENEMY_CHARS).map((char) => ({ char, label: EDITOR_ENEMY_LABELS[char] || ENEMY_CHARS[char] })),
+  ...DECOR_TYPES.map((type, i) => ({
+    char: String.fromCharCode(0xE100 + i), decor: type, label: type.charAt(0).toUpperCase() + type.slice(1)
+  }))
 ].map((item) => Object.freeze(item)));
 
 function groupWallSpikeTiles(tiles) {
@@ -138,6 +143,7 @@ class RoomEditor {
     this.wallSpikes = Array.isArray(template.wallSpikes)
       ? template.wallSpikes.map((spike) => ({ ...spike }))
       : undefined;
+    this.decor = (template.decor || []).map((d) => ({ ...d }));
     this.undoStack = [];
     this.redoStack = [];
     this.pending = null;
@@ -150,6 +156,7 @@ class RoomEditor {
     this.role = role;
     this.patrols = [];
     this.wallSpikes = undefined;
+    this.decor = [];
     this.grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) =>
       r === 0 || c === 0 || r === rows - 1 || c === cols - 1 ? "#" : "."));
     const middle = Math.floor(rows / 2) - 1;
@@ -197,8 +204,8 @@ class RoomEditor {
   // Makes the room this many tiles wide and tall (within what a room may be). Tiles inside and doors
   // keep their place counted from the top left corner.
   setSize(cols, rows) {
-    cols = Math.max(EDITOR_MIN_COLS, Math.min(SCREEN_COLS, Math.round(cols)));
-    rows = Math.max(EDITOR_MIN_ROWS, Math.min(SCREEN_ROWS, Math.round(rows)));
+    cols = Math.max(EDITOR_MIN_COLS, Math.min(ROOM_MAX_COLS, Math.round(cols)));
+    rows = Math.max(EDITOR_MIN_ROWS, Math.min(ROOM_MAX_ROWS, Math.round(rows)));
     if (cols === this.cols && rows === this.rows) {
       return false;
     }
@@ -240,6 +247,7 @@ class RoomEditor {
       }
       this.patrols = [];
       this.wallSpikes = undefined;
+      this.decor = [];
       this.ensureRolePieces();
       this.version++;
       return true;
@@ -271,7 +279,16 @@ class RoomEditor {
     if (patrols.length > 0) {
       template.patrols = patrols.map((route) => route.map((stop) => ({ col: stop.col, row: stop.row })));
     }
+    const decor = this.validDecor();
+    if (decor.length > 0) {
+      template.decor = decor.map((d) => ({ ...d }));
+    }
     return template;
+  }
+
+  // The decorations that still fit where they are.
+  validDecor() {
+    return this.decor.filter((d) => decorFits(this.grid, d));
   }
 
   problems(takenNames = []) {

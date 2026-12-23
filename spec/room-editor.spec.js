@@ -65,7 +65,8 @@ describe("RoomEditor", function () {
           role: template.role || "normal",
           rows: template.rows,
           ...(template.wallSpikes ? { wallSpikes: template.wallSpikes } : {}),
-          ...(template.patrols ? { patrols: template.patrols } : {})
+          ...(template.patrols ? { patrols: template.patrols } : {}),
+          ...(template.decor ? { decor: template.decor } : {})
         });
       }
     });
@@ -311,7 +312,7 @@ describe("RoomEditor", function () {
 
     it("stays within what a room may be", function () {
       editor.setSize(100, 100);
-      expect([editor.cols, editor.rows]).toEqual([SCREEN_COLS, SCREEN_ROWS]);
+      expect([editor.cols, editor.rows]).toEqual([ROOM_MAX_COLS, ROOM_MAX_ROWS]);
       editor.setSize(1, 1);
       expect([editor.cols, editor.rows]).toEqual([EDITOR_MIN_COLS, EDITOR_MIN_ROWS]);
       expect(editor.setSize(8, 8)).toBe(false);

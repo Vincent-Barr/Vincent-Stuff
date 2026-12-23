@@ -59,6 +59,12 @@ function customRoomTemplate(entry) {
   if (Array.isArray(entry.patrols) && entry.patrols.length > 0) {
     template.patrols = entry.patrols.map((route) => route.map((stop) => ({ col: stop.col, row: stop.row })));
   }
+  if (Array.isArray(entry.airborne) && entry.airborne.length > 0) {
+    template.airborne = entry.airborne.map((thing) => ({ ...thing }));
+  }
+  if (Array.isArray(entry.decor) && entry.decor.length > 0) {
+    template.decor = entry.decor.map((d) => ({ ...d }));
+  }
   if (Array.isArray(entry.wallSpikes)) {
     template.wallSpikes = entry.wallSpikes.map((spike) => ({ ...spike }));
   }
@@ -103,7 +109,13 @@ function loadCustomRooms(storage) {
     return [];
   }
   const rooms = [];
-  for (const saved of data.rooms) {
+  for (const stored of data.rooms) {
+    let saved;
+    try {
+      saved = expandRoomTemplate(stored); // rooms saved in the rows form come through unchanged
+    } catch (error) {
+      continue;
+    }
     const readable = saved && typeof saved.name === "string" && ROOM_ROLES.includes(saved.role)
       && Array.isArray(saved.rows) && saved.rows.length > 0 && saved.rows.every((row) => typeof row === "string");
     if (!readable) {
@@ -117,13 +129,19 @@ function loadCustomRooms(storage) {
   return rooms;
 }
 
+// A saved room in the compact form of room-format.js, which takes much less space.
+function compactCustomRoom(entry) {
+  const { rows, airborne, ...rest } = entry;
+  return { ...rest, ...compactRoomRows(rows, airborne) };
+}
+
 // Saves the rooms. Returns false when the browser would not keep them.
 function saveCustomRooms(storage, rooms) {
   if (!storage) {
     return false;
   }
   try {
-    storage.setItem(CUSTOM_ROOMS_KEY, JSON.stringify({ version: 1, rooms }));
+    storage.setItem(CUSTOM_ROOMS_KEY, JSON.stringify({ version: 2, rooms: rooms.map(compactCustomRoom) }));
     return true;
   } catch (error) {
     return false;
@@ -157,13 +175,24 @@ function roomExportText(entry) {
   lines.push("    // " + (wanted.length > 0
     ? "Also add " + JSON.stringify(entry.name) + " to the rooms of " + wanted.join(", ") + " in dungeon-definitions.js."
     : "Add " + JSON.stringify(entry.name) + " to the rooms of a dungeon in dungeon-definitions.js to use it."));
-  lines.push("    rows: [");
-  entry.rows.forEach((row, i) => {
-    lines.push("      " + JSON.stringify(row) + (i < entry.rows.length - 1 ? "," : ""));
+  const { terrain, things } = compactRoomRows(entry.rows, entry.airborne);
+  lines.push("    terrain: [");
+  terrain.forEach((row, i) => {
+    lines.push("      " + JSON.stringify(row) + (i < terrain.length - 1 ? "," : ""));
+  });
+  lines.push("    ],");
+  lines.push("    things: [");
+  things.forEach((thing, i) => {
+    lines.push("      { type: " + JSON.stringify(thing.type) + ", col: " + thing.col + ", row: " + thing.row + " }"
+      + (i < things.length - 1 ? "," : ""));
   });
   const patrols = entry.patrols || [];
   const wallSpikes = entry.wallSpikes;
   const extraFields = [];
+  if (entry.decor && entry.decor.length > 0) {
+    const items = entry.decor.map((d) => "{ type: " + JSON.stringify(d.type) + ", col: " + d.col + ", row: " + d.row + " }");
+    extraFields.push("decor: [ " + items.join(", ") + " ]");
+  }
   if (patrols.length > 0) {
     const routes = patrols.map((route) => "[ " + route.map((s) => "{ col: " + s.col + ", row: " + s.row + " }").join(", ") + " ]");
     extraFields.push("patrols: [ " + routes.join(", ") + " ]");

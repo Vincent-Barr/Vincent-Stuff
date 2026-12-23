@@ -119,7 +119,8 @@ function parseWallSpikes(template) {
 //           floor tiles next to them), or null
 //   onwardDoor     the same for the > door to the next area, or null
 // Assumes the template already passed validateRoomTemplates.
-function parseRoomTemplate(template) {
+function parseRoomTemplate(source) {
+  const template = expandRoomTemplate(source);
   const text = template.rows;
   const parsed = {
     name: template.name,
@@ -134,6 +135,7 @@ function parseRoomTemplate(template) {
     shrine: null,
     player: null,
     chests: [],
+    smallBerries: [],
     keySpot: null,
     chestSpot: null,
     doors: [],
@@ -161,6 +163,8 @@ function parseRoomTemplate(template) {
       } else {
         if (ch === CHEST_CHAR) {
           parsed.chests.push({ col, row });
+        } else if (ch === SMALL_BERRY_CHAR) {
+          parsed.smallBerries.push({ col, row });
         } else if (ch === KEY_CHAR) {
           parsed.keySpot = { col, row };
         } else if (ch === LOCKED_CHEST_CHAR) {
@@ -172,6 +176,10 @@ function parseRoomTemplate(template) {
     parsed.grid.push(tiles);
   }
   parsed.traps = groupTrapCells(trapCells);
+  parsed.decor = (template.decor || []).map((decor) => ({ ...decor }));
+  for (const flier of template.airborne || []) { // over a pit: the tile stays a pit
+    parsed.spawns.push({ type: flier.type, col: flier.col, row: flier.row });
+  }
   // A route starts on the tile of the enemy that walks it. Its stops become offsets from that tile.
   for (const route of template.patrols || []) {
     const spawn = parsed.spawns.find((s) => s.col === route[0].col && s.row === route[0].row);
