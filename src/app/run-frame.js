@@ -4,7 +4,7 @@
 // Points the camera at the player. An area smaller than the zoomed view is centered instead.
 function updateCamera() {
   const center = run.player.getCenter();
-  camera.follow(center.x, center.y, run.room);
+  camera.follow(center.x, center.y, viewBounds(run.room));
 }
 
 // What the keys may do this frame. Input is blocked right after a menu closes until the keys held

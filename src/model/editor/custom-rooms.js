@@ -65,6 +65,9 @@ function customRoomTemplate(entry) {
   if (Array.isArray(entry.decor) && entry.decor.length > 0) {
     template.decor = entry.decor.map((d) => ({ ...d }));
   }
+  if (typeof entry.tall === "boolean") {
+    template.tall = entry.tall;
+  }
   if (Array.isArray(entry.wallSpikes)) {
     template.wallSpikes = entry.wallSpikes.map((spike) => ({ ...spike }));
   }
@@ -194,6 +197,9 @@ function roomExportText(entry) {
   if (entry.decor && entry.decor.length > 0) {
     const items = entry.decor.map((d) => "{ type: " + JSON.stringify(d.type) + ", col: " + d.col + ", row: " + d.row + " }");
     extraFields.push("decor: [ " + items.join(", ") + " ]");
+  }
+  if (typeof entry.tall === "boolean") {
+    extraFields.push("tall: " + entry.tall);
   }
   if (patrols.length > 0) {
     const routes = patrols.map((route) => "[ " + route.map((s) => "{ col: " + s.col + ", row: " + s.row + " }").join(", ") + " ]");

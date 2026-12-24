@@ -86,7 +86,7 @@ class Projectile {
         this.alive = false;
       }
     }
-    if (room.collidesWithWall(this.getBounds())) {
+    if (room.collidesWithWall(this.getBounds(), false, this.z || 0)) {
       this.alive = false;
     }
   }
@@ -174,7 +174,7 @@ class BasketballProjectile extends Projectile {
     this.travelled += this.vel.mag();
     const previousX = this.pos.x;
     this.pos.x += this.vel.x;
-    if (room.collidesWithWall(this.getBounds())) {
+    if (room.collidesWithWall(this.getBounds(), false, this.z || 0)) {
       this.pos.x = previousX;
       this.vel.x *= -1;
       this.deflect();
@@ -182,7 +182,7 @@ class BasketballProjectile extends Projectile {
 
     const previousY = this.pos.y;
     this.pos.y += this.vel.y;
-    if (room.collidesWithWall(this.getBounds())) {
+    if (room.collidesWithWall(this.getBounds(), false, this.z || 0)) {
       this.pos.y = previousY;
       this.vel.y *= -1;
       this.deflect();
@@ -243,7 +243,7 @@ class BoulderProjectile extends Projectile {
       return;
     }
     this.pos.add(this.vel);
-    if (room.collidesWithWall(this.getBounds())) {
+    if (room.collidesWithWall(this.getBounds(), false, this.z || 0)) {
       this.alive = false;
       return;
     }
@@ -306,7 +306,7 @@ class HypnoRingProjectile extends Projectile {
     }
     this.fit();
     this.pos.add(this.vel);
-    if (room.collidesWithWall(this.getBounds())) {
+    if (room.collidesWithWall(this.getBounds(), false, this.z || 0)) {
       this.alive = false;
     }
   }

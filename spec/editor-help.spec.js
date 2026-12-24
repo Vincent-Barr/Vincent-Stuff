@@ -49,9 +49,9 @@ describe("Editor help", function () {
       expect(editorItemHelp(">").use).toContain("Boss rooms only");
     });
 
-    it("calls the x tile an interior wall", function () {
-      expect(editorItemHelp("x").title).toBe("Interior wall");
-      expect(editorItemHelp("x").what).toContain("interior wall");
+    it("calls the x tile a short block", function () {
+      expect(editorItemHelp("x").title).toBe("Short block");
+      expect(editorItemHelp("x").what).toContain("low block");
       expect(editorItemHelp("#").use).toContain("interior wall");
     });
 

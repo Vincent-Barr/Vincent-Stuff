@@ -4,6 +4,8 @@
 const PRIZE_BOX_SHEET_PATH = "assets/object/Legally Distinct Prize Box.png";
 const PRIZE_BOX_FRAME = Object.freeze({ w: 16, h: 24 });
 let prizeBoxSheet = null;
+const PRIZE_BOX_BOB = 1.5; // pixels up and down, only in the picture
+const PRIZE_BOX_BOB_SPEED = 0.08; // radians a frame, about 1.3 seconds a bob
 
 // Call once in setup(), with await.
 async function loadPrizeBoxSprite() {
@@ -25,5 +27,6 @@ function drawPrizeBoxShadows(room) {
 // so the head meets the underside exactly when the bump happens.
 function drawPrizeBox(box, lift) {
   const { w, h } = PRIZE_BOX_FRAME;
-  image(prizeBoxSheet, box.x, box.y + box.size - h - lift, w, h, box.used ? w : 0, 0, w, h);
+  const bob = Math.round(Math.sin(frameCount * PRIZE_BOX_BOB_SPEED) * PRIZE_BOX_BOB);
+  image(prizeBoxSheet, box.x, box.y + box.size - h - lift + bob, w, h, box.used ? w : 0, 0, w, h);
 }

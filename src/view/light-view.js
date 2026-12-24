@@ -17,6 +17,8 @@ let levelLayer = null; // one pixel per cell: what to multiply the room by
 let glowLayer = null; // one pixel per cell: what to add
 let overlayLayer = null; // one pixel per cell: what to overlay (grey is no change)
 let simpleLayer = null; // the simple look's darkness, as big as the room
+let wallLayer = null; // one pixel per cell over a tall-walled room: what to multiply the walls by
+const TORCH_HEIGHT = 14; // pixels up the wall a torch's flame sits
 
 function makeLight(x, y, r, color, intensity, extra = {}) {
   return { x, y, r, color, intensity, flicker: 0, seed: 0, isStatic: false, glow: true, ...extra };
@@ -35,7 +37,7 @@ function collectLights(run, frame) {
     // set on the wall's lower edge, so the light comes out into the room
     const x = room.x + (torch.col + 0.5) * ts;
     const y = room.y + (torch.row + 1) * ts + 3;
-    lights.push(makeLight(x, y, 110, room.area.light, 1.1, { flicker: 0.3, seed: torch.col, isStatic: true }));
+    lights.push(makeLight(x, y, 110, room.area.light, 1.1, { flicker: 0.3, seed: torch.col, isStatic: true, z: TORCH_HEIGHT }));
   }
   if (room.shrine && !room.shrine.used) {
     const color = SHRINE_COLORS[room.shrine.kind] || [255, 255, 255];
@@ -100,7 +102,7 @@ function addShotLights(lights, shots, fallback) {
       lights.push(makeLight(x, y, 36, [255, 70, 70], 0.5));
     } else {
       const color = getElementColor(p.element) || fallback || SHOT_COLOR;
-      lights.push(makeLight(x, y, 42 * p.scale, color, 0.9));
+      lights.push(makeLight(x, y, 42 * p.scale, color, 0.9, { z: Math.max(0, p.z || 0) }));
     }
   }
 }
@@ -148,7 +150,7 @@ function drawFullLighting(room, lights, glow) {
   if (lightField === null || lightField.room !== room) {
     lightField = new LightField(room);
   }
-  lightField.compute(lights, room.area, frameCount);
+  lightField.compute(lights.map(raisedLight), room.area, frameCount);
   levelLayer = makeLayer(levelLayer, lightField.cols, lightField.rows);
   glowLayer = makeLayer(glowLayer, lightField.cols, lightField.rows);
   overlayLayer = makeLayer(overlayLayer, lightField.cols, lightField.rows);
@@ -164,22 +166,62 @@ function drawFullLighting(room, lights, glow) {
   push();
   smooth(); // stretched up soft, so light fades instead of showing its cells
   blendMode(MULTIPLY);
-  image(levelLayer, room.x, room.y, room.width, room.height);
+  // with tall walls, the floor's light stops at the foot of the walls, which are lit by height
+  const inset = wallPadding(room) > 0 ? room.tileSize : 0;
+  const floorImage = (layer) => image(layer, room.x + inset, room.y + inset, room.width - 2 * inset,
+    room.height - 2 * inset, inset / LIGHT_CELL, inset / LIGHT_CELL,
+    layer.width - 2 * inset / LIGHT_CELL, layer.height - 2 * inset / LIGHT_CELL);
+  floorImage(levelLayer);
   blendMode(OVERLAY);
-  image(overlayLayer, room.x, room.y, room.width, room.height);
+  floorImage(overlayLayer);
+  if (inset > 0) {
+    blendMode(MULTIPLY);
+    drawWallLighting(room, lights);
+  }
   blendMode(ADD);
-  image(glowLayer, room.x, room.y, room.width, room.height);
+  floorImage(glowLayer);
   if (glow) {
     drawBloom(room, lights);
   }
   pop();
 }
 
+// Tall walls are 2 tiles deep on screen, and that depth is their height: the inner edge is the foot.
+// Each cell of the wall band is lit as a point that far up the wall.
+function drawWallLighting(room, lights) {
+  const bounds = viewBounds(room);
+  const ts = room.tileSize;
+  const left = room.x + ts;
+  const right = room.x + room.width - ts;
+  const top = room.y + ts;
+  const bottom = room.y + room.height - ts;
+  wallLayer = makeLayer(wallLayer, bounds.width / LIGHT_CELL, bounds.height / LIGHT_CELL);
+  wallLayer.loadPixels();
+  const px = wallLayer.pixels;
+  for (let row = 0, i = 0; row < wallLayer.height; row++) {
+    const y = bounds.y + (row + 0.5) * LIGHT_CELL;
+    for (let col = 0; col < wallLayer.width; col++, i += 4) {
+      const x = bounds.x + (col + 0.5) * LIGHT_CELL;
+      const h = Math.max(left - x, x - right, top - y, y - bottom);
+      const level = h <= 0 ? [1, 1, 1] // floor: leave it as it is
+        : wallLightLevel(lights, room.area, Math.min(right, Math.max(left, x)),
+          Math.min(bottom, Math.max(top, y)), h, frameCount);
+      px[i] = level[0] * 255;
+      px[i + 1] = level[1] * 255;
+      px[i + 2] = level[2] * 255;
+      px[i + 3] = 255;
+    }
+  }
+  wallLayer.updatePixels();
+  image(wallLayer, bounds.x, bounds.y, bounds.width, bounds.height);
+}
+
 // A soft halo around each bright light, kept inside the room. A gradient fades smoothly, where
 // stacked circles would show their rims.
 function drawBloom(room, lights) {
   beginClip();
-  rect(room.x, room.y, room.width, room.height);
+  const b = viewBounds(room);
+  rect(b.x, b.y, b.width, b.height);
   endClip();
   noStroke();
   const ctx = drawingContext;
@@ -189,11 +231,12 @@ function drawBloom(room, lights) {
     }
     const alpha = Math.min(1, light.intensity) * 0.35;
     const color = light.color[0] + "," + light.color[1] + "," + light.color[2];
-    const halo = ctx.createRadialGradient(light.x, light.y, 0, light.x, light.y, light.r * 0.55);
+    const y = light.y - (light.z && light.z !== TORCH_HEIGHT ? light.z : 0); // rises with what glows
+    const halo = ctx.createRadialGradient(light.x, y, 0, light.x, y, light.r * 0.55);
     halo.addColorStop(0, "rgba(" + color + "," + alpha + ")");
     halo.addColorStop(1, "rgba(" + color + ",0)");
     ctx.fillStyle = halo;
-    ctx.fillRect(light.x - light.r, light.y - light.r, light.r * 2, light.r * 2);
+    ctx.fillRect(light.x - light.r, y - light.r, light.r * 2, light.r * 2);
   }
 }
 
@@ -213,4 +256,13 @@ function drawSimpleLighting(room, lights) {
   }
   g.noErase();
   image(g, room.x, room.y);
+  const pad = wallPadding(room);
+  if (pad > 0) {
+    noStroke();
+    fill(...room.area.shade, room.area.darkness);
+    rect(room.x - pad, room.y - pad, room.width + 2 * pad, pad);
+    rect(room.x - pad, room.y + room.height, room.width + 2 * pad, pad);
+    rect(room.x - pad, room.y, pad, room.height);
+    rect(room.x + room.width, room.y, pad, room.height);
+  }
 }

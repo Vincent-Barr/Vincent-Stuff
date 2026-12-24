@@ -9,9 +9,10 @@ function getRoomGraphic(r) {
   }
   if (cached) {
     cached.graphic.remove();
+    cached.border?.remove();
   }
   const graphic = buildRoomGraphic(r);
-  roomGraphics.set(r, { graphic, version: r.tileVersion });
+  roomGraphics.set(r, { graphic, border: buildWallBorder(r), version: r.tileVersion });
   return graphic;
 }
 
@@ -21,6 +22,7 @@ function releaseRoomGraphics(keepRooms) {
   for (const [room, cached] of roomGraphics) {
     if (!keepRooms || !keepRooms.includes(room)) {
       cached.graphic.remove();
+      cached.border?.remove();
       roomGraphics.delete(room);
     }
   }

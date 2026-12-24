@@ -43,7 +43,7 @@ function drawRunWorld(run, advanceDeathFades) {
   if (player.isAirborne()) {
     push();
     followGap();
-    drawShadow(player.pos.x + player.length / 2, player.pos.y + player.width, player.length, player.z);
+    drawShadow(player.pos.x + player.length / 2, player.pos.y + player.width - (player.floorZ || 0), player.length, player.z - (player.floorZ || 0));
     pop();
   }
   drawActors(run, followGap);
@@ -110,6 +110,16 @@ function drawActors(run, followGap) {
         drawTorch(room.x + torch.col * ts, room.y + torch.row * ts, room.area.light, frameCount + torch.col * 13);
         pop();
       });
+    }
+  }
+  for (let row = 0; row < room.height / ts; row++) {
+    for (let col = 0; col < room.width / ts; col++) {
+      const x = room.x + col * ts;
+      const y = room.y + row * ts;
+      const height = room.blockHeightAt ? room.blockHeightAt(x, y) : 0;
+      if (height > 0) {
+        add(x, y, ts, ts, 0, height, () => drawBlockTile(window, room.getTile(col, row), x, y));
+      }
     }
   }
   const { shrine } = room;

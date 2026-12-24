@@ -29,18 +29,3 @@ class PrizeBox {
     return true;
   }
 }
-
-// Hangs one box in an ordinary room of the dungeon, away from walls, doors and other things.
-function placePrizeBox(dungeon, rng) {
-  const rooms = dungeon.rooms.filter((r) => r.role === "normal" && !r.isCave);
-  for (const room of shuffled(rooms, rng)) {
-    const entries = entryTilesOf(room);
-    const spot = shuffled(floorTilesOf(room), rng).find(({ col, row }) =>
-      !touchesWall(room, col, row) && tilesAway(col, row, entries) > DOOR_CLEARANCE
-      && tilesAway(col, row, keyTilesOf(room)) >= 2);
-    if (spot) {
-      room.prizeBoxes = [new PrizeBox(room.x + spot.col * TILE_SIZE, room.y + spot.row * TILE_SIZE)];
-      return;
-    }
-  }
-}

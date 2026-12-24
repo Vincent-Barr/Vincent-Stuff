@@ -22,11 +22,11 @@ const DEFAULT_ENEMY_HEIGHT = 32;
 // Moves a body (anything with z and vz) one frame through the air: up or down by its speed, then
 // gravity pulls the speed down (GRAVITY, unless a gravity is given). Returns true on the frame it
 // lands, when z and vz are zeroed.
-function stepHeight(body, gravity = GRAVITY) {
+function stepHeight(body, gravity = GRAVITY, ground = 0) {
   body.z += body.vz;
   body.vz -= gravity;
-  if (body.z <= 0) {
-    body.z = 0;
+  if (body.z <= ground) {
+    body.z = ground;
     body.vz = 0;
     return true;
   }

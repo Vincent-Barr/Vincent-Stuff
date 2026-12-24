@@ -30,6 +30,30 @@ function lightAtDistance(dist, radius) {
   return left * left; // broad in the middle, smooth to nothing at the edge
 }
 
+// A light in the air (z pixels up) makes a smaller, dimmer pool on the floor beneath it.
+function raisedLight(light) {
+  const z = Math.max(0, light.z || 0);
+  if (z === 0 || z >= light.r) {
+    return light;
+  }
+  const left = 1 - (z / light.r) ** 2;
+  return { ...light, r: light.r * Math.sqrt(left), intensity: light.intensity * left };
+}
+
+// The light on a tall wall. A wall point stands h pixels up from the spot (x, y) at its foot, so the
+// distance to each light is measured in all three directions. Returns [r, g, b] from 0 to 1.
+function wallLightLevel(lights, area, x, y, h, frame) {
+  let level = ambientLevel(area);
+  for (const light of lights) {
+    const d = Math.hypot(light.x - x, light.y - y, (light.z || 0) - h);
+    const amount = lightAtDistance(d, light.r) * light.intensity * flickerFactor(frame, light.seed, light.flicker);
+    if (amount > 0) {
+      level = mixLight(level, light.color.map((c) => (c / 255) * amount));
+    }
+  }
+  return level;
+}
+
 // Adds two light colors (each channel 0 to 1), staying within 0 to 1.
 function mixLight(a, b) {
   return [0, 1, 2].map((i) => Math.min(1, Math.max(0, a[i] + b[i])));

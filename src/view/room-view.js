@@ -9,6 +9,8 @@ async function loadTileImages() {
   tileImages.walls = await loadImageFile("assets/tiles/dungeon/DungeonWalls.png");
   tileImages.pit = await loadImageFile("assets/tiles/dungeon/DungeonPit.png");
   tileImages.door = await loadImageFile("assets/tiles/dungeon/DungeonDoor.png");
+  tileImages.tallWalls = await loadImageFile("assets/tiles/dungeon/DungeonGiantWalls.png");
+  tileImages.tallDoors = await loadImageFile("assets/tiles/dungeon/DungeonGiantDoor.png");
 
   // Caves (cave-generator.js) have a tileset of their own. Its walls and pit are laid out like the
   // dungeon's, so they are drawn the same way. Its floor, interior walls and doors are different:
@@ -36,11 +38,12 @@ function drawTile(g, room, col, row) {
 
   if (type === TILE.FLOOR) {
     drawFloorTile(g, room, art, col, row);
-  } else if (type === TILE.INTERIOR_WALL) {
+  } else if (BLOCK_HEIGHTS[type]) {
     if (room.isCave) {
       drawCaveStalagmite(g, room, col, row);
     } else {
-      g.image(art.interiorWall, dx, dy);
+      drawFloorTile(g, room, art, col, row);
+      drawBlockTile(g, type, dx, dy);
     }
   } else if (type === TILE.WALL) {
     const variant = getWallVariant(room, col, row);
@@ -143,9 +146,115 @@ function buildRoomGraphic(room) {
   return g;
 }
 
+// --- Tall walls ---
+
+// Some dungeon rooms have walls 2 tiles high, like the NES Zelda. A template says so with
+// tall: true or false. Without it, only start and boss rooms are tall. The extra height is drawn
+// outside the room, so floor space and collision don't change.
+function hasTallWalls(room) {
+  if (room.isCave || room.isOverworld || room.isHouse || !room.template) {
+    return false;
+  }
+  return room.template.tall ?? ["start", "boss"].includes(room.template.role);
+}
+
+function wallPadding(room) {
+  return hasTallWalls(room) ? room.tileSize : 0;
+}
+
+// The area the camera may show: the room and its raised walls.
+function viewBounds(room) {
+  const pad = wallPadding(room);
+  return { x: room.x - pad, y: room.y - pad, width: room.width + 2 * pad, height: room.height + 2 * pad };
+}
+
+// DungeonGiantWalls.png and DungeonGiantDoor.png are laid out like the 1-tile sheets (WALL_SPRITES and
+// DOOR_ART) with cells twice the size. A door leaf fills only half of its cell: this is the corner of
+// that half for each cell, by row and then column of the sheet.
+const GIANT_DOOR_OFFSETS = Object.freeze([
+  [[0, 0], [16, 0], [0, 0], [16, 0], [0, 0], [16, 0], [0, 0], [0, 0]],
+  [[0, 0], [0, 16], [0, 0], [0, 16], [0, 0], [0, 16], [0, 0], [0, 16]]
+]);
+
+// A see-through picture laid over the room's: the tall walls and doors, 2 tiles deep. Null when
+// the room has no tall walls.
+function buildWallBorder(room) {
+  const pad = wallPadding(room);
+  if (pad === 0) {
+    return null;
+  }
+  const ts = room.tileSize;
+  const rows = room.tileGrid.length;
+  const cols = room.tileGrid[0].length;
+  const g = createGraphics(room.width + 2 * pad, room.height + 2 * pad);
+  g.noSmooth();
+  g.noStroke();
+  if (room.tileTint) {
+    g.tint(...room.tileTint);
+  }
+  g.fill(0);
+  g.rect(0, 0, g.width, pad);
+  g.rect(0, g.height - pad, g.width, pad);
+  g.rect(0, pad, pad, room.height);
+  g.rect(g.width - pad, pad, pad, room.height);
+
+  const cell = 2 * ts; // one cell of the giant sheets
+  // where each side starts in the picture, and which way it runs
+  const sides = {
+    N: { variant: "open-s", length: cols, edge: (i) => [i, 0], at: (i) => [pad + i * ts, 0] },
+    S: { variant: "open-n", length: cols, edge: (i) => [i, rows - 1], at: (i) => [pad + i * ts, g.height - cell] },
+    W: { variant: "open-e", length: rows, edge: (i) => [0, i], at: (i) => [0, pad + i * ts] },
+    E: { variant: "open-w", length: rows, edge: (i) => [cols - 1, i], at: (i) => [g.width - cell, pad + i * ts] }
+  };
+  for (const [side, { variant, length, edge, at }] of Object.entries(sides)) {
+    const across = side === "N" || side === "S";
+    const w = across ? ts : cell;
+    const h = across ? cell : ts;
+    for (let i = 0; i < length; i++) {
+      const [col, row] = edge(i);
+      const type = room.getTile(col, row);
+      const [x, y] = at(i);
+      if (type === TILE.WALL && getWallVariant(room, col, row) === variant) {
+        // neighbouring tiles take turns with the two halves of the cell, so the bricks run on
+        const [sc, sr] = WALL_SPRITES[variant];
+        const half = (i % 2) * ts;
+        g.image(tileImages.tallWalls, x, y, w, h, sc * cell + (across ? half : 0), sr * cell + (across ? 0 : half), w, h);
+        continue;
+      }
+      let piece = getDoorPiece(room, col, row);
+      if (type === TILE.OVERWORLD_EXIT) {
+        piece = { side, closed: false, index: room.getTile(...edge(i - 1)) === type ? 1 : 0 };
+      }
+      if (piece) {
+        const [sc, sr] = doorArtCell(piece);
+        const [ox, oy] = GIANT_DOOR_OFFSETS[sr][sc];
+        g.image(tileImages.tallDoors, x, y, w, h, sc * cell + ox, sr * cell + oy, w, h);
+      }
+    }
+  }
+
+  const corners = [
+    ["diag-se", 0, 0, 0, 0],
+    ["diag-sw", cols - 1, 0, g.width - cell, 0],
+    ["diag-ne", 0, rows - 1, 0, g.height - cell],
+    ["diag-nw", cols - 1, rows - 1, g.width - cell, g.height - cell]
+  ];
+  for (const [variant, col, row, x, y] of corners) {
+    if (getWallVariant(room, col, row) === variant) {
+      const [sc, sr] = WALL_SPRITES[variant];
+      g.image(tileImages.tallWalls, x, y, cell, cell, sc * cell, sr * cell, cell, cell);
+    }
+  }
+  return g;
+}
+
 // Draws the room, doesn't modify the room's state.
 function drawRoom(room, graphic) {
   image(graphic, room.x, room.y);
+  const border = roomGraphics.get(room)?.border;
+  if (border) {
+    image(border, room.x - wallPadding(room), room.y - wallPadding(room));
+  }
   drawWallSpikes(room);
 }
 

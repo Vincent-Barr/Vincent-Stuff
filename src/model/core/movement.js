@@ -64,7 +64,7 @@ function moveWithCollision(entity, dx, dy, room) {
   const startX = entity.pos.x;
   const startBounds = entity.getBounds();
   entity.pos.x += dx;
-  if (room.collidesWithWall(entity.getBounds(), drilling)) {
+  if (room.collidesWithWall(entity.getBounds(), drilling, entity.climbsBlocks ? entity.z : undefined)) {
     const b = entity.getBounds();
     if (dx > 0) {
       // Moving right: put the right edge against the left side of the wall tile.
@@ -92,7 +92,7 @@ function moveWithCollision(entity, dx, dy, room) {
   const startY = entity.pos.y;
   const midBounds = entity.getBounds();
   entity.pos.y += dy;
-  if (room.collidesWithWall(entity.getBounds(), drilling)) {
+  if (room.collidesWithWall(entity.getBounds(), drilling, entity.climbsBlocks ? entity.z : undefined)) {
     const b = entity.getBounds();
     if (dy > 0) {
       const row = Math.floor((b.y + b.h - 1 - room.y) / ts);

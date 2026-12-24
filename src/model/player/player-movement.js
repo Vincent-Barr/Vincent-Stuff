@@ -30,7 +30,11 @@ class PlayerMovementMethods {
 
   // True from the moment a jump starts until the player lands.
   isAirborne() {
-    return this.z > 0 || this.vz > 0;
+    return this.z > (this.floorZ || 0) || this.vz > 0;
+  }
+
+  get climbsBlocks() {
+    return true;
   }
 
   // How tall the player is, from their feet up: 32 pixels for the tall model, 16 for the short one.

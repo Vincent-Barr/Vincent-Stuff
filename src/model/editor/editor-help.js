@@ -39,9 +39,14 @@ const EDITOR_ITEM_HELP = Object.freeze({
     what: "A drop. The player falls in and comes back at the door they came in by. An enemy knocked over one dies, but Bats fly across.",
     use: "Use pits for hazards and to steer fights. Leave a way round or across, so the floor stays in one piece."
   },
+  "%": {
+    title: "Tall block",
+    what: "A high block. The player can only just jump onto it; enemies cannot.",
+    use: "Use for cover, or as a step up to a prize box."
+  },
   x: {
-    title: "Interior wall",
-    what: "A solid interior wall inside the room. Nothing walks through it.",
+    title: "Short block",
+    what: "A low block the player can easily jump onto. Enemies cannot.",
     use: "Use for cover and to steer enemies. Interior walls can be one tile thick; walls around the room must be at least 2 tiles thick."
   },
   [DOOR_CHAR]: {
@@ -78,6 +83,11 @@ const EDITOR_ITEM_HELP = Object.freeze({
     title: "Locked chest",
     what: "A chest that only opens for a key of its color, and offers a choice of skills. The dungeon gives it its color when it is built, and leaves the matching key in one of its key rooms. Shown red here.",
     use: "Chest rooms only, exactly one. Placing it again moves it. Put it on open floor with plain floor below it, and guard it with enemies. Each dungeon uses as many chest rooms as it has locked chests: one, two and three."
+  },
+  [PRIZE_BOX_CHAR]: {
+    title: "Prize box",
+    what: "A box hovering out of reach of a normal jump. Bumping it from below, with Spring Legs, pays out gold.",
+    use: "Place it on a floor tile. The player can walk under it, so leave the floor around it open."
   },
   b: {
     title: "Barrel",

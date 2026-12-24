@@ -14,7 +14,8 @@ const TILE = Object.freeze({
   HOUSE_DOOR: 8, // a house's door, outside or inside: walking onto it goes through
   OVERWORLD_EXIT: 9, // a start room's way out to the overworld: always open
   BARREL: 10, // breaks when hit, and sometimes drops gold (dungeon-hazards.js)
-  KEG: 11 // a powder keg: blows up when hit, hurting everything near it
+  KEG: 11, // a powder keg: blows up when hit, hurting everything near it
+  TALL_BLOCK: 20 // like INTERIOR_WALL (the short block), but twice as high
 });
 
 // solid: blocks walking, shots and sight.
@@ -25,7 +26,13 @@ const TILE = Object.freeze({
 // drillable: something drilling underground (see skills.js) passes through. Only the walls inside a
 // room are: the outer wall, doors and houses are not.
 // To add a tile type, add it to TILE and give it an entry here.
+// How high each block is. In a dungeon room the player can jump onto one. CLIMB_SLACK is how far
+// below the top still counts, so a normal jump (16) has a short window to make the tall block.
+const BLOCK_HEIGHTS = Object.freeze({ [TILE.INTERIOR_WALL]: 8, [TILE.TALL_BLOCK]: 16 });
+const CLIMB_SLACK = 2;
+
 const TILE_PROPERTIES = Object.freeze({
+  [TILE.TALL_BLOCK]: { solid: true, partOfWall: false, drillable: true },
   [TILE.FLOOR]: { solid: false, partOfWall: false },
   [TILE.WALL]: { solid: true, partOfWall: true },
   [TILE.PIT]: { solid: false, partOfWall: false, hazard: true },

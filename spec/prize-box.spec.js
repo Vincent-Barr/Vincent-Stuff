@@ -18,8 +18,9 @@ describe("Prize boxes", function () {
     expect(box.bump(player(PRIZE_BOX_REACH), room)).toBeFalse();
   });
 
-  it("hang in one room of a dungeon", function () {
-    const dungeon = generateDungeonFor(0, { seed: 5, screenX: 0, screenY: 0 });
-    expect(dungeon.rooms.filter((r) => r.prizeBoxes).length).toBe(1);
+  it("come from the room they are drawn in", function () {
+    const parsed = parseRoomTemplate({ name: "boxes", role: "normal",
+      rows: ["#####", "#...#", "#.*.#", "#...#", "#####"] });
+    expect(parsed.prizeBoxes).toEqual([{ col: 2, row: 2 }]);
   });
 });

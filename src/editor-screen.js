@@ -330,7 +330,7 @@ function updateEditorTest() {
     startEnemyDeath(enemy);
   }
   const center = testRun.player.getCenter();
-  camera.follow(center.x, center.y, testRun.room);
+  camera.follow(center.x, center.y, viewBounds(testRun.room));
   if (testRun.room.cleared) {
     editorTest.cleared = true;
   }

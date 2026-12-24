@@ -125,6 +125,7 @@ function parseRoomTemplate(source) {
   const parsed = {
     name: template.name,
     role: template.role || "normal",
+    tall: template.tall,
     mapColor: template.mapColor || null, // the room's color on the dungeon map, or null for its role's
     text,
     cols: text[0].length,
@@ -136,6 +137,7 @@ function parseRoomTemplate(source) {
     player: null,
     chests: [],
     smallBerries: [],
+    prizeBoxes: [],
     fountains: [],
     keySpot: null,
     chestSpot: null,
@@ -168,6 +170,8 @@ function parseRoomTemplate(source) {
           parsed.fountains.push({ col, row, drink: FOUNTAIN_CHARS[ch] });
         } else if (ch === SMALL_BERRY_CHAR) {
           parsed.smallBerries.push({ col, row });
+        } else if (ch === PRIZE_BOX_CHAR) {
+          parsed.prizeBoxes.push({ col, row });
         } else if (ch === KEY_CHAR) {
           parsed.keySpot = { col, row };
         } else if (ch === LOCKED_CHEST_CHAR) {

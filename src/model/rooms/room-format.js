@@ -12,9 +12,9 @@
 // parser and validator read, so both formats work side by side. No p5 drawing calls.
 // Load after room-chars.js and before the room-template files.
 
-const TERRAIN_CHARS = "#.ox+=>";
+const TERRAIN_CHARS = "#.ox%+=>";
 const THING_CHARS = Object.freeze({
-  PlayerStart: "@", Chest: "C", Key: "k", LockedChest: "$", SmallBerry: "h", HeartFountain: "j", FuryFountain: "y", SwiftFountain: "z", Barrel: "b", Keg: "q",
+  PlayerStart: "@", Chest: "C", Key: "k", LockedChest: "$", SmallBerry: "h", PrizeBox: "*", HeartFountain: "j", FuryFountain: "y", SwiftFountain: "z", Barrel: "b", Keg: "q",
   Spikes: "^", FireTrap: "!", FuryShrine: "F", SwiftnessShrine: "W", RenewalShrine: "N"
 });
 

@@ -121,9 +121,12 @@ class Player {
       this.knockbackTimer = 0;
     }
     this.updateKnockback(room);
+    // What the player is standing over: the floor, or the top of a block.
+    this.floorZ = room && room.groundUnder && !this.isDrilling() ? room.groundUnder(this.getBounds()) : 0;
+    this.z = Math.max(this.z, this.floorZ);
     if (this.isAirborne()) {
       this.airFrames++;
-      if (stepHeight(this)) {
+      if (stepHeight(this, GRAVITY, this.floorZ)) {
         this.airFrames = 0;
       }
     }

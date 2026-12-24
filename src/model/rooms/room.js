@@ -189,9 +189,27 @@ class Room {
 
   // True when the pixel is on a solid tile (wall, closed door, interior wall). Pits are not solid.
   // With passDrillable, a tile that can be drilled through (an interior wall) does not count.
-  isWallAt(px, py, passDrillable = false) {
+  isWallAt(px, py, passDrillable = false, z = undefined) {
+    const height = this.blockHeightAt(px, py);
+    if (height > 0 && z !== undefined && z >= height - CLIMB_SLACK) {
+      return false;
+    }
     const properties = TILE_PROPERTIES[this.tileAtPixel(px, py)];
     return properties.solid && !(passDrillable && properties.drillable);
+  }
+
+  // How high the block at a pixel is, or 0. Only dungeon rooms have blocks to climb.
+  blockHeightAt(px, py) {
+    if (!this.template || this.isCave || this.isHouse || this.isOverworld) {
+      return 0;
+    }
+    return BLOCK_HEIGHTS[this.tileAtPixel(px, py)] || 0;
+  }
+
+  // The height of the highest block under a box.
+  groundUnder(b) {
+    return Math.max(this.blockHeightAt(b.x, b.y), this.blockHeightAt(b.x + b.w - 1, b.y),
+      this.blockHeightAt(b.x, b.y + b.h - 1), this.blockHeightAt(b.x + b.w - 1, b.y + b.h - 1));
   }
 
   // True when the pixel is over a pit.
@@ -281,12 +299,12 @@ class Room {
   // returns a boolean value of whether or not it can collide based on
   // the 4 statements
   
-  collidesWithWall(b, passDrillable = false) {
+  collidesWithWall(b, passDrillable = false, z = undefined) {
     return (
-      this.isWallAt(b.x, b.y, passDrillable) ||
-      this.isWallAt(b.x + b.w - 1, b.y, passDrillable) ||
-      this.isWallAt(b.x, b.y + b.h - 1, passDrillable) ||
-      this.isWallAt(b.x + b.w - 1, b.y + b.h - 1, passDrillable)
+      this.isWallAt(b.x, b.y, passDrillable, z) ||
+      this.isWallAt(b.x + b.w - 1, b.y, passDrillable, z) ||
+      this.isWallAt(b.x, b.y + b.h - 1, passDrillable, z) ||
+      this.isWallAt(b.x + b.w - 1, b.y + b.h - 1, passDrillable, z)
     );
   }
 

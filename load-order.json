@@ -176,6 +176,7 @@
     "src/view/skill-choice-view.js",
     "src/view/item-drop-view.js",
     "src/view/prize-box-view.js",
+    "src/view/block-view.js",
     "src/view/loot-view.js",
     "src/view/inventory-view.js",
     "src/view/debug-menu-view.js",

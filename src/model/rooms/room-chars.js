@@ -15,11 +15,13 @@ const ROOM_CHARS = Object.freeze({
   ".": TILE.FLOOR,
   o: TILE.PIT,
   x: TILE.INTERIOR_WALL,
+  "%": TILE.TALL_BLOCK,
   "+": TILE.WALL,
   "=": TILE.OVERWORLD_EXIT,
   ">": TILE.DOOR_CLOSED,
   C: TILE.FLOOR,
   h: TILE.FLOOR,
+  "*": TILE.FLOOR,
   j: TILE.FLOOR,
   y: TILE.FLOOR,
   z: TILE.FLOOR,
@@ -76,6 +78,7 @@ const ONWARD_DOOR_CHAR = ">";
 const PLAYER_START_CHAR = "@";
 const CHEST_CHAR = "C";
 const SMALL_BERRY_CHAR = "h";
+const PRIZE_BOX_CHAR = "*"; // hovers over floor
 const FOUNTAIN_CHARS = Object.freeze({ j: "heart", y: "fury", z: "swift" });
 const KEY_CHAR = "k"; // a key room has exactly one
 const LOCKED_CHEST_CHAR = "$"; // a chest room has exactly one
@@ -90,7 +93,7 @@ const ROOM_MAX_ROWS = 50;
 const DOOR_WIDTH = 2; // tiles. Every door is this wide so any two doors can meet.
 
 function isWalkableChar(ch) {
-  return ch === "." || ch === CHEST_CHAR || ch === SMALL_BERRY_CHAR || Object.prototype.hasOwnProperty.call(FOUNTAIN_CHARS, ch) || ch === KEY_CHAR || ch === LOCKED_CHEST_CHAR
+  return ch === "." || ch === CHEST_CHAR || ch === SMALL_BERRY_CHAR || ch === PRIZE_BOX_CHAR || Object.prototype.hasOwnProperty.call(FOUNTAIN_CHARS, ch) || ch === KEY_CHAR || ch === LOCKED_CHEST_CHAR
     || ch === PLAYER_START_CHAR
     || ch === OVERWORLD_EXIT_CHAR || ENEMY_CHARS[ch] !== undefined
     || TRAP_CHARS[ch] !== undefined || SHRINE_CHARS[ch] !== undefined;

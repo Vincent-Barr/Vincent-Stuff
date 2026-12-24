@@ -66,6 +66,9 @@ function drawEditorIcon(char, x, y, size) {
     fill(FOUNTAIN_COLORS[FOUNTAIN_CHARS[char]]);
     ellipse(x + size / 2, y + size * 0.55, size * 0.65, size * 0.35);
     pop();
+  } else if (char === PRIZE_BOX_CHAR) {
+    const { w, h } = PRIZE_BOX_FRAME;
+    image(prizeBoxSheet, x + size / 6, y, (size * w) / h, size, 0, 0, w, h);
   } else if (char === "b" || char === "q") {
     image(editorIconProp(char), x, y, size, size);
   } else if (char === "^" || char === "!") {

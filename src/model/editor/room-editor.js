@@ -27,10 +27,10 @@ const EDITOR_ENEMY_LABELS = Object.freeze({
 // The groups the editor palette is split into. A category lists its tool characters, or takes
 // every enemy in the palette.
 const EDITOR_PALETTE_CATEGORIES = Object.freeze([
-  Object.freeze({ id: "terrain", label: "Terrain", chars: Object.freeze(["#", ".", "o", "x"]) }),
+  Object.freeze({ id: "terrain", label: "Terrain", chars: Object.freeze(["#", ".", "o", "x", "%"]) }),
   Object.freeze({ id: "markers", label: "Markers", chars: Object.freeze(["+", "=", ">", "@"]) }),
   Object.freeze({ id: "objects", label: "Objects", chars: Object.freeze([
-    "C", "k", "$", "b", "q", "^", "w", "!", "F", "W", "N", "j", "y", "z"
+    "C", "*", "k", "$", "b", "q", "^", "w", "!", "F", "W", "N", "j", "y", "z"
   ]) }),
   Object.freeze({ id: "enemies", label: "Enemies", enemyTypes: true }),
   Object.freeze({ id: "decor", label: "Decor",
@@ -43,7 +43,8 @@ const EDITOR_PALETTE = Object.freeze([
   { char: "#", label: "Wall" },
   { char: ".", label: "Floor" },
   { char: "o", label: "Pit" },
-  { char: "x", label: "Interior wall" },
+  { char: "x", label: "Short block" },
+  { char: "%", label: "Tall block" },
   { char: DOOR_CHAR, label: "Door" },
   { char: OVERWORLD_EXIT_CHAR, label: "Overworld exit", roles: ["start"] },
   { char: ONWARD_DOOR_CHAR, label: "Next area", roles: ["boss"] },
@@ -51,6 +52,7 @@ const EDITOR_PALETTE = Object.freeze([
   { char: CHEST_CHAR, label: "Chest" },
   { char: KEY_CHAR, label: "Key", roles: ["key"] },
   { char: LOCKED_CHEST_CHAR, label: "Locked chest", roles: ["chest"] },
+  { char: PRIZE_BOX_CHAR, label: "Prize box" },
   { char: "b", label: "Barrel" },
   { char: "q", label: "Powder keg" },
   { char: "^", label: "Spikes" },
@@ -147,6 +149,7 @@ class RoomEditor {
       ? template.wallSpikes.map((spike) => ({ ...spike }))
       : undefined;
     this.decor = (template.decor || []).map((d) => ({ ...d }));
+    this.tall = template.tall;
     this.undoStack = [];
     this.redoStack = [];
     this.pending = null;
@@ -160,6 +163,7 @@ class RoomEditor {
     this.patrols = [];
     this.wallSpikes = undefined;
     this.decor = [];
+    this.tall = undefined;
     this.grid = Array.from({ length: rows }, (_, r) => Array.from({ length: cols }, (_, c) =>
       r === 0 || c === 0 || r === rows - 1 || c === cols - 1 ? "#" : "."));
     const middle = Math.floor(rows / 2) - 1;
@@ -285,6 +289,9 @@ class RoomEditor {
     const decor = this.validDecor();
     if (decor.length > 0) {
       template.decor = decor.map((d) => ({ ...d }));
+    }
+    if (this.tall !== undefined) {
+      template.tall = this.tall;
     }
     return template;
   }

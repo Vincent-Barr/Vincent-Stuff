@@ -32,6 +32,8 @@ class TemplateRoom extends Room {
     this.berriesPlaced = false;
     this.tileGrid = [];
     this.generateLayout();
+    this.prizeBoxes = (template.prizeBoxes || []).map(({ col, row }) =>
+      new PrizeBox(x + col * this.tileSize, y + row * this.tileSize));
     this.chests = template.chests.map(({ col, row }) => new Chest(
       x + (col + 0.5) * this.tileSize - CHEST_SIZE / 2,
       y + (row + 0.5) * this.tileSize - CHEST_SIZE / 2
