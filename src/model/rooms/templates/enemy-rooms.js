@@ -669,4 +669,251 @@ const ROOM_TEMPLATES_ENEMY = [
       "#############++##############"
     ]
   },
+  {
+    name: "crypt-wake",
+    role: "normal",
+    // A long hall. Three Mummies shamble in from the middle while a yellow Shadow Wizard fires down the
+    // hall from behind a low wall. Shoot a Mummy down and its pile lies in the wizard's line: go in
+    // for the finishing blow, or let it get up again.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 25, row: 0 },
+      { type: "pebbles", col: 3, row: 2 }, { type: "crack", col: 4, row: 5 },
+      { type: "crack", col: 6, row: 6 }, { type: "crack", col: 16, row: 6 },
+      { type: "crack", col: 3, row: 7 }, { type: "pebbles", col: 22, row: 7 },
+      { type: "crack", col: 9, row: 11 }, { type: "pebbles", col: 18, row: 11 }
+    ],
+    rows: [
+      "################++################",
+      "#................................#",
+      "#................................#",
+      "#................................#",
+      "#..........u.............xx......#",
+      "#........................xx......#",
+      "+...........u...................Y#",
+      "+..........................xx....#",
+      "#..........u...............xx....#",
+      "#................................#",
+      "#................................#",
+      "#................................#",
+      "################++################"
+    ]
+  },
+  {
+    name: "bandage-pits",
+    role: "normal",
+    // A moat of pits around an island with a Mummy, crossed by four two-tile bridges, and two more Mummies
+    // on the banks with two Bats overhead. A pile on a bridge means finishing it where a Bat can reach you.
+    decor: [
+      { type: "torch", col: 8, row: 0 }, { type: "torch", col: 25, row: 0 },
+      { type: "crack", col: 19, row: 2 }, { type: "crack", col: 17, row: 3 },
+      { type: "crack", col: 7, row: 4 }, { type: "pebbles", col: 8, row: 4 },
+      { type: "pebbles", col: 22, row: 6 }, { type: "crack", col: 11, row: 7 },
+      { type: "crack", col: 28, row: 12 }
+    ],
+    rows: [
+      "#####++###################++#####",
+      "#...............................#",
+      "#.......................B.......#",
+      "#....u.....oooo...oooo..........#",
+      "#..........oooo...oooo..........#",
+      "#..........ooo.....ooo..........#",
+      "+...............u...............+",
+      "+...............................+",
+      "#..........ooo.....ooo..........#",
+      "#..........oooo...oooo..........#",
+      "#..........oooo...oooo.....u....#",
+      "#.......B.......................#",
+      "#...............................#",
+      "#####++###################++#####"
+    ]
+  },
+  {
+    name: "embalming-hall",
+    role: "normal",
+    // Two strips of fire traps cross the hall and a Peeper Jr. watches from the corner. Four Mummies
+    // walk the lanes between the strips, so a pile can land on or next to the fire.
+    decor: [
+      { type: "torch", col: 7, row: 0 }, { type: "torch", col: 21, row: 0 },
+      { type: "pebbles", col: 7, row: 1 }, { type: "pebbles", col: 6, row: 2 },
+      { type: "pebbles", col: 2, row: 3 }, { type: "pebbles", col: 6, row: 4 },
+      { type: "crack", col: 19, row: 4 }, { type: "pebbles", col: 1, row: 5 },
+      { type: "crack", col: 6, row: 7 }, { type: "pebbles", col: 4, row: 11 },
+      { type: "pebbles", col: 24, row: 11 }, { type: "pebbles", col: 9, row: 12 },
+      { type: "pebbles", col: 10, row: 12 }
+    ],
+    rows: [
+      "#############++#############",
+      "#.........................E#",
+      "#..........................#",
+      "#....u.....................#",
+      "#..........................#",
+      "#...!!!!!!!!!!!!!!!!!!!....#",
+      "+..........................+",
+      "+.............u............+",
+      "#...!!!!!!!!!!!!!!!!!!!....#",
+      "#..........................#",
+      "#.....u.............u......#",
+      "#..........................#",
+      "#..........................#",
+      "#############++#############"
+    ]
+  },
+  {
+    name: "tomb-crossfire",
+    role: "normal",
+    // Pillars, three Mummies, two Bomb Bats and a Spark Bark in the middle. Bomb Bats punish standing
+    // still over a pile, and the Spark Bark covers every lane.
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 18, row: 0 },
+      { type: "crack", col: 12, row: 1 }, { type: "crack", col: 13, row: 9 },
+      { type: "crack", col: 1, row: 10 }, { type: "crack", col: 7, row: 10 },
+      { type: "crack", col: 3, row: 12 }, { type: "crack", col: 9, row: 12 },
+      { type: "crack", col: 13, row: 12 }
+    ],
+    rows: [
+      "###########++###########",
+      "#......................#",
+      "#......................#",
+      "#...xx..........xx.....#",
+      "#...xx....O.....xx..u..#",
+      "#......................#",
+      "+..........T...........+",
+      "+......................+",
+      "#..u...................#",
+      "#...xx....O.....xx.....#",
+      "#...xx..........xx.....#",
+      "#..........u...........#",
+      "#......................#",
+      "###########++###########"
+    ]
+  },
+  {
+    name: "metal-peeper",
+    role: "normal",
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 18, row: 0 },
+      { type: "crack", col: 7, row: 1 }, { type: "pebbles", col: 2, row: 5 },
+      { type: "pebbles", col: 5, row: 7 }, { type: "crack", col: 3, row: 9 },
+      { type: "crack", col: 4, row: 13 }
+    ],
+    rows: [
+      "########################",
+      "#E........!!!...!!....E#",
+      "#.........!!!...!!.....#",
+      "#......m..!!!...!!.....#",
+      "#.........!!!..m!!.....#",
+      "#.........!!!...!!.....#",
+      "+.........!!!...!!.....+",
+      "+.........!!!...!!.....+",
+      "#.........!!!...!!.....#",
+      "#.........!!!...!!.....#",
+      "#.........!!!...!!.....#",
+      "#..m......!!!...!!.....#",
+      "#.........!!!...!!.m...#",
+      "#E........!!!...!!....E#",
+      "###++###################"
+    ]
+  },
+  {
+    name: "splash-zone",
+    role: "normal",
+    decor: [
+      { type: "torch", col: 7, row: 0 }, { type: "torch", col: 18, row: 0 },
+      { type: "pebbles", col: 8, row: 4 }, { type: "pebbles", col: 20, row: 4 },
+      { type: "pebbles", col: 17, row: 7 }, { type: "crack", col: 7, row: 8 },
+      { type: "crack", col: 11, row: 8 }, { type: "pebbles", col: 18, row: 9 },
+      { type: "crack", col: 12, row: 10 }, { type: "crack", col: 19, row: 10 }
+    ],
+    rows: [
+      "########################",
+      "######Q...b...###...####",
+      "######........###.Q.####",
+      "######........###...####",
+      "#....b.................#",
+      "#......................#",
+      "+.........Q............+",
+      "+......................+",
+      "#......................#",
+      "#......................#",
+      "#.Q....###.......Q.....#",
+      "#......###...........b.#",
+      "#......###..C...########",
+      "#.b....###......########",
+      "########################"
+    ]
+  },
+  {
+    name: "hypno-cellar",
+    role: "normal",
+    // Two Hypno Jellies among kegs and barrels.
+    decor: [
+      { type: "torch", col: 6, row: 0 }, { type: "torch", col: 23, row: 0 },
+      { type: "pebbles", col: 16, row: 3 }, { type: "pebbles", col: 3, row: 4 },
+      { type: "crack", col: 13, row: 4 }
+    ],
+    rows: [
+      "##############################",
+      "#......##.q...##...b.##......#",
+      "#.............##.............#",
+      "+...x.....X..............x...+",
+      "+...x..............X.....x...+",
+      "#.............##.............#",
+      "#......##.b...##...q.##......#",
+      "##############################"
+    ]
+  },
+  {
+    name: "racket-court",
+    role: "normal",
+    // Two Rackettes going round the room, with a net of blocks down the middle.
+    decor: [
+      { type: "torch", col: 5, row: 0 }, { type: "torch", col: 15, row: 0 },
+      { type: "crack", col: 18, row: 7 }, { type: "pebbles", col: 12, row: 8 },
+      { type: "pebbles", col: 6, row: 9 }, { type: "crack", col: 2, row: 12 }
+    ],
+    rows: [
+      "#########++#########",
+      "#..................#",
+      "#..................#",
+      "#....A.............#",
+      "#........##........#",
+      "#........##........#",
+      "+..................+",
+      "+..................+",
+      "#........##........#",
+      "#........##........#",
+      "#.............A....#",
+      "#..................#",
+      "#..................#",
+      "#########++#########"
+    ]
+  },
+  {
+    name: "bomb-roost",
+    role: "normal",
+    // Three Bomb Bats among interior walls.
+    decor: [
+      { type: "torch", col: 5, row: 0 }, { type: "torch", col: 14, row: 0 },
+      { type: "pebbles", col: 2, row: 2 }, { type: "pebbles", col: 8, row: 4 },
+      { type: "pebbles", col: 12, row: 5 }, { type: "pebbles", col: 14, row: 5 },
+      { type: "pebbles", col: 4, row: 6 }, { type: "pebbles", col: 7, row: 11 },
+      { type: "pebbles", col: 5, row: 12 }
+    ],
+    rows: [
+      "###++##########++###",
+      "#..................#",
+      "#..................#",
+      "#.....##.O..##.....#",
+      "#.....##....##.....#",
+      "#..................#",
+      "+.........O........+",
+      "+..................+",
+      "#..................#",
+      "#.....##....##.....#",
+      "#.....##.O..##.....#",
+      "#..................#",
+      "#..................#",
+      "###++##########++###"
+    ]
+  },
 ];

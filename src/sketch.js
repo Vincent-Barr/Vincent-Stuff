@@ -10,6 +10,7 @@ async function setup() {
   }
   await loadPlayerSheets();
   await loadTileImages();
+  await loadTilesets();
   await loadEnemySheets();
   await loadMoneySprites();
   await loadItemSprites();
@@ -55,8 +56,8 @@ function draw() {
   if (!setupDone) {
     return;
   }
+  keepLastFrame();
   gameAudio.setMusicPlaying(!game.isRunOnHold());
-  updateMusic();
   background(0);
   updateBackground();
   drawBackground();
@@ -64,6 +65,8 @@ function draw() {
     debugMenu.close();
   }
   SCREENS[game.state].draw();
+  drawTransition();
+  updateMusic(); // after the transition, which decides when new music may start
 }
 
 function keyPressed() {

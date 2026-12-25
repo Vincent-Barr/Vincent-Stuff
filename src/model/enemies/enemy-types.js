@@ -148,8 +148,7 @@
 
 const ENEMY_TYPES = Object.freeze({
   ...ENEMY_TYPES_BASIC,
-  ...ENEMY_TYPES_BOSSES,
-  ...ENEMY_TYPES_MORE
+  ...ENEMY_TYPES_BOSSES
 });
 
 const ENEMY_TYPE_NAMES = Object.freeze(Object.keys(ENEMY_TYPES));

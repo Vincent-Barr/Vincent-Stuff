@@ -1,3 +1,25 @@
+const STORY_HERMIT_TOPICS = [
+  {
+    id: "ask",
+    text: "I have lived on this peak since before the glow. Ask.",
+    choices: [
+      { label: "What is in the vault?", goto: "vault" },
+      { label: "What is he trying to do?", goto: "goal" },
+      { label: "Goodbye", action: "end" }
+    ]
+  },
+  {
+    id: "vault",
+    text: "Heat, and turrets in every wall. At the bottom waits one of his Demon Knights, angrier than the last. Ice cools it. Fire only feeds it.",
+    choices: STORY_BACK
+  },
+  {
+    id: "goal",
+    text: "He is not trying to rule anything. He is trying to open a door that only opens one way. If he does, I do not think it closes again.",
+    choices: STORY_BACK
+  }
+];
+
 // The third overworld. See overworld-map.js for what a template holds and the legend for drawing one.
 const OVERWORLD_ASHEN_PEAK = {
   name: "ashen-peak",
@@ -167,7 +189,8 @@ const OVERWORLD_ASHEN_PEAK = {
         { name: "Lookout", col: 5, row: 3,
           dialogue: [
             "From up here I can see the whole peak, and the vault's glow at night.",
-            "The glow has been getting brighter. Some nights it looks like a doorway. Some nights it looks like a girl."
+            "The glow has been getting brighter. Some nights it looks like a doorway. Some nights it looks like a girl.",
+            STORY_BOOK_OFFER
           ] }
       ]
     },

@@ -1,4 +1,4 @@
-// The Brass Widow, the Demon Knight, the Moss Wyrm, the Archmage and the Guardener.
+// Every boss (boss: true).
 // A part of ENEMY_TYPES (enemy-types.js lists the fields and joins the parts in this order; the order
 // matters: it is the order of ENEMY_TYPE_NAMES and of everything that loops over the types).
 const ENEMY_TYPES_BOSSES = {
@@ -180,5 +180,89 @@ const ENEMY_TYPES_BOSSES = {
   },
 
   // One of the bosses a dungeon can end in. He spins in place until the player launches him; only wall
-  // spikes can hurt him.
+  // spikes can hurt him.,
+  Ballrog: {
+    length: 60,
+    width: 60,
+    speed: 1.1,
+    maxHealth: 8,
+    knockbackTaken: 0,
+    detectionRange: 600,
+    contactDamage: 1,
+    move: "spin",
+    spinRate: 0.035, // radians per frame at normal speed (about 3 seconds a turn)
+    spinBoost: 0.4,
+    maxSpinLevel: 4,
+    damageOnlyFrom: "wallSpikes",
+    attack: { kind: "ballrogBurst", cooldown: 1, damage: 1, speed: 2.2, count: 10, spread: 36,
+      color: [255, 120, 40] },
+    lootTable: "elite",
+    boss: true, // health bar, always spawns, never falls
+    weakTo: ["Ice"],
+    resists: ["Fire"],
+    color: [200, 40, 40]
+  },
+
+  // A boss. Nothing hurts it but its own blue orbs sent back with a sword swing. Cursed
+  // (purple) orbs heal it if sent back, so they are for dodging. Later throws mix speeds and kinds.
+  MirrorSprite: {
+    length: 32,
+    width: 32,
+    speed: 0.8,
+    maxHealth: 14,
+    knockbackTaken: 0,
+    detectionRange: 300,
+    contactDamage: 1,
+    move: "keepDistance",
+    keepRange: 150,
+    flies: true,
+    attack: { kind: "shoot", cooldown: 170, damage: 1, speed: 1.6, windup: 50, recover: 20,
+      reflect: { damage: 1, speed: 3.4, heal: 1 }, color: [255, 220, 120] },
+    phases: [
+      {
+        // Two orbs at different speeds, so they arrive apart, and now and then a cursed one.
+        below: 0.7,
+        attack: {
+          kind: "shoot",
+          cooldown: 150,
+          damage: 1,
+          speed: 1.6,
+          volleys: [
+            { count: 1, spread: 0 },
+            { count: 2, spread: 40, speeds: [1.4, 2.4] },
+            { count: 1, spread: 0, kinds: ["cursed"] }
+          ],
+          windup: 50,
+          recover: 20,
+          reflect: { damage: 1, speed: 3.4, heal: 1 },
+          color: [255, 220, 120]
+        }
+      },
+      {
+        // Blue and cursed mixed in the same throw, and one fast single.
+        below: 0.35,
+        attack: {
+          kind: "shoot",
+          cooldown: 135,
+          damage: 1,
+          speed: 1.8,
+          volleys: [
+            { count: 2, spread: 36, kinds: ["blue", "cursed"], speeds: [2, 1.5] },
+            { count: 3, spread: 30, kinds: ["blue", "cursed", "blue"], speeds: [1.6, 1.6, 2.2] },
+            { count: 1, spread: 0, speeds: [2.6] }
+          ],
+          windup: 45,
+          recover: 20,
+          reflect: { damage: 1, speed: 3.4, heal: 1 },
+          color: [255, 220, 120]
+        }
+      }
+    ],
+    lootTable: "boss",
+    boss: true,
+    reflectOnly: true,
+    weakTo: ["Mind"],
+    resists: ["Ice"],
+    color: [190, 220, 255]
+  }
 };

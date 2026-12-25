@@ -16,13 +16,14 @@ function readRunInput() {
     resumeInputBlocked = false;
   }
   // With the debug menu open the player stands still, but the room keeps running.
-  const inputBlocked = heldInputBlocked || debugMenu.open;
-  const halted = activeDialogue.isActive() || anyModalActive();
+  const inputBlocked = heldInputBlocked || debugMenu.open || bestiaryBook !== null;
+  const halted = activeDialogue.isActive() || anyModalActive() || transitionHoldsWorld();
   return { inputBlocked, halted };
 }
 
 // Moves the run on one frame: the model, the sounds it made, the effects and the freeze frames.
 function stepRun({ inputBlocked, halted }) {
+  noteEnemies(run.room.enemies, bestiaryMet(), window.localStorage);
   const none = new p5.Vector(0, 0);
   const facing = run.player.facingVector();
   const idle = inputBlocked || halted;

@@ -4,6 +4,7 @@
 // Draws the whole run: the world, then the HUD on top of it.
 function drawRunScene(run, advanceDeathFades = game.isPlaying() || game.isDead()) {
   drawRunWorld(run, advanceDeathFades);
+  transitionWorld(run);
   drawRunHud(run);
 }
 

@@ -2,14 +2,10 @@
 
 const MINIMAP_MAX = 150; // the map is scaled to fit in this many pixels
 
-// The color of a room on the map as [r, g, b]. The room you are in is white. A boss room may give
-// its template a mapColor, so a boss room that is not the usual one stands out, like the green of
-// the Moss Wyrm's. Otherwise the color comes from the room's role.
+// The color of a room on the map as [r, g, b]. The room you are in is white, and the rest go by role.
 function minimapRoomColor(room, currentRoom) {
   if (room === currentRoom) return [255, 255, 255];
-  if (room.role === "boss") {
-    return (room.template && room.template.mapColor) || [200, 60, 60];
-  }
+  if (room.role === "boss") return [200, 60, 60];
   if (room.role === "start") return [80, 180, 90];
   if (room.role === "key") return [170, 110, 200];
   if (room.role === "chest") return [80, 150, 220];

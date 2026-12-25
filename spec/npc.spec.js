@@ -403,3 +403,39 @@ describe("DialogueBox legacy", function () {
     expect(dialogue.isActive()).toBe(false);
   });
 });
+
+describe("What NPCs do when a talk ends", function () {
+  it("is set by the kind of NPC", function () {
+    const action = (extra) => createNpcFromTemplate({ name: "Elder", dialogue: ["Hi"], ...extra }, 0, 0).talkEndAction;
+    expect(action({ shop: { stock: [] } })).toBe("shop");
+    expect(action({ skillStation: true })).toBe("skills");
+    expect(action({ gearStation: true })).toBe("gear");
+    expect(action({})).toBeUndefined();
+  });
+});
+
+describe("Dialogue answers with several pages", function () {
+  const tree = [
+    { id: "ask", text: "Ask.", choices: [{ label: "Tell me", goto: "lore" }] },
+    { id: "lore", text: ["One.", "Two."], choices: [{ label: "Again", goto: "ask" }] }
+  ];
+
+  it("shows each page in turn, with the choices on the last", function () {
+    const box = new DialogueBox();
+    box.start(new Npc(0, 0, "Elder", tree));
+    box.revealAll();
+    box.advance();
+    box.revealAll();
+    expect(box.getCurrentText()).toBe("One.");
+    expect(box.getChoices()).toEqual([]);
+    box.advance();
+    box.revealAll();
+    expect(box.getCurrentText()).toBe("Two.");
+    expect(box.getChoices()).toEqual(["Again"]);
+  });
+
+  it("is accepted by the dialogue check, unless a page is not text", function () {
+    expect(findDialogueProblems(tree)).toEqual([]);
+    expect(findDialogueProblems([{ text: ["One.", 2] }])).toEqual(["a page needs text"]);
+  });
+});

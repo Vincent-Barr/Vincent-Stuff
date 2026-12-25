@@ -7,7 +7,7 @@ function swallowScrollKeys(keyCode) {
   if (
     keyCode === LEFT_ARROW || keyCode === RIGHT_ARROW ||
     keyCode === UP_ARROW || keyCode === DOWN_ARROW ||
-    keyCode === 32
+    keyCode === KEY.SPACE
   ) {
     return false;
   }
@@ -26,9 +26,9 @@ function menuScreenKey(key, keyCode) {
 }
 
 function creditsKey(key, keyCode) {
-  if (keyCode === UP_ARROW || keyCode === 87) {
+  if (MENU_KEYS.up.includes(keyCode)) {
     game.scrollCredits(-1);
-  } else if (keyCode === DOWN_ARROW || keyCode === 83) {
+  } else if (MENU_KEYS.down.includes(keyCode)) {
     game.scrollCredits(1);
   } else if (keyCode === ESCAPE || keyCode === BACKSPACE) {
     game.closeCredits();

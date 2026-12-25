@@ -281,25 +281,25 @@ function inventoryContextActionAt(inventory, player, selection, x, y) {
 // "close" }, or null.
 function getInventoryKeyAction(keyCode, bindings) {
   const action = bindings.getAction(keyCode);
-  if (keyCode === 38 || action === "moveUp") {
+  if (isMenuKey("up", keyCode) || action === "moveUp") {
     return { type: "move", dx: 0, dy: -1 };
   }
-  if (keyCode === 40 || action === "moveDown") {
+  if (isMenuKey("down", keyCode) || action === "moveDown") {
     return { type: "move", dx: 0, dy: 1 };
   }
-  if (keyCode === 37 || action === "moveLeft") {
+  if (isMenuKey("left", keyCode) || action === "moveLeft") {
     return { type: "move", dx: -1, dy: 0 };
   }
-  if (keyCode === 39 || action === "moveRight") {
+  if (isMenuKey("right", keyCode) || action === "moveRight") {
     return { type: "move", dx: 1, dy: 0 };
   }
-  if (keyCode === 13) {
+  if (isMenuKey("useItem", keyCode)) {
     return { type: "use" };
   }
   if (keyCode >= 49 && keyCode <= 51) {
     return { type: "equip", index: keyCode - 49 };
   }
-  if (keyCode === 88) {
+  if (isMenuKey("dropItem", keyCode)) {
     return { type: "drop" };
   }
   if (action === "pause") {

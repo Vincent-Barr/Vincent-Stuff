@@ -158,7 +158,7 @@ function editorKeyPressed(key, keyCode) {
   const result = editorSession.handleKey({
     key,
     keyCode,
-    ctrl: keyIsDown(CONTROL) || keyIsDown(91) || keyIsDown(93) || keyIsDown(224), // Ctrl, or Cmd on a Mac
+    ctrl: keyIsDown(CONTROL) || keyIsDown(KEY.LEFT_META) || keyIsDown(KEY.RIGHT_META) || keyIsDown(KEY.FIREFOX_META), // Ctrl, or Cmd on a Mac
     shift: keyIsDown(SHIFT)
   });
   runEditorEffect(result.effect);

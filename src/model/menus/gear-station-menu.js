@@ -1,6 +1,6 @@
 // The state of the weapon and gear station screen: whether it is open, whose it is, which upgrade is
 // highlighted and what the station last said. Like SkillStationMenu, for a GearStation. No p5 drawing
-// calls, so Jasmine can test it without a canvas. Load after gear-station.js. The sketch opens it when
+// calls, so Jasmine can test it without a canvas. Load after npcs/stations.js. The sketch opens it when
 // a conversation with a gear station ends.
 
 // What the station says after the player tries to buy an upgrade, from the result of GearStation.buy.

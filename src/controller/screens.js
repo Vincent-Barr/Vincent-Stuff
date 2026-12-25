@@ -152,24 +152,24 @@ function getBrowserStorage() {
 // A key on a menu: W/S or Up/Down move, A/D or Left/Right adjust, Enter or Space confirm, Esc or
 // Backspace go back. Returns true when the key was one of those.
 function handleWidgetMenuKey(menu, keyCode) {
-  if (keyCode === 38 || keyCode === 87) {
+  if (MENU_KEYS.up.includes(keyCode)) {
     menu.move(-1);
-  } else if (keyCode === 40 || keyCode === 83) {
+  } else if (MENU_KEYS.down.includes(keyCode)) {
     menu.move(1);
-  } else if (keyCode === 37 || keyCode === 65) {
+  } else if (MENU_KEYS.left.includes(keyCode)) {
     menu.adjust(-1);
-  } else if (keyCode === 39 || keyCode === 68) {
+  } else if (MENU_KEYS.right.includes(keyCode)) {
     menu.adjust(1);
-  } else if (keyCode === 13 || keyCode === 32) {
+  } else if (MENU_KEYS.confirm.includes(keyCode)) {
     menu.confirm();
-  } else if (menu.switchTab && (keyCode === 81 || keyCode === 69 || keyCode === 9)) {
+  } else if (menu.switchTab && (isMenuKey("previousTab", keyCode) || isMenuKey("nextTab", keyCode))) {
     // Q goes to the previous tab, E and Tab to the next
-    if (keyCode === 81) {
+    if (isMenuKey("previousTab", keyCode)) {
       menu.switchTab(-1);
     } else {
       menu.switchTab(1);
     }
-  } else if (keyCode === 27 || keyCode === 8) {
+  } else if (isMenuKey("back", keyCode)) {
     menu.back();
   } else {
     return false;

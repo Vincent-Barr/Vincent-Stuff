@@ -14,28 +14,28 @@ const DEBUG_SHOWER_GOLD = 500; // the gold in the "gold shower"
 // jump 8 entries, Enter or Space does it, Escape, F3, F4 and ` close.
 function getDebugMenuAction(key, keyCode) {
   const lower = typeof key === "string" ? key.toLowerCase() : "";
-  if (keyCode === 38 || lower === "w") {
+  if (isMenuKey("up", keyCode, lower)) {
     return { type: "row", step: -1 };
   }
-  if (keyCode === 40 || lower === "s") {
+  if (isMenuKey("down", keyCode, lower)) {
     return { type: "row", step: 1 };
   }
-  if (keyCode === 33) {
+  if (isMenuKey("pageUp", keyCode, lower)) {
     return { type: "row", step: -8 };
   }
-  if (keyCode === 34) {
+  if (isMenuKey("pageDown", keyCode, lower)) {
     return { type: "row", step: 8 };
   }
-  if (keyCode === 37 || lower === "a") {
+  if (isMenuKey("left", keyCode, lower)) {
     return { type: "tab", step: -1 };
   }
-  if (keyCode === 39 || lower === "d") {
+  if (isMenuKey("right", keyCode, lower)) {
     return { type: "tab", step: 1 };
   }
-  if (keyCode === 13 || keyCode === 32) {
+  if (isMenuKey("confirm", keyCode, lower)) {
     return { type: "activate" };
   }
-  if (keyCode === 27 || isDebugMenuToggleKey(key, keyCode)) {
+  if (isMenuKey("cancel", keyCode, lower) || isDebugMenuToggleKey(key, keyCode)) {
     return { type: "close" };
   }
   return null;
@@ -43,7 +43,7 @@ function getDebugMenuAction(key, keyCode) {
 
 // F3 (114), F4 (115) or the ` key opens and closes the menu.
 function isDebugMenuToggleKey(key, keyCode) {
-  return keyCode === 114 || keyCode === 115 || key === "`";
+  return keyCode === KEY.F3 || keyCode === KEY.F4 || key === "`";
 }
 
 // The text of an entry, which may be a string or a function (for entries that show an on/off state).
@@ -227,6 +227,7 @@ function debugEnterTestRoom(ctx, templateName, stage) {
   room.healthScale = definition.healthScale;
   room.enemyDensity = 1; // every enemy the room draws, so it can be seen whole
   room.tileTint = definition.tileTint;
+  room.tileset = definition.tileset || definition.name;
   run.stage = stage;
   if (run.overworlds[stage]) run.overworld = run.overworlds[stage];
   run.dungeon = { start: room, rooms: [room], entryPoint: () => room.getPlayerSpawn(), name: definition.name, stage };

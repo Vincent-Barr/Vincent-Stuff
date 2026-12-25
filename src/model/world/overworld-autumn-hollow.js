@@ -1,3 +1,13 @@
+// Last page for the other house NPCs who keep a copy of the Bestiary.
+const STORY_BOOK_OFFER = {
+  id: "book",
+  text: "Care to look through the Bestiary?",
+  choices: [
+    { label: "Show me.", action: "bestiary" },
+    { label: "Not now.", action: "end" }
+  ]
+};
+
 // The second overworld. See overworld-map.js for what a template holds and the legend for drawing one.
 const OVERWORLD_AUTUMN_HOLLOW = {
   name: "autumn-hollow",
@@ -249,10 +259,12 @@ const OVERWORLD_AUTUMN_HOLLOW = {
           dialogue: {
             first: [
               "I only sweep. The smith says I will pick up the hammer when my arms are stronger.",
-              "He hardly sleeps since the glow got bright. He just stands at the window and stares at the peak."
+              "He hardly sleeps since the glow got bright. He just stands at the window and stares at the peak.",
+              STORY_BOOK_OFFER
             ],
             repeat: [
-              "Still sweeping."
+              "Still sweeping.",
+              STORY_BOOK_OFFER
             ]
           } }
       ]

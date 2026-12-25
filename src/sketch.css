@@ -15,3 +15,80 @@ canvas {
   display: block;
   image-rendering: pixelated; /* sharp pixels when the page is scaled up */
 }
+
+/* The Bestiary book (view/bestiary-view.js). The overlay covers the 1280x720 game canvas
+   (CANVAS_WIDTH and CANVAS_HEIGHT in app/state.js). */
+.bestiary {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 1280px;
+  height: 720px;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.35);
+  font: 16px/1.5 Georgia, serif;
+  color: #3a2510;
+}
+
+.bestiary-book {
+  display: flex;
+  width: 760px;
+  height: 520px;
+  border: 10px solid #5a2e1a;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px #000;
+}
+
+.bestiary-page {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 24px 24px 12px;
+  background: #e8d6aa;
+}
+
+/* The shading on each side of the fold */
+.bestiary-page.left {
+  border-right: 2px solid #8a6a3a;
+  box-shadow: inset -18px 0 24px -16px #6b4a20;
+}
+
+.bestiary-page.right {
+  box-shadow: inset 18px 0 24px -16px #6b4a20;
+}
+
+.bestiary-page .body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* The key names along the bottom of each page */
+.bestiary-keys {
+  display: flex;
+  justify-content: space-between;
+}
+
+/* A fixed height, so the field notes stay put from page to page */
+.bestiary-portrait {
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.bestiary canvas {
+  image-rendering: pixelated;
+}
+
+.bestiary {
+  animation: bestiary-fade 0.17s ease-out;
+}
+
+@keyframes bestiary-fade {
+  from { opacity: 0; }
+}

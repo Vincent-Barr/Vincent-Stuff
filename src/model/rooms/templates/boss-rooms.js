@@ -195,7 +195,6 @@ const ROOM_TEMPLATES_BOSS = [
   {
     name: "boss-wyrm",
     role: "boss",
-    mapColor: [140, 225, 60], // the Moss Wyrm's room is green on the dungeon map, not the usual red
     // The Moss Wyrm alone. It flies, so the moss pits do not slow it, but the player has to walk
     // round them. Keep a 5x5 tile area around g clear: its head is 48x36 and the body trails behind.
     decor: [

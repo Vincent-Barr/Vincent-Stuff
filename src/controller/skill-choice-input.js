@@ -1,18 +1,18 @@
 // What keys do on the skill choice screen. Logic only (no drawing, see view/skill-choice-view.js),
 // so Jasmine can test it. A and D, W and S, the arrow keys or Tab move between the skills, and
 // Space, Enter or F learns the highlighted one. There is no key to leave: the key is already spent.
-// Key codes: Left 37, Up 38, Right 39, Down 40, Tab 9, Enter 13, Space 32.
+// Which keys these are is set in menu-keys.js.
 
 // What a key does: { type: "move", step } | { type: "pick" }, or null.
 function getSkillChoiceAction(key, keyCode) {
   const lower = typeof key === "string" ? key.toLowerCase() : "";
-  if (keyCode === 37 || keyCode === 38 || lower === "a" || lower === "w") {
+  if (isMenuKey("left", keyCode, lower) || isMenuKey("up", keyCode, lower)) {
     return { type: "move", step: -1 };
   }
-  if (keyCode === 39 || keyCode === 40 || keyCode === 9 || lower === "d" || lower === "s") {
+  if (isMenuKey("right", keyCode, lower) || isMenuKey("down", keyCode, lower) || isMenuKey("switchMode", keyCode, lower)) {
     return { type: "move", step: 1 };
   }
-  if (keyCode === 13 || keyCode === 32 || lower === "f") {
+  if (isMenuKey("buy", keyCode, lower)) {
     return { type: "pick" };
   }
   return null;

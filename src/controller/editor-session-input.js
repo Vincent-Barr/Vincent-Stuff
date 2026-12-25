@@ -96,22 +96,22 @@ class EditorSessionInputMethods {
   handleKey({ key, keyCode, ctrl = false, shift = false }) {
     const done = (effect = null) => ({ handled: true, effect });
     if (this.testLoadoutOpen) {
-      if (keyCode === 27) {
+      if (keyCode === KEY.ESCAPE) {
         this.closeTestLoadout();
         return done();
       }
       return { handled: false, effect: null };
     }
     if (this.mode === "library") {
-      if (keyCode === 38 || keyCode === 87) {
+      if (MENU_KEYS.up.includes(keyCode)) {
         this.moveLibrary(-1);
-      } else if (keyCode === 40 || keyCode === 83) {
+      } else if (MENU_KEYS.down.includes(keyCode)) {
         this.moveLibrary(1);
-      } else if (keyCode === 13) {
+      } else if (keyCode === KEY.ENTER) {
         this.openLibraryRow(this.libraryIndex);
-      } else if (keyCode === 46 || keyCode === 8) {
+      } else if (keyCode === KEY.DELETE || keyCode === KEY.BACKSPACE) {
         this.deleteLibraryRow(this.libraryIndex);
-      } else if (keyCode === 27) {
+      } else if (keyCode === KEY.ESCAPE) {
         this.mode = "edit";
       } else {
         return { handled: false, effect: null };
@@ -119,10 +119,10 @@ class EditorSessionInputMethods {
       return done();
     }
     if (this.nameFocused) {
-      if (keyCode === 13 || keyCode === 27 || keyCode === 9) {
+      if (keyCode === KEY.ENTER || keyCode === KEY.ESCAPE || keyCode === KEY.TAB) {
         this.nameFocused = false;
         this.nameSelected = false;
-      } else if (keyCode === 8) {
+      } else if (keyCode === KEY.BACKSPACE) {
         this.backspaceName();
       } else if (typeof key === "string" && key.length === 1 && !ctrl) {
         this.typeName(key);
@@ -131,7 +131,7 @@ class EditorSessionInputMethods {
       }
       return done();
     }
-    if (ctrl && keyCode === 90) {
+    if (ctrl && keyCode === KEY.Z) {
       if (shift) {
         this.editor.redo();
       } else {
@@ -140,28 +140,28 @@ class EditorSessionInputMethods {
       this.pathStart = null;
       return done();
     }
-    if (ctrl && keyCode === 89) {
+    if (ctrl && keyCode === KEY.Y) {
       this.editor.redo();
       this.pathStart = null;
       return done();
     }
-    if (ctrl && keyCode === 83) {
+    if (ctrl && keyCode === KEY.S) {
       this.save();
       return done();
     }
-    if (this.pathMode && (keyCode === 13 || keyCode === 8)) {
-      if (keyCode === 13) {
+    if (this.pathMode && (keyCode === KEY.ENTER || keyCode === KEY.BACKSPACE)) {
+      if (keyCode === KEY.ENTER) {
         this.finishPath();
       } else {
         this.undoStop();
       }
       return done();
     }
-    if (!ctrl && keyCode === 86) {
+    if (!ctrl && keyCode === KEY.V) {
       this.togglePaths();
       return done();
     }
-    if (keyCode === 27) {
+    if (keyCode === KEY.ESCAPE) {
       if (this.menu) {
         this.menu = null;
         return done();
@@ -172,7 +172,7 @@ class EditorSessionInputMethods {
       }
       return done(this.requestBack());
     }
-    if (!ctrl && (keyCode === 69)) {
+    if (!ctrl && (keyCode === KEY.E)) {
       this.toggleEraser();
       return done();
     }

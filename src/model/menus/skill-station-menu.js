@@ -1,6 +1,6 @@
 // The state of the skill station screen: whether it is open, whose it is, which upgrade is highlighted
 // and what the station last said. Like ShopMenu, for a SkillStation. No p5 drawing calls, so Jasmine can
-// test it without a canvas. Load after skill-station.js. The sketch opens it when a conversation with
+// test it without a canvas. Load after npcs/stations.js. The sketch opens it when a conversation with
 // a skill station ends.
 
 // What the station says after the player tries to buy an upgrade, from the result of SkillStation.buy.

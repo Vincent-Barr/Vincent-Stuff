@@ -71,6 +71,10 @@ function makeShopStockItem(entry, rng) {
 }
 
 class Shopkeeper extends Npc {
+  get talkEndAction() {
+    return "shop";
+  }
+
   // shop is { stock: [...] } as described at the top of this file. rng is a function giving a
   // number from 0 up to 1, so specs can roll the same stock every time.
   constructor(x, y, name, dialogue = [], shop = { stock: [] }, rng = Math.random) {

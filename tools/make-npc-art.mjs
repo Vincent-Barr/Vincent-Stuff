@@ -8,8 +8,7 @@
 //   node tools/make-npc-art.mjs <dir> [sheet]    writes to <dir>, and a 6x preview sheet of all
 //                                                the sprites on grass to [sheet] if given
 // To change an NPC, edit its colors in BODY and its accessories in NPCS, run it, and check the
-// sheet. To add one, add it to both, run it, and register the name in NPC_ART
-// (src/view/npc-art.js).
+// sheet. To add one, add it to both and run it.
 import { writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

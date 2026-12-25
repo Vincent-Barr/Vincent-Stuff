@@ -1,25 +1,25 @@
 // What keys do on the shop screen. Logic only (no drawing, see view/shop-view.js), so Jasmine can
 // test it. W and S or Up and Down pick an item, A and D or Left and Right or Tab switch between
 // buying and selling, Space, Enter or F buys (or sells) it, Escape or X leaves.
-// Key codes: Up 38, Down 40, Enter 13, Space 32, Escape 27.
+// Which keys these are is set in menu-keys.js.
 
 // What a key does: { type: "row", step } | { type: "mode" } | { type: "buy" } | { type: "close" },
 // or null.
 function getShopAction(key, keyCode) {
   const lower = typeof key === "string" ? key.toLowerCase() : "";
-  if (keyCode === 38 || lower === "w") {
+  if (isMenuKey("up", keyCode, lower)) {
     return { type: "row", step: -1 };
   }
-  if (keyCode === 40 || lower === "s") {
+  if (isMenuKey("down", keyCode, lower)) {
     return { type: "row", step: 1 };
   }
-  if (keyCode === 9 || keyCode === 37 || keyCode === 39 || lower === "a" || lower === "d") {
+  if (isMenuKey("switchMode", keyCode, lower) || isMenuKey("left", keyCode, lower) || isMenuKey("right", keyCode, lower)) {
     return { type: "mode" };
   }
-  if (keyCode === 13 || keyCode === 32 || lower === "f") {
+  if (isMenuKey("buy", keyCode, lower)) {
     return { type: "buy" };
   }
-  if (keyCode === 27 || lower === "x") {
+  if (isMenuKey("close", keyCode, lower)) {
     return { type: "close" };
   }
   return null;

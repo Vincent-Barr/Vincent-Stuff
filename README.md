@@ -35,6 +35,29 @@ Both tools also take `--root <folder>` to run on another copy of the project (fo
 
 `SpecRunner.html` still runs the same specs in a browser (and is what the GitHub workflow uses).
 
+## How to add things
+
+**An enemy**
+
+1. Add its stats to `src/model/enemies/enemy-types-basic.js`, or `enemy-types-bosses.js` for a boss.
+   The fields are listed at the top of `enemy-types.js`.
+2. Give it an unused letter in `ENEMY_CHARS_BY_LETTER` (`src/model/rooms/room-chars.js`), and add
+   the letter to the legend in `room-templates.js`.
+3. Add its name and field notes to `BESTIARY_PAGES` (`src/model/enemies/bestiary.js`).
+4. Optional: add art to `ENEMY_ART` (`src/view/enemy-art.js`). Without it the enemy is a colored square.
+
+**A room**
+
+Copy a block in the matching file in `src/model/rooms/templates/`, give it a new name and draw it.
+The symbols are explained in `room-templates.js`.
+
+**An NPC**
+
+Add it to a house's `npcs` list in an `overworld-*.js` file. A `dialogue` page's `text` can be a list
+for several pages; end each branch with `choices`.
+
+Run `npm test` afterwards. It reports most mistakes by name.
+
 ## Adding a file
 
 1. Create `src/<layer>/your-file.js` (for the model, in the fitting subfolder).
@@ -67,7 +90,7 @@ The rules that pick the track are in `src/model/music/music-context.js`; the fad
   - `enemies/`: the `Enemy` class (`enemy.js` plus its method groups `enemy-health/body/senses/update/attack.js`), the type table (`enemy-types.js` and its parts, checked by `enemy-type-validation.js`), the moves and attacks (`enemy-moves.js`, `enemy-attacks.js`) and the Brass Widow boss.
   - `combat/`: projectiles, mirror orbs and status effects.
   - `rooms/`: room classes, tiles, houses, lighting and room decoration. Pre-made rooms: what a template's characters mean (`room-chars.js`), parsing (`room-template-parse.js`), checking (`room-template-validation.js`) and the `TemplateRoom` class (`template-room.js`). The drawings are in `rooms/templates/`, split into parts and joined by `room-templates.js` (the join order is fixed: see the comment there).
-  - `world/`: the overworlds (`overworld-map.js` joins `overworld-first-meadow/autumn-hollow/ashen-peak.js` and the NPC talk in `overworld-story.js`), dungeon generation and definitions, hazards, area themes, camera.
+  - `world/`: the overworlds (`overworld-map.js` joins `overworld-first-meadow/autumn-hollow/ashen-peak.js`, each with its NPCs' dialogue), dungeon generation and definitions, hazards, area themes, camera.
   - `npcs/`: NPCs, dialogue, shopkeepers and trainers.
   - `music/`: which music plays where: the track table and the rules that pick a track for the situation the game is in.
   - `menus/`: the menu model and the shop, training and skill-choice menus.

@@ -34,7 +34,7 @@ function drawTile(g, room, col, row) {
   const dx = col * ts;
   const dy = row * ts;
   const type = room.getTile(col, row);
-  const art = room.isCave ? caveTileImages : tileImages;
+  const art = room.isCave ? caveTileImages : roomArt(room).art;
 
   if (type === TILE.FLOOR) {
     drawFloorTile(g, room, art, col, row);
@@ -110,7 +110,7 @@ function getCaveTips(room) {
 function drawCaveStalagmiteTip(room, { col, row, variant }) {
   const ts = room.tileSize;
   push();
-  if (room.tileTint) {
+  if (room.tileTint && !roomArt(room).custom) {
     tint(...room.tileTint);
   }
   image(caveTileImages.interiorWall, room.x + col * ts, room.y + row * ts, ts, ts, variant * ts, 0, ts, ts);
@@ -121,7 +121,7 @@ function buildRoomGraphic(room) {
   const g = createGraphics(room.width, room.height);
   g.noSmooth();
   g.noStroke();
-  if (room.tileTint) {
+  if (room.tileTint && !roomArt(room).custom) {
     g.tint(...room.tileTint); // this dungeon's tiles are the usual art in other colors
   }
   for (let row = 0; row < room.tileGrid.length; row++) {
@@ -184,12 +184,13 @@ function buildWallBorder(room) {
     return null;
   }
   const ts = room.tileSize;
+  const { art } = roomArt(room);
   const rows = room.tileGrid.length;
   const cols = room.tileGrid[0].length;
   const g = createGraphics(room.width + 2 * pad, room.height + 2 * pad);
   g.noSmooth();
   g.noStroke();
-  if (room.tileTint) {
+  if (room.tileTint && !roomArt(room).custom) {
     g.tint(...room.tileTint);
   }
   g.fill(0);
@@ -218,7 +219,7 @@ function buildWallBorder(room) {
         // neighbouring tiles take turns with the two halves of the cell, so the bricks run on
         const [sc, sr] = WALL_SPRITES[variant];
         const half = (i % 2) * ts;
-        g.image(tileImages.tallWalls, x, y, w, h, sc * cell + (across ? half : 0), sr * cell + (across ? 0 : half), w, h);
+        g.image(art.tallWalls, x, y, w, h, sc * cell + (across ? half : 0), sr * cell + (across ? 0 : half), w, h);
         continue;
       }
       let piece = getDoorPiece(room, col, row);
@@ -228,7 +229,7 @@ function buildWallBorder(room) {
       if (piece) {
         const [sc, sr] = doorArtCell(piece);
         const [ox, oy] = GIANT_DOOR_OFFSETS[sr][sc];
-        g.image(tileImages.tallDoors, x, y, w, h, sc * cell + ox, sr * cell + oy, w, h);
+        g.image(art.tallDoors, x, y, w, h, sc * cell + ox, sr * cell + oy, w, h);
       }
     }
   }
@@ -242,7 +243,7 @@ function buildWallBorder(room) {
   for (const [variant, col, row, x, y] of corners) {
     if (getWallVariant(room, col, row) === variant) {
       const [sc, sr] = WALL_SPRITES[variant];
-      g.image(tileImages.tallWalls, x, y, cell, cell, sc * cell, sr * cell, cell, cell);
+      g.image(art.tallWalls, x, y, cell, cell, sc * cell, sr * cell, cell, cell);
     }
   }
   return g;

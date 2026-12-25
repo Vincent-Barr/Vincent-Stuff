@@ -345,13 +345,13 @@ class LayoutAttempt {
 }
 
 // Builds the real rooms from a layout, each centered on the screen, and opens the doors that are used.
-function buildRooms(layout, { screenX, screenY, healthScale, enemyDensity, tileTint }) {
+function buildRooms(layout, { screenX, screenY, healthScale, enemyDensity, tileTint, tileset }) {
   const rooms = layout.map((p) => {
     const col = Math.floor((SCREEN_COLS - p.template.cols) / 2);
     const row = Math.floor((SCREEN_ROWS - p.template.rows) / 2);
     const room = new TemplateRoom(screenX + col * TILE_SIZE, screenY + row * TILE_SIZE, p.template);
     return Object.assign(room, {
-      id: p.id, role: p.role, worldCol: p.wx, worldRow: p.wy, healthScale, enemyDensity, tileTint,
+      id: p.id, role: p.role, worldCol: p.wx, worldRow: p.wy, healthScale, enemyDensity, tileTint, tileset,
       isCave: p.isCave === true
     });
   });
@@ -398,6 +398,7 @@ function generateDungeon(options = {}) {
     healthScale = 1,
     enemyDensity = 1,
     tileTint = null,
+    tileset = null,
     lockedRooms = 0,
     caveChance = 0,
     maxCaves = 1,
@@ -439,6 +440,6 @@ function generateDungeon(options = {}) {
     built.addSecretRoom(secretRng);
   }
 
-  const rooms = buildRooms(layout, { screenX, screenY, healthScale, enemyDensity, tileTint });
+  const rooms = buildRooms(layout, { screenX, screenY, healthScale, enemyDensity, tileTint, tileset });
   return new Dungeon(seed, rooms);
 }

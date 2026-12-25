@@ -29,7 +29,7 @@ const SFX = Object.freeze({
   widow_wall_impact: "assets/audio/widow_wall_impact.wav"
 });
 const SFX_GAIN = Object.freeze({widow_mechanical_footstep: .32, widow_steam: .20, widow_armor_block: .55, widow_fire_windup: .55, widow_dash_windup: .55});
-const MUSIC_FADE_FRAMES = 45; // how long one piece of music takes to fade into the next, in frames
+const MUSIC_FADE_FRAMES = 45; // how long a piece of music takes to fade out, in frames
 
 class GameAudio {
   // settings is read each time, so a changed volume counts at once. Specs pass their own
@@ -42,6 +42,7 @@ class GameAudio {
     this.wantedTrackId = undefined; // what setMusicTrack asked for: an id, null for silence, undefined for nothing yet
     this.currentTrackId = null; // the track that is playing or fading in
     this.musicWanted = false; // true while the music should be playing, even if it is blocked
+    this.fadeFrames = MUSIC_FADE_FRAMES; // how long the piece now fading out takes
   }
 
   // The sound of the current track, or null.
@@ -107,15 +108,15 @@ class GameAudio {
   }
 
   // Call once a frame: moves on to the wanted track once its file has loaded (the old piece plays on until
-  // then), and fades one into the other.
+  // then). The new piece starts at full volume while the old one fades out.
   tick() {
     this.switchToWantedTrack();
     for (const [id, entry] of this.tracks) {
       const target = id === this.currentTrackId && this.musicWanted ? 1 : 0;
       if (entry.fade < target) {
-        entry.fade = Math.min(target, entry.fade + 1 / MUSIC_FADE_FRAMES);
+        entry.fade = target; // no fade in
       } else if (entry.fade > target) {
-        entry.fade = Math.max(target, entry.fade - 1 / MUSIC_FADE_FRAMES);
+        entry.fade = Math.max(target, entry.fade - 1 / this.fadeFrames);
       }
       entry.sound.volume = this.trackVolume(id, entry);
       if (entry.fade === 0 && id !== this.currentTrackId && !entry.sound.paused) {
@@ -137,12 +138,9 @@ class GameAudio {
     if (entry === null || !entry.ready) {
       return; // not loaded yet, or no sound to make
     }
-    const audible = [...this.tracks.values()].some((other) => other !== entry && other.fade > 0);
     this.currentTrackId = id;
-    entry.fade = audible ? entry.fade : 1; // the first piece starts at full volume, a later one fades in
-    if (MUSIC_TRACKS[id].restart === true) {
-      entry.sound.currentTime = 0;
-    }
+    entry.fade = 1;
+    entry.sound.currentTime = 0; // a piece always starts over when the game comes back to it
     entry.sound.volume = this.trackVolume(id, entry);
     if (this.musicWanted) {
       this.start(entry.sound);

@@ -1,3 +1,93 @@
+// Longer conversations for the NPCs below. STORY_BACK is also used on the ashen peak.
+// Story topics: a menu page (id "ask") and the pages its choices go to. NPCs that use them say a
+// greeting first, then the menu; on later talks this run they go straight to the menu.
+const STORY_BACK = [
+  { label: "Ask something else", goto: "ask" },
+  { label: "Goodbye", action: "end" }
+];
+const STORY_WANDERER_TOPICS = [
+  {
+    id: "ask",
+    text: "There used to be more people here, but they got driven off.",
+    choices: [
+      { label: "What happened here?", goto: "what" },
+      { label: "Any advice?", goto: "advice" },
+      { label: "Goodbye", action: "end" }
+    ]
+  },
+  {
+    id: "what",
+    text: "Whatever happened here, it was probably the work of Lord Hat. That guy really sucks.",
+    choices: STORY_BACK
+  },
+  {
+    id: "advice",
+    text: "Monsters hit harder than they look, so keep moving. And talk to people. Everyone here knows a piece of it.",
+    choices: STORY_BACK
+  }
+];
+const STORY_MAGE_TOPICS = [
+  {
+    id: "ask",
+    text: "What would you like to know?",
+    choices: [
+      { label: "Who is Aldric?", goto: "aldric" },
+      { label: "What are the dungeons?", goto: "seals" },
+      { label: "Why send me?", goto: "why" },
+      { label: "Goodbye", action: "end" }
+    ]
+  },
+  {
+    id: "aldric",
+    text: [
+      "My last student. Fire came to him like breathing. When his sister Maren fell ill, he swore no spell would be beyond him.",
+      "She died anyway. He climbed the peak with every book I owned on death. The glow you see at night is him, still trying."
+    ],
+    choices: STORY_BACK
+  },
+  {
+    id: "seals",
+    text: [
+      "I sealed him in behind three wards: the cellars, the crypt and the vault. Every monster down there is one of his spells leaking through.",
+      "Break all three and you will reach him. Fire, ice or mind, a steady hand beats a strong spell."
+    ],
+    choices: STORY_BACK
+  },
+  {
+    id: "why",
+    text: "Because I am too old, and because I could not do it myself. He was like a son to me. You walked in asking. That is enough.",
+    choices: STORY_BACK
+  }
+];
+const STORY_ELDER_TOPICS = [
+  {
+    id: "ask",
+    text: "Ask, and I will answer what I can.",
+    choices: [
+      { label: "Tell me about Thornvale", goto: "village" },
+      { label: "Tell me about the dungeons", goto: "dungeons" },
+      { label: "Any advice for the road?", goto: "advice" },
+      { label: "May I see your Bestiary?", action: "bestiary" },
+      { label: "Goodbye", action: "end" }
+    ]
+  },
+  {
+    id: "village",
+    text: "Thornvale was a mage town once. Students came from three valleys to learn from the old Mage. Now it is three families and a trader.",
+    choices: STORY_BACK
+  },
+  {
+    id: "dungeons",
+    text: "The cellars were dug for wine. The crypt holds our dead. The vault Aldric built himself, with the Smith's iron. Each is worse than the last.",
+    choices: STORY_BACK
+  },
+  {
+    id: "advice",
+    text: "Keep your distance from skeletons and watch for swift bats. And when you meet the boy, remember he was one of us.",
+    choices: STORY_BACK
+  }
+];
+
 // The first overworld, where the run starts. See overworld-map.js for what a template holds and the legend for drawing one.
 const OVERWORLD_FIRST_MEADOW = {
   name: "first-meadow",

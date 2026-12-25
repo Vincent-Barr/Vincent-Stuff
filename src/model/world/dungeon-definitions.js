@@ -165,6 +165,7 @@ function generateDungeonFor(index, options = {}) {
     healthScale: definition.healthScale,
     enemyDensity: definition.enemyDensity,
     tileTint: definition.tileTint,
+    tileset: definition.tileset || definition.name,
     caveChance: definition.caveChance,
     maxCaves: definition.maxCaves,
     caveEnemies: definition.caveEnemies

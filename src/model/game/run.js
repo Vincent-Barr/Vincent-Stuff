@@ -153,6 +153,7 @@ class Run {
   enterRoom(room) {
     if (this.player && this.player.isStunned()) this.player.clearStun();
     this.room = room;
+    this.slideSide = null; // set by useExit: which way the view slides into this room
     this.projectiles = [];
     this.enemyProjectiles = [];
     this.feel.clear(); // these belong to places in the old room
@@ -172,6 +173,7 @@ class Run {
     const next = this.dungeon.rooms[exit.toId];
     const spot = this.dungeon.entryPoint(this.room, exit);
     this.enterRoom(next);
+    this.slideSide = exit.side;
     this.entrySpot = spot;
     this.player.pos.set(spot.x - this.player.length / 2, spot.y - this.player.width / 2);
   }

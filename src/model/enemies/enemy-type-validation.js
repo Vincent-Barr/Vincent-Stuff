@@ -21,27 +21,8 @@ const ENEMY_ATTACK_KEYS = Object.freeze({
   pound: ["cooldown", "damage", "windup", "air", "lock", "peak", "recover", "range", "size"]
 });
 
-// Checks one attack table, used for the base attack and for each phase attack.
-function checkEnemyAttack(attackTable, bad) {
-  const attack = attackTable || {};
-  if (!Object.keys(ENEMY_ATTACKS).includes(attack.kind)) {
-    bad("attack.kind is not in ENEMY_ATTACKS: " + attack.kind);
-  }
-  const attackKeys = ENEMY_ATTACK_KEYS[attack.kind] || ENEMY_ATTACK_KEYS.shoot;
-  for (const key of attackKeys) {
-    if (!isNumberAtLeast(attack[key], 0.01)) {
-      bad("attack." + key + " must be a number above 0");
-    }
-  }
-  if (attack.every !== undefined && (attack.kind !== "pound" || !isNumberAtLeast(attack.every, 1))) {
-    bad("attack.every must be a number from 1, on a pound attack");
-  }
-  if (attack.count !== undefined && !isNumberAtLeast(attack.count, 1)) {
-    bad("attack.count must be at least 1");
-  }
-  if (attack.spread !== undefined && !isNumberAtLeast(attack.spread, 0)) {
-    bad("attack.spread must be at least 0");
-  }
+// The extra numbers of a zap or a strike.
+function checkZapOrStrike(attack, bad) {
   if (attack.kind === "zap" || attack.kind === "strike") {
     for (const key of ["thickness", "active", "size"]) {
       if (attack[key] !== undefined && !isNumberAtLeast(attack[key], 1)) {
@@ -52,6 +33,10 @@ function checkEnemyAttack(attackTable, bad) {
       bad("attack.recover must be at least 0");
     }
   }
+}
+
+// A shot the player can knock back.
+function checkReflect(attack, bad) {
   if (attack.reflect !== undefined) {
     const reflect = attack.reflect;
     if (attack.kind !== "shoot" || !reflect || !isNumberAtLeast(reflect.damage, 0.01)
@@ -66,18 +51,10 @@ function checkEnemyAttack(attackTable, bad) {
       }
     }
   }
-  if (attack.sideRaise !== undefined && (attack.kind !== "zap" || !isNumberAtLeast(attack.sideRaise, 0))) {
-    bad("attack.sideRaise must be a number of at least 0, and only a zap has one");
-  }
-  if (attack.verticalRaise !== undefined && (attack.kind !== "zap" || !isNumberAtLeast(attack.verticalRaise, 0))) {
-    bad("attack.verticalRaise must be a number of at least 0, and only a zap has one");
-  }
-  if (attack.kind === "zap" && attack.inLine !== undefined && typeof attack.inLine !== "boolean") {
-    bad("attack.inLine must be true or false");
-  }
-  if (attack.inLine !== undefined && attack.kind !== "shoot" && attack.kind !== "zap") {
-    bad("attack.inLine is only for a shoot or a zap");
-  }
+}
+
+// What a shot (or the Guardener's slam) can also have.
+function checkShot(attack, bad) {
   if (attack.kind === "shoot" || attack.kind === "guardenerSlam") {
     if (attack.shotHeight !== undefined && !isNumberAtLeast(attack.shotHeight, 0)) {
       bad("attack.shotHeight must be at least 0 or left out");
@@ -140,6 +117,44 @@ function checkEnemyAttack(attackTable, bad) {
       bad("attack.color must be [r, g, b]");
     }
   }
+}
+
+// Checks one attack table, used for the base attack and for each phase attack.
+function checkEnemyAttack(attackTable, bad) {
+  const attack = attackTable || {};
+  if (!Object.keys(ENEMY_ATTACKS).includes(attack.kind)) {
+    bad("attack.kind is not in ENEMY_ATTACKS: " + attack.kind);
+  }
+  const attackKeys = ENEMY_ATTACK_KEYS[attack.kind] || ENEMY_ATTACK_KEYS.shoot;
+  for (const key of attackKeys) {
+    if (!isNumberAtLeast(attack[key], 0.01)) {
+      bad("attack." + key + " must be a number above 0");
+    }
+  }
+  if (attack.every !== undefined && (attack.kind !== "pound" || !isNumberAtLeast(attack.every, 1))) {
+    bad("attack.every must be a number from 1, on a pound attack");
+  }
+  if (attack.count !== undefined && !isNumberAtLeast(attack.count, 1)) {
+    bad("attack.count must be at least 1");
+  }
+  if (attack.spread !== undefined && !isNumberAtLeast(attack.spread, 0)) {
+    bad("attack.spread must be at least 0");
+  }
+  checkZapOrStrike(attack, bad);
+  checkReflect(attack, bad);
+  if (attack.sideRaise !== undefined && (attack.kind !== "zap" || !isNumberAtLeast(attack.sideRaise, 0))) {
+    bad("attack.sideRaise must be a number of at least 0, and only a zap has one");
+  }
+  if (attack.verticalRaise !== undefined && (attack.kind !== "zap" || !isNumberAtLeast(attack.verticalRaise, 0))) {
+    bad("attack.verticalRaise must be a number of at least 0, and only a zap has one");
+  }
+  if (attack.kind === "zap" && attack.inLine !== undefined && typeof attack.inLine !== "boolean") {
+    bad("attack.inLine must be true or false");
+  }
+  if (attack.inLine !== undefined && attack.kind !== "shoot" && attack.kind !== "zap") {
+    bad("attack.inLine is only for a shoot or a zap");
+  }
+  checkShot(attack, bad);
   if (attack.slam !== undefined) {
     if (attack.kind !== "shoot" || !attack.slam || typeof attack.slam !== "object") {
       bad("attack.slam must be a pound attack attached to a shoot attack");
@@ -195,205 +210,233 @@ function isPatrolPath(path) {
   );
 }
 
-// Returns a list of problems with an enemy table. An empty list means it is valid.
-// How much more or less a hit of this element hurts an enemy type. Null (the sword) is neutral.
+// Size, health, speed and how it moves.
+function checkEnemyBasics(type, bad) {
+  if (!isNumberAtLeast(type.length, 1) || !isNumberAtLeast(type.width, 1)) {
+    bad("length and width must be numbers of at least 1");
+  }
+  if (!isNumberAtLeast(type.maxHealth, 1)) {
+    bad("maxHealth must be a number of at least 1");
+  }
+  for (const key of ["speed", "detectionRange", "contactDamage"]) {
+    if (!isNumberAtLeast(type[key], 0)) {
+      bad(key + " must be a number of at least 0");
+    }
+  }
+  if (typeof type.boss !== "boolean") {
+    bad("boss must be true or false");
+  }
+  if (!Object.keys(ENEMY_MOVES).includes(type.move)) {
+    bad("move is not in ENEMY_MOVES: " + type.move);
+  }
+  if (type.move === "wanderChase" && !isNumberAtLeast(type.wanderSpeed, 0.01)) {
+    bad("wanderChase needs wanderSpeed above 0");
+  }
+}
+
+// How it sees and faces.
+function checkEnemySight(type, bad) {
+  if (type.vision !== undefined && type.vision !== "line") {
+    bad('vision must be "line" or left out');
+  }
+  if (type.sightSpeed !== undefined && !isNumberAtLeast(type.sightSpeed, type.speed)) {
+    bad("sightSpeed must be at least speed");
+  }
+  if (type.sightAccel !== undefined && !isNumberAtLeast(type.sightAccel, 0.01)) {
+    bad("sightAccel must be above 0");
+  }
+  if (type.facing !== undefined && type.facing !== "travel") {
+    bad('facing must be "travel" or left out');
+  }
+}
+
+// Weaknesses, shields and what can hurt it.
+function checkEnemyDefense(type, bad) {
+  for (const key of ["weakTo", "resists"]) {
+    const list = type[key];
+    if (list !== undefined
+        && (!Array.isArray(list) || list.some((e) => !ELEMENTS.includes(e)))) {
+      bad(key + " must be a list of elements (Fire, Ice or Mind) or left out");
+    }
+  }
+  if (Array.isArray(type.weakTo) && Array.isArray(type.resists)
+      && type.weakTo.some((e) => type.resists.includes(e))) {
+    bad("an element cannot be in both weakTo and resists");
+  }
+  if (type.blocksFront !== undefined && typeof type.blocksFront !== "boolean") {
+    bad("blocksFront must be true or false");
+  }
+  if (type.blocksFront && type.facing !== "travel") {
+    bad('blocksFront needs facing "travel", or the shield would turn to the player');
+  }
+  if (type.editorOnly !== undefined && typeof type.editorOnly !== "boolean") {
+    bad("editorOnly must be true or false");
+  }
+  if (type.reflectOnly !== undefined
+      && (type.reflectOnly !== true || !type.attack || !type.attack.reflect)) {
+    bad("reflectOnly must be true, and needs an attack with reflect or nothing could hurt it");
+  }
+  if (!isNumberAtLeast(type.knockbackTaken, 0)) {
+    bad("knockbackTaken must be a number of at least 0");
+  }
+  if (type.damageResist !== undefined
+      && !(typeof type.damageResist === "number" && type.damageResist >= 0 && type.damageResist <= 0.9)) {
+    bad("damageResist must be a number from 0 to 0.9");
+  }
+  if (type.deflects !== undefined && typeof type.deflects !== "boolean") {
+    bad("deflects must be true or false");
+  }
+  if (type.deflects === true && !isNumberAtLeast(type.swingFrames, 1)) {
+    bad("deflects needs swingFrames of at least 1");
+  } else if (type.swingFrames !== undefined && !isNumberAtLeast(type.swingFrames, 1)) {
+    bad("swingFrames must be a number of at least 1 or left out");
+  }
+  if (type.explodes !== undefined && typeof type.explodes !== "boolean") {
+    bad("explodes must be true or false");
+  }
+  if (type.damageOnlyFrom !== undefined && type.damageOnlyFrom !== "wallSpikes") {
+    bad('damageOnlyFrom must be "wallSpikes" or left out');
+  }
+}
+
+// The numbers its way of moving needs.
+function checkEnemyMoveNeeds(type, bad) {
+  if (type.move === "patrol" && !isPatrolPath(type.patrol)) {
+    bad('patrol needs "follow" or a patrol list of { dx, dy } tile offsets, not all zero');
+  }
+  if (type.move === "keepDistance" && !isNumberAtLeast(type.keepRange, 1)) {
+    bad("keepDistance needs keepRange above 0");
+  }
+  for (const key of ["height", "hopHeight"]) {
+    if (type[key] !== undefined && !isNumberAtLeast(type[key], 0)) {
+      bad(key + " must be a number of at least 0 or left out");
+    }
+  }
+}
+
+// Body segments, reviving and bouncing.
+function checkEnemyBody(type, bad) {
+  if (type.segments !== undefined) {
+    const seg = type.segments;
+    const good = seg && typeof seg === "object" && Number.isInteger(seg.count) && seg.count >= 1
+      && isNumberAtLeast(seg.size, 1) && isNumberAtLeast(seg.tailSize, 1)
+      && isNumberAtLeast(seg.spacing, 1) && isNumberAtLeast(seg.health, 0.01)
+      && typeof seg.headArmor === "number" && seg.headArmor >= 0 && seg.headArmor <= 1
+      && (seg.speedup === undefined || isNumberAtLeast(seg.speedup, 0));
+    if (!good) {
+      bad("segments must be { count (a whole number), size, tailSize, spacing, health, headArmor (0 to 1), speedup }");
+    } else if (!(type.maxHealth > seg.count * seg.health)) {
+      bad("maxHealth must be more than segments.count * segments.health, so the head has some");
+    }
+  }
+  if (type.revives !== undefined) {
+    const rev = type.revives;
+    if (!rev || typeof rev !== "object" || !isNumberAtLeast(rev.frames, 1)
+        || typeof rev.health !== "number" || !(rev.health > 0 && rev.health <= 1)) {
+      bad("revives must be { frames (at least 1), health (above 0, up to 1) }");
+    }
+    for (const key of ["segments", "splitOnDeath", "explodes", "freezes"]) {
+      if (type[key]) {
+        bad("revives cannot go with " + key);
+      }
+    }
+  }
+  if (type.bouncePeriod !== undefined && !isNumberAtLeast(type.bouncePeriod, 2)) {
+    bad("bouncePeriod must be a number of at least 2 or left out");
+  }
+  if (typeUsesMove(type, "hop")) {
+    for (const key of ["hopRest", "hopFrames", "hopSpeed"]) {
+      if (!isNumberAtLeast(type[key], 0.01)) {
+        bad(type.move + " needs " + key + " above 0");
+      }
+    }
+  }
+  if (typeUsesMove(type, "stomp")) {
+    for (const key of ["stompFrames", "stompRest"]) {
+      if (!isNumberAtLeast(type[key], 1)) {
+        bad(type.move + " needs " + key + " of at least 1");
+      }
+    }
+  }
+  if (type.move === "guardener") {
+    for (const key of ["guardenerStepFrames", "guardenerRestFrames"]) {
+      if (!isNumberAtLeast(type[key], 1)) {
+        bad(type.move + " needs " + key + " of at least 1");
+      }
+    }
+  }
+  if (type.move === "bounce") {
+    if (!(type.attack && type.attack.kind === "melee")) {
+      bad("bounce needs a melee attack");
+    }
+    if (!isNumberAtLeast(type.speed, 0.01)) {
+      bad("bounce needs speed above 0");
+    }
+  }
+  if (type.move === "fuse") {
+    for (const key of ["chaseFrames", "slowFrames", "stopFrames"]) {
+      if (!isNumberAtLeast(type[key], 1)) {
+        bad("fuse needs " + key + " of at least 1");
+      }
+    }
+    if (type.explodes !== true) {
+      bad("fuse needs explodes true");
+    }
+  }
+}
+
+// Freezing, splitting, phases and loot. types is the table, for the minion it splits into.
+function checkEnemyExtras(type, types, bad) {
+  if (type.freezes !== undefined && type.freezes !== true) {
+    bad("freezes must be true when given");
+  }
+  if (type.freezes === true) {
+    const shatter = type.shatter;
+    if (!shatter || typeof shatter.damage !== "number" || shatter.damage < 0
+        || typeof shatter.speed !== "number" || shatter.speed <= 0) {
+      bad("freezes needs shatter { damage, speed }");
+    }
+  }
+  if (type.splitOnDeath !== undefined) {
+    const split = type.splitOnDeath;
+    if (!split || typeof split !== "object" || Array.isArray(split)
+        || !naturalEnemyTypeNames(types).includes(split.minion)
+        || !Number.isInteger(split.count) || split.count < 1) {
+      bad("splitOnDeath must be { minion (an enemy type), count }");
+    }
+  }
+  if (type.phases !== undefined) {
+    checkEnemyPhases(type.phases, bad);
+  }
+  if (type.lootTable !== undefined) {
+    if (typeof type.lootTable !== "string" || type.lootTable === "") {
+      bad("lootTable must be a non-empty string");
+    } else if (typeof LOOT_TABLES === "object" && !(type.lootTable in LOOT_TABLES)) {
+      bad("lootTable " + type.lootTable + " is not in LOOT_TABLES");
+    }
+  }
+}
 
 function typeUsesMove(type, name) {
   return type.move === name || Array.isArray(type.phases) && type.phases.some((phase) => phase && phase.move === name);
 }
 
+// Returns a list of problems with an enemy table. An empty list means it is valid.
 function validateEnemyTypes(types = ENEMY_TYPES) {
   const problems = [];
   for (const name of Object.keys(types)) {
     const type = types[name];
     const bad = (message) => problems.push(name + ": " + message);
 
-    if (!isNumberAtLeast(type.length, 1) || !isNumberAtLeast(type.width, 1)) {
-      bad("length and width must be numbers of at least 1");
-    }
-    if (!isNumberAtLeast(type.maxHealth, 1)) {
-      bad("maxHealth must be a number of at least 1");
-    }
-    for (const key of ["speed", "detectionRange", "contactDamage"]) {
-      if (!isNumberAtLeast(type[key], 0)) {
-        bad(key + " must be a number of at least 0");
-      }
-    }
-    if (typeof type.boss !== "boolean") {
-      bad("boss must be true or false");
-    }
-    if (!Object.keys(ENEMY_MOVES).includes(type.move)) {
-      bad("move is not in ENEMY_MOVES: " + type.move);
-    }
-    if (type.move === "wanderChase" && !isNumberAtLeast(type.wanderSpeed, 0.01)) {
-      bad("wanderChase needs wanderSpeed above 0");
-    }
-    if (type.vision !== undefined && type.vision !== "line") {
-      bad('vision must be "line" or left out');
-    }
-    if (type.sightSpeed !== undefined && !isNumberAtLeast(type.sightSpeed, type.speed)) {
-      bad("sightSpeed must be at least speed");
-    }
-    if (type.sightAccel !== undefined && !isNumberAtLeast(type.sightAccel, 0.01)) {
-      bad("sightAccel must be above 0");
-    }
-    if (type.facing !== undefined && type.facing !== "travel") {
-      bad('facing must be "travel" or left out');
-    }
-    for (const key of ["weakTo", "resists"]) {
-      const list = type[key];
-      if (list !== undefined
-          && (!Array.isArray(list) || list.some((e) => !ELEMENTS.includes(e)))) {
-        bad(key + " must be a list of elements (Fire, Ice or Mind) or left out");
-      }
-    }
-    if (Array.isArray(type.weakTo) && Array.isArray(type.resists)
-        && type.weakTo.some((e) => type.resists.includes(e))) {
-      bad("an element cannot be in both weakTo and resists");
-    }
-    if (type.blocksFront !== undefined && typeof type.blocksFront !== "boolean") {
-      bad("blocksFront must be true or false");
-    }
-    if (type.blocksFront && type.facing !== "travel") {
-      bad('blocksFront needs facing "travel", or the shield would turn to the player');
-    }
-    if (type.editorOnly !== undefined && typeof type.editorOnly !== "boolean") {
-      bad("editorOnly must be true or false");
-    }
-    if (type.reflectOnly !== undefined
-        && (type.reflectOnly !== true || !type.attack || !type.attack.reflect)) {
-      bad("reflectOnly must be true, and needs an attack with reflect or nothing could hurt it");
-    }
-    if (!isNumberAtLeast(type.knockbackTaken, 0)) {
-      bad("knockbackTaken must be a number of at least 0");
-    }
-    if (type.damageResist !== undefined
-        && !(typeof type.damageResist === "number" && type.damageResist >= 0 && type.damageResist <= 0.9)) {
-      bad("damageResist must be a number from 0 to 0.9");
-    }
-    if (type.deflects !== undefined && typeof type.deflects !== "boolean") {
-      bad("deflects must be true or false");
-    }
-    if (type.deflects === true && !isNumberAtLeast(type.swingFrames, 1)) {
-      bad("deflects needs swingFrames of at least 1");
-    } else if (type.swingFrames !== undefined && !isNumberAtLeast(type.swingFrames, 1)) {
-      bad("swingFrames must be a number of at least 1 or left out");
-    }
-    if (type.explodes !== undefined && typeof type.explodes !== "boolean") {
-      bad("explodes must be true or false");
-    }
-    if (type.damageOnlyFrom !== undefined && type.damageOnlyFrom !== "wallSpikes") {
-      bad('damageOnlyFrom must be "wallSpikes" or left out');
-    }
-    if (type.move === "patrol" && !isPatrolPath(type.patrol)) {
-      bad('patrol needs "follow" or a patrol list of { dx, dy } tile offsets, not all zero');
-    }
-    if (type.move === "keepDistance" && !isNumberAtLeast(type.keepRange, 1)) {
-      bad("keepDistance needs keepRange above 0");
-    }
-    for (const key of ["height", "hopHeight"]) {
-      if (type[key] !== undefined && !isNumberAtLeast(type[key], 0)) {
-        bad(key + " must be a number of at least 0 or left out");
-      }
-    }
-    if (type.segments !== undefined) {
-      const seg = type.segments;
-      const good = seg && typeof seg === "object" && Number.isInteger(seg.count) && seg.count >= 1
-        && isNumberAtLeast(seg.size, 1) && isNumberAtLeast(seg.tailSize, 1)
-        && isNumberAtLeast(seg.spacing, 1) && isNumberAtLeast(seg.health, 0.01)
-        && typeof seg.headArmor === "number" && seg.headArmor >= 0 && seg.headArmor <= 1
-        && (seg.speedup === undefined || isNumberAtLeast(seg.speedup, 0));
-      if (!good) {
-        bad("segments must be { count (a whole number), size, tailSize, spacing, health, headArmor (0 to 1), speedup }");
-      } else if (!(type.maxHealth > seg.count * seg.health)) {
-        bad("maxHealth must be more than segments.count * segments.health, so the head has some");
-      }
-    }
-    if (type.revives !== undefined) {
-      const rev = type.revives;
-      if (!rev || typeof rev !== "object" || !isNumberAtLeast(rev.frames, 1)
-          || typeof rev.health !== "number" || !(rev.health > 0 && rev.health <= 1)) {
-        bad("revives must be { frames (at least 1), health (above 0, up to 1) }");
-      }
-      for (const key of ["segments", "splitOnDeath", "explodes", "freezes"]) {
-        if (type[key]) {
-          bad("revives cannot go with " + key);
-        }
-      }
-    }
-    if (type.bouncePeriod !== undefined && !isNumberAtLeast(type.bouncePeriod, 2)) {
-      bad("bouncePeriod must be a number of at least 2 or left out");
-    }
-    if (typeUsesMove(type, "hop")) {
-      for (const key of ["hopRest", "hopFrames", "hopSpeed"]) {
-        if (!isNumberAtLeast(type[key], 0.01)) {
-          bad(type.move + " needs " + key + " above 0");
-        }
-      }
-    }
-    if (typeUsesMove(type, "stomp")) {
-      for (const key of ["stompFrames", "stompRest"]) {
-        if (!isNumberAtLeast(type[key], 1)) {
-          bad(type.move + " needs " + key + " of at least 1");
-        }
-      }
-    }
-    if (type.move === "guardener") {
-      for (const key of ["guardenerStepFrames", "guardenerRestFrames"]) {
-        if (!isNumberAtLeast(type[key], 1)) {
-          bad(type.move + " needs " + key + " of at least 1");
-        }
-      }
-    }
-    if (type.move === "bounce") {
-      if (!(type.attack && type.attack.kind === "melee")) {
-        bad("bounce needs a melee attack");
-      }
-      if (!isNumberAtLeast(type.speed, 0.01)) {
-        bad("bounce needs speed above 0");
-      }
-    }
-    if (type.move === "fuse") {
-      for (const key of ["chaseFrames", "slowFrames", "stopFrames"]) {
-        if (!isNumberAtLeast(type[key], 1)) {
-          bad("fuse needs " + key + " of at least 1");
-        }
-      }
-      if (type.explodes !== true) {
-        bad("fuse needs explodes true");
-      }
-    }
+    checkEnemyBasics(type, bad);
+    checkEnemySight(type, bad);
+    checkEnemyDefense(type, bad);
+    checkEnemyMoveNeeds(type, bad);
+    checkEnemyBody(type, bad);
     if (type.attack !== null) {
       checkEnemyAttack(type.attack, bad);
     }
-    if (type.freezes !== undefined && type.freezes !== true) {
-      bad("freezes must be true when given");
-    }
-    if (type.freezes === true) {
-      const shatter = type.shatter;
-      if (!shatter || typeof shatter.damage !== "number" || shatter.damage < 0
-          || typeof shatter.speed !== "number" || shatter.speed <= 0) {
-        bad("freezes needs shatter { damage, speed }");
-      }
-    }
-    if (type.splitOnDeath !== undefined) {
-      const split = type.splitOnDeath;
-      if (!split || typeof split !== "object" || Array.isArray(split)
-          || !naturalEnemyTypeNames(types).includes(split.minion)
-          || !Number.isInteger(split.count) || split.count < 1) {
-        bad("splitOnDeath must be { minion (an enemy type), count }");
-      }
-    }
-    if (type.phases !== undefined) {
-      checkEnemyPhases(type.phases, bad);
-    }
-    if (type.lootTable !== undefined) {
-      if (typeof type.lootTable !== "string" || type.lootTable === "") {
-        bad("lootTable must be a non-empty string");
-      } else if (typeof LOOT_TABLES === "object" && !(type.lootTable in LOOT_TABLES)) {
-        bad("lootTable " + type.lootTable + " is not in LOOT_TABLES");
-      }
-    }
+    checkEnemyExtras(type, types, bad);
   }
   return problems;
 }

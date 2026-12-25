@@ -82,25 +82,33 @@ function advanceDialogue() {
     return;
   }
   resumeInputBlocked = true;
-  const action = activeDialogue.takeAction();
-  if (speaker instanceof CheckpointKeeper) {
-    if (action === "shop") {
-      const result = buyCheckpoint(getBrowserStorage(), run, game.profile);
-      speaker.reply = {
-        bought: "Done. I will keep you as you are when you next walk into a dungeon.",
-        owned: "I am already holding one for you.",
-        poor: "Not enough Thrills. Come back with " + CHECKPOINT_PRICE + ".",
-        failed: "I could not write that down. Keep your Thrills."
-      }[result];
-      activeDialogue.start(speaker);
-    }
-  } else if (speaker && isMerchant(speaker)) {
-    openShopScreen(speaker);
-  } else if (speaker instanceof SkillStation) {
-    activeSkillStation.open(speaker);
-  } else if (speaker instanceof GearStation) {
-    activeGearStation.open(speaker);
+  // What the player chose, or else what this kind of NPC does when a talk ends.
+  const action = activeDialogue.takeAction() || (speaker && speaker.talkEndAction);
+  if (action) {
+    DIALOGUE_ACTION_HANDLERS[action](speaker);
   }
+}
+
+// What each action does once the dialogue has closed. A new one goes here, and in DIALOGUE_ACTIONS
+// (dialogue.js) if a choice can ask for it.
+const DIALOGUE_ACTION_HANDLERS = Object.freeze({
+  shop: (speaker) => openShopScreen(speaker),
+  skills: (speaker) => activeSkillStation.open(speaker),
+  gear: (speaker) => activeGearStation.open(speaker),
+  bestiary: () => openBestiary(),
+  checkpoint: (speaker) => sellCheckpoint(speaker)
+});
+
+// Sells a checkpoint and has the keeper say how it went.
+function sellCheckpoint(keeper) {
+  const result = buyCheckpoint(getBrowserStorage(), run, game.profile);
+  keeper.reply = {
+    bought: "Done. I will keep you as you are when you next walk into a dungeon.",
+    owned: "I am already holding one for you.",
+    poor: "Not enough Thrills. Come back with " + CHECKPOINT_PRICE + ".",
+    failed: "I could not write that down. Keep your Thrills."
+  }[result];
+  activeDialogue.start(keeper);
 }
 
 // A key while a dialogue is open. Interact or Enter moves it on, up and down (W, S or arrows)
@@ -112,9 +120,9 @@ function handleDialogueKey(action, keyCode) {
     resumeInputBlocked = true;
   } else if (action === "interact" || keyCode === ENTER) {
     advanceDialogue();
-  } else if (keyCode === UP_ARROW || keyCode === 87) {
+  } else if (MENU_KEYS.up.includes(keyCode)) {
     activeDialogue.moveChoice(-1);
-  } else if (keyCode === DOWN_ARROW || keyCode === 83) {
+  } else if (MENU_KEYS.down.includes(keyCode)) {
     activeDialogue.moveChoice(1);
   }
 }

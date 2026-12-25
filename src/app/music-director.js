@@ -13,6 +13,15 @@ function updateMusic() {
     editorMusic: editorSession !== null ? editorSession.musicId : "editor",
     settingsFromPause: game.settingsReturn === GAME_STATES.PAUSED
   });
-  gameAudio.setMusicTrack(resolveMusicTrack(contexts, gameAudio.unavailable));
+  const track = resolveMusicTrack(contexts, gameAudio.unavailable);
+  const irisFade = transitionMusicFade();
+  const waiting = irisFade !== null && track !== gameAudio.currentTrackId;
+  if (waiting && gameAudio.currentTrackId !== null) {
+    gameAudio.fadeFrames = irisFade; // silent by the time the iris has closed
+  }
+  if (waiting && track !== null) {
+    gameAudio.trackEntry(track); // load it now, so it can start as the iris opens
+  }
+  gameAudio.setMusicTrack(waiting ? null : track);
   gameAudio.tick();
 }

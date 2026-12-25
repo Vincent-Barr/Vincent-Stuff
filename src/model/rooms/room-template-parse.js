@@ -126,7 +126,6 @@ function parseRoomTemplate(source) {
     name: template.name,
     role: template.role || "normal",
     tall: template.tall,
-    mapColor: template.mapColor || null, // the room's color on the dungeon map, or null for its role's
     text,
     cols: text[0].length,
     rows: text.length,
@@ -213,4 +212,4 @@ function parseRoomTemplate(source) {
     parsed.onwardDoor = { side: onwardRun.side, start: onwardRun.start, tiles: wall, inside };
   }
   return parsed;
-}
+}

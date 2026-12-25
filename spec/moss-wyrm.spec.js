@@ -234,14 +234,11 @@ describe("Moss Wyrm room in the first dungeon", function () {
     expect(bossRoom.items.length).toBeGreaterThan(0); // the boss loot roll
   });
 
-  it("shows green on the dungeon map, where other boss rooms are red", function () {
+  it("shows red on the dungeon map, like other boss rooms", function () {
     const dungeon = dungeonWithWyrm();
     const wyrmRoom = wyrmRooms(dungeon)[0];
     const elsewhere = dungeon.rooms.find((r) => r !== wyrmRoom);
-    expect(minimapRoomColor(wyrmRoom, elsewhere)).toEqual(ROOM_TEMPLATES.find((t) => t.name === "boss-wyrm").mapColor);
-    const [r, g, b] = minimapRoomColor(wyrmRoom, elsewhere);
-    expect(g).toBeGreaterThan(r);
-    expect(g).toBeGreaterThan(b);
+    expect(minimapRoomColor(wyrmRoom, elsewhere)).toEqual([200, 60, 60]);
     expect(minimapRoomColor(wyrmRoom, wyrmRoom)).toEqual([255, 255, 255]); // the room you are in
   });
 

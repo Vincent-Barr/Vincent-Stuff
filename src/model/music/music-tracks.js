@@ -12,8 +12,6 @@
 //   name      what the editor's music button shows
 //   file      where the audio file is
 //   gain      optional, 0 to 1: turns a loud track down so the pieces sit at about the same loudness
-//   restart   optional, true: starts from the beginning each time it comes back (a boss theme), instead of
-//             carrying on from where it was left
 const MUSIC_TRACKS = Object.freeze({
   default: { name: "Default loop", file: "assets/audio/music.wav" },
   title: { name: "Title screen", file: "assets/music/title.mp3" },
@@ -25,7 +23,7 @@ const MUSIC_TRACKS = Object.freeze({
   "dungeon-cave": { name: "Dungeon cave", file: "assets/music/dungeon-cave.mp3" },
   "dungeon-key": { name: "Key room", file: "assets/music/dungeon-key.mp3" },
   "dungeon-chest": { name: "Chest room", file: "assets/music/dungeon-chest.mp3" },
-  boss: { name: "Boss", file: "assets/music/boss.mp3", restart: true },
+  boss: { name: "Boss", file: "assets/music/boss.mp3" },
   final: { name: "Final room", file: "assets/music/final.mp3" }
 });
 

@@ -226,7 +226,7 @@ describe("GameAudio music tracks", function () {
     expect(made[0].path).toBe(MUSIC_TRACKS[FALLBACK_MUSIC_TRACK].file);
   });
 
-  it("keeps the old piece playing until the new one has loaded, then fades from one to the other", function () {
+  it("keeps the old piece playing until the new one has loaded, then fades the old one out", function () {
     audio.setMusicTrack("title");
     audio.playMusic();
     loaded(made[0]);
@@ -243,8 +243,7 @@ describe("GameAudio music tracks", function () {
     expect(audio.currentTrackId).toBe("dungeon");
     expect(dungeon.paused).toBe(false);
     frames(MUSIC_FADE_FRAMES / 2);
-    expect(dungeon.volume).toBeGreaterThan(0);
-    expect(dungeon.volume).toBeLessThan(0.8);
+    expect(dungeon.volume).toBeCloseTo(0.8); // no fade in
     expect(title.volume).toBeGreaterThan(0);
     expect(title.volume).toBeLessThan(0.8);
     expect(title.paused).toBe(false);
@@ -254,7 +253,7 @@ describe("GameAudio music tracks", function () {
     expect(title.paused).toBe(true); // faded out, so stopped
   });
 
-  it("carries on from where a piece was left when it comes back, with the same sound", function () {
+  it("starts a piece over when it comes back, with the same sound", function () {
     audio.setMusicTrack("title");
     audio.playMusic();
     loaded(made[0]);
@@ -267,24 +266,8 @@ describe("GameAudio music tracks", function () {
     audio.setMusicTrack("title");
     frames(2);
     expect(made.filter((sound) => sound.path === MUSIC_TRACKS.title.file).length).toBe(1);
-    expect(soundFor("title").currentTime).toBe(42);
+    expect(soundFor("title").currentTime).toBe(0);
     expect(audio.currentTrackId).toBe("title");
-  });
-
-  it("starts a track marked restart from the beginning each time", function () {
-    audio.setMusicTrack("boss");
-    audio.playMusic();
-    loaded(soundFor("boss"));
-    audio.tick();
-    expect(soundFor("boss").currentTime).toBe(0);
-    soundFor("boss").currentTime = 30;
-    audio.setMusicTrack("dungeon");
-    audio.tick();
-    loaded(soundFor("dungeon"));
-    frames(MUSIC_FADE_FRAMES + 2);
-    audio.setMusicTrack("boss");
-    frames(2);
-    expect(soundFor("boss").currentTime).toBe(0);
   });
 
   it("notes a file that will not load, so the game can pick another track", function () {

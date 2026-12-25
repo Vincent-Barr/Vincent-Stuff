@@ -7,14 +7,32 @@
 //       { label: "Show me your wares", action: "shop" },
 //       { label: "Tell me about the dungeon", goto: "lore" },
 //       { label: "Goodbye", action: "end" } ] }
+// To say more than fits in one box, make text a list, one entry per page:
+//   { id: "lore", text: ["First page.", "Second page.", "Third page."], choices: [...] }
+// goto lands on the first page, and the choices show on the last.
 // goto jumps to the page with that id. action "end" closes the conversation; action "shop"
-// closes it and leaves "shop" for the sketch to pick up with takeAction(). A choice with neither
-// goes on to the next page.
+// closes it and leaves "shop" for the sketch to pick up with takeAction(), as "checkpoint" and
+// "bestiary" do with their own names. A choice with neither goes on to the next page.
 
 const DIALOGUE_CHARS_PER_SECOND = 40;
 const DIALOGUE_FRAMES_PER_SECOND = 60; // the sketch runs at a fixed 60 frames a second
 const DIALOGUE_CHARS_PER_FRAME = DIALOGUE_CHARS_PER_SECOND / DIALOGUE_FRAMES_PER_SECOND;
-const DIALOGUE_ACTIONS = ["end", "shop"];
+const DIALOGUE_ACTIONS = ["end", "shop", "checkpoint", "bestiary"];
+
+// Turns every page whose text is a list into one page per entry. The first keeps the id, for goto,
+// and the last keeps the choices.
+function expandDialoguePages(pages) {
+  return pages.flatMap((page) => {
+    if (!page || !Array.isArray(page.text)) {
+      return [page];
+    }
+    return page.text.map((text, i) => ({
+      text,
+      id: i === 0 ? page.id : undefined,
+      choices: i === page.text.length - 1 ? page.choices : undefined
+    }));
+  });
+}
 
 class DialogueBox {
   constructor() {
@@ -42,6 +60,7 @@ class DialogueBox {
     if (!this.pages || this.pages.length === 0) {
       this.pages = ["..."];
     }
+    this.pages = expandDialoguePages(this.pages);
     this.action = null;
     this.showPage(0);
     return true;
@@ -226,7 +245,8 @@ function findDialogueProblems(dialogue) {
       if (typeof page === "string") {
         continue;
       }
-      if (!page || typeof page.text !== "string") {
+      const texts = page && Array.isArray(page.text) ? page.text : [page && page.text];
+      if (texts.length === 0 || texts.some((text) => typeof text !== "string")) {
         problems.push("a page needs text");
         continue;
       }
