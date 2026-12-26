@@ -302,37 +302,38 @@ describe("Brass Widow", function () {
     }
   });
 
-  it("resists direct Fire and is immune to lingering burn in both combat phases", function () {
+  it("takes normal Fire damage and is immune to lingering burn in both combat phases", function () {
     player.invulnFrames=100000;
     const leg=boss.rig.legs.find(l=>l.row===2);
     expect(slashAt(expose(leg),6,"Fire")).toBeTrue();
-    expect(leg.hp).toBe(21);
+    expect(leg.hp).toBe(18);
     const armoredHp=boss.health;
     for(let i=0;i<240;i++)boss.update(player,room);
     expect(boss.health).toBe(armoredHp);
-    expect(leg.hp).toBe(21);
+    expect(leg.hp).toBe(18);
     expect(boss.statuses.has("Fire")).toBeFalse();
     breakBoth();
     const s=boss.rig.viewState();
     s.ai.state="position";
     const before=boss.health;
     expect(slashAt(boss.getCenter(),4,"Fire")).toBeTrue();
-    expect(boss.health).toBe(before-2);
+    expect(boss.health).toBe(before-4);
     const shot=new Projectile(boss.getCenter().x,boss.getCenter().y,new p5.Vector(1,0),4);
     shot.element="Fire";shot.statusElement="Fire";shot.statusBonus=2;
     expect(boss.damageFromProjectile(shot)).toBeTrue();
-    expect(boss.health).toBe(before-4);
+    expect(boss.health).toBe(before-8);
     for(let i=0;i<480;i++)boss.update(player,room);
-    expect(boss.health).toBe(before-4);
+    expect(boss.health).toBe(before-8);
     expect(boss.statuses.has("Fire")).toBeFalse();
   });
 
-  it("resists fire and remains weak to ice", function () {
+  it("is weak to Water, not Ice", function () {
     const leg=boss.rig.legs.find(l=>l.row===2),p=expose(leg);
     expect(slashAt(p,6,"Fire")).toBeTrue();
-    expect(leg.hp).toBe(21);
+    expect(leg.hp).toBe(18);
     expect(slashAt(p,6,"Ice")).toBeTrue();
-    expect(leg.hp).toBe(9);
+    expect(leg.hp).toBe(12);
+    expect(boss.type.weakTo).toEqual(["Water"]);
   });
 
   it("deals two damage with a committed charge", function () {
@@ -704,7 +705,7 @@ describe("Brass Widow", function () {
     expect(s.ai.allFlash).toBe(0);
     expect(boss.lastHitFeedback).toBeNull();
     expect(slashAt(boss.getCenter(),4,"Fire")).toBeTrue();
-    expect(boss.health).toBe(hp-2);
+    expect(boss.health).toBe(hp-4);
     expect(boss.statuses.has("Fire")).toBeFalse();
   });
 

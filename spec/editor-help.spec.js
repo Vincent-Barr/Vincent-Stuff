@@ -90,9 +90,8 @@ describe("Editor help", function () {
       expect(facts("B")).toContain("speed " + ENEMY_TYPES.Bat.speed);
     });
 
-    it("names the elements it is weak to and resists, with the real multipliers", function () {
-      expect(facts("J")).toContain("Weak to Ice (x" + ELEMENT_WEAK_MULTIPLIER + " damage)");
-      expect(facts("J")).toContain("resists Fire (x" + ELEMENT_RESIST_MULTIPLIER + ")");
+    it("names the elements it is weak to, with the real multiplier", function () {
+      expect(facts("Q")).toContain("Weak to Ice (x" + ELEMENT_WEAK_MULTIPLIER + " damage)");
       expect(facts("B")).not.toContain("resists"); // the Bat resists nothing
     });
 

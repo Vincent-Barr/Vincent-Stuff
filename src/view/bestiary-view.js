@@ -114,7 +114,9 @@ function showBestiaryPage() {
   const e = bestiaryEntry(met[bestiaryPage]);
   left.innerHTML = "<small>" + (e.boss ? "BOSS" : "CREATURE") + " " + (bestiaryPage + 1) + " · " + count + "</small>"
     + "<h2>" + e.name + "</h2>"
-    + "<p><b>Health:</b> " + e.health + "<br><b>Strengths:</b> " + e.strengths
+    + "<p><b>Health:</b> " + e.health + "<br><b>Element:</b> " + e.element
+    + (e.attackElement && e.attackElement !== e.element ? " (attacks: " + e.attackElement + ")" : "")
+    + "<br><b>Strengths:</b> " + e.strengths
     + "<br><b>Weaknesses:</b> " + e.weaknesses + "<br><b>Found in:</b> " + e.homes + "</p>";
   right.innerHTML = "<div class='bestiary-portrait'><canvas></canvas></div>"
     + "<h3>Field notes</h3><p><i>" + e.notes + "</i></p>";

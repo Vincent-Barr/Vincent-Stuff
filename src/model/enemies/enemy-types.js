@@ -93,10 +93,11 @@
 //                  the middle of a ring, on the line to the player. It may also have summon: { minion, count, max, every }: every "every"th shot it calls
 //                  count enemies of type minion in around itself, never more than max alive.
 //                  Summoned enemies drop nothing and do not count as kills.)
-//   weakTo         optional list of elements ("Fire", "Ice", "Mind") that hurt it ELEMENT_WEAK_MULTIPLIER
-//                  times as much. resists is the same for elements that hurt it
-//                  ELEMENT_RESIST_MULTIPLIER times as much. Neutral hits (the sword) and other
-//                  elements do normal damage. An element cannot be in both lists.
+//   element        one of ENEMY_ELEMENTS. It sets weakTo and resists from ELEMENT_MATCHUPS below: a
+//                  weakness hurts ELEMENT_WEAK_MULTIPLIER times as much, a resistance
+//                  ELEMENT_RESIST_MULTIPLIER times. An attack (and shatter) may name its own element;
+//                  an attack that does not has the enemy's. Shots, strikes and pounds carry it as
+//                  attackElement.
 //   reflect        (inside a shoot attack) { damage, speed, heal }: its shots are orbs that a sword
 //                  swing sends back. A blue orb sent back flies home at that speed and hurts the
 //                  shooter for that damage. A cursed one heals it by heal instead. A volley may
@@ -146,10 +147,45 @@
 //                  is never in a dungeon's rooms, caves, boss pools or summons. Every random pool
 //                  must take its types from naturalEnemyTypeNames(), never from ENEMY_TYPE_NAMES.
 
+// The elements an enemy or its attack can be. "None" has no strengths or weaknesses.
+const ENEMY_ELEMENTS = Object.freeze(["None", "Fire", "Ice", "Mind", "Plant", "Water", "Plasma"]);
+
+// What each enemy element is weak to and resists. Change a matchup here and every enemy of that
+// element follows. The player cannot attack with Plant, Water or Plasma yet, so a weakness to one of
+// those does nothing until weapons of that element exist.
+const ELEMENT_MATCHUPS = Object.freeze({
+  None: { weakTo: [], resists: [] },
+  Fire: { weakTo: ["Water"], resists: [] },
+  Ice: { weakTo: ["Fire"], resists: [] },
+  Mind: { weakTo: ["Plant"], resists: [] },
+  Plant: { weakTo: ["Plasma"], resists: [] },
+  Water: { weakTo: ["Ice"], resists: [] },
+  Plasma: { weakTo: ["Mind"], resists: [] }
+});
+
+// Fills in what follows from a type's element: its weakTo and resists, and the element of every
+// attack that does not name its own.
+function applyEnemyElement(type) {
+  const matchup = ELEMENT_MATCHUPS[type.element];
+  type.weakTo = [...matchup.weakTo];
+  type.resists = [...matchup.resists];
+  const attacks = [type.attack, ...(type.phases || []).map((phase) => phase.attack)];
+  for (const attack of attacks) {
+    if (attack) {
+      attack.element = attack.element || type.element;
+      if (attack.slam) {
+        attack.slam.element = attack.slam.element || attack.element;
+      }
+    }
+  }
+  return type;
+}
+
 const ENEMY_TYPES = Object.freeze({
   ...ENEMY_TYPES_BASIC,
   ...ENEMY_TYPES_BOSSES
 });
+Object.values(ENEMY_TYPES).forEach(applyEnemyElement);
 
 const ENEMY_TYPE_NAMES = Object.freeze(Object.keys(ENEMY_TYPES));
 

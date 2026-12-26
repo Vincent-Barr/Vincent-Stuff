@@ -5,7 +5,7 @@ const ENEMY_TYPES_BOSSES = {
   BrassWidow: {
     length: 32, width: 32, speed: 98 / 60, maxHealth: 64, knockbackTaken: 0,
     detectionRange: 400, contactDamage: 0, move: "chase", attack: null,
-    boss: true, multipart: true, lootTable: "boss", weakTo: ["Ice"], resists: ["Fire"], immuneToFireTraps: true,
+    boss: true, multipart: true, lootTable: "boss", element: "Fire", immuneToFireTraps: true,
     color: [162, 128, 41]
   },
   DemonKnight: {
@@ -51,8 +51,7 @@ const ENEMY_TYPES_BOSSES = {
     ],
     lootTable: "boss",
     boss: true,
-    weakTo: ["Ice"],
-    resists: ["Fire"],
+    element: "Fire",
     color: [150, 30, 160]
   },
 
@@ -88,8 +87,7 @@ const ENEMY_TYPES_BOSSES = {
     ],
     lootTable: "boss",
     boss: true,
-    weakTo: ["Fire"],
-    resists: ["Ice"],
+    element: "Plant",
     color: [70, 150, 80]
   },
 
@@ -137,8 +135,7 @@ const ENEMY_TYPES_BOSSES = {
     ],
     lootTable: "boss",
     boss: true,
-    weakTo: ["Mind"],
-    resists: ["Ice"],
+    element: "Mind",
     color: [60, 40, 140]
   },
 
@@ -174,8 +171,7 @@ const ENEMY_TYPES_BOSSES = {
     },
     lootTable: "elite",
     boss: true,
-    weakTo: ["Fire"],
-    resists: ["Ice"],
+    element: "Plant",
     color: [248, 184, 0]
   },
 
@@ -198,8 +194,7 @@ const ENEMY_TYPES_BOSSES = {
       color: [255, 120, 40] },
     lootTable: "elite",
     boss: true, // health bar, always spawns, never falls
-    weakTo: ["Ice"],
-    resists: ["Fire"],
+    element: "Fire",
     color: [200, 40, 40]
   },
 
@@ -261,8 +256,7 @@ const ENEMY_TYPES_BOSSES = {
     lootTable: "boss",
     boss: true,
     reflectOnly: true,
-    weakTo: ["Mind"],
-    resists: ["Ice"],
+    element: "Mind",
     color: [190, 220, 255]
   }
 };

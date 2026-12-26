@@ -243,7 +243,6 @@ const EDITOR_ENEMY_HELP = Object.freeze({
   }
 });
 
-const EDITOR_ELEMENT_NAMES = Object.freeze({ Fire: "Fire", Ice: "Ice", Mind: "Mind" });
 
 // A number of frames as seconds, like "1.8 s".
 function editorSeconds(frames) {
@@ -284,8 +283,12 @@ function editorEnemyFacts(typeName) {
   if (type.blocksFront) {
     facts.push("Blocks any hit on its front.");
   }
-  const weak = (type.weakTo || []).map((e) => EDITOR_ELEMENT_NAMES[e]);
-  const resists = (type.resists || []).map((e) => EDITOR_ELEMENT_NAMES[e]);
+  if (type.element) {
+    const other = type.attack && type.attack.element !== type.element;
+    facts.push("Element: " + type.element + (other ? " (attacks are " + type.attack.element + ")" : "") + ".");
+  }
+  const weak = (type.weakTo || []);
+  const resists = (type.resists || []);
   if (weak.length > 0 || resists.length > 0) {
     const parts = [];
     if (weak.length > 0) {

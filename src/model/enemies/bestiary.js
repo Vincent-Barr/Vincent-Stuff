@@ -85,6 +85,8 @@ function bestiaryEntry(typeName) {
     notes: BESTIARY_PAGES[typeName][1],
     boss: Boolean(type.boss),
     health: type.maxHealth,
+    element: type.element,
+    attackElement: type.attack ? type.attack.element : null,
     strengths: strengths.join(", ") || "None known",
     weaknesses: (type.weakTo || []).join(", ") || "None known",
     homes: bestiaryHomes(typeName)

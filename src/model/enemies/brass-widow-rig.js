@@ -1005,7 +1005,7 @@ function createBrassWidowRig(enemy) {
       enemy.hurtTimer = ENEMY_HURT_FRAMES;
       const status = options.statusElement === undefined ? element : options.statusElement,
         duration = options.duration ?? 1;
-      // The furnace chassis resists direct Fire damage and cannot acquire burning.
+      // The furnace chassis cannot acquire burning.
       if (status === "Mind") {
         if (enemy.statuses.apply(status, duration, options.favored))
           enemy.stun(Math.max(1, Math.round(STATUS_EFFECTS.Mind.frames * duration)));

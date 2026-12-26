@@ -55,7 +55,7 @@ class PlayerVitalsMethods {
 
   // The starting health plus what the heart berries have added (see Profile).
   get maxHealth() {
-    return BASE_HEALTH + this.profile.bonusHealth;
+    return Math.min(MAX_HEARTS * HEART_HEALTH, BASE_HEALTH + this.profile.bonusHealth);
   }
 
   // Health never shows above max health.

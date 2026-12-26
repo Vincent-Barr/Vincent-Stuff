@@ -219,8 +219,10 @@ function drawEditorTileIcon(char, x, y, size) {
     image(tileImages.ceiling, x, y, size, size);
   } else if (char === ".") {
     image(tileImages.floor, x, y, size, size);
-  } else if (char === "x") {
-    image(tileImages.interiorWall, x, y, size, size);
+  } else if (char === "x" || char === "%") {
+    const block = BLOCK_ART[char === "x" ? TILE.INTERIOR_WALL : TILE.TALL_BLOCK];
+    const w = size * block.w / block.h; // the whole block, its front too, inside the square
+    image(tileImages.interiorWall, x + (size - w) / 2, y, w, size, block.sx, block.sy, block.w, block.h);
   } else if (char === "o") {
     image(tileImages.pit, x, y, size, size, 0, 0, ts, ts); // the first column is pit all round
   } else if (char === DOOR_CHAR || char === ONWARD_DOOR_CHAR) {

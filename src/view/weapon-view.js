@@ -204,39 +204,6 @@ function drawPlayerWithWeapon(player) {
 
 // The two weapons the player holds, bottom left. The one that is out has a bright frame and the
 // other is dimmed. Q swaps them.
-const WEAPON_HUD = Object.freeze({ x: 20, y: 604, size: 72, gap: 12 }); // big enough for a 16x32 weapon twice over
-
-function drawWeaponHud(player) {
-  const { x, y, size, gap } = WEAPON_HUD;
-  const slots = getWeaponHudSlots(player);
-  push();
-  for (let i = 0; i < slots.length; i++) {
-    const sx = x + i * (size + gap);
-    const { item, active } = slots[i];
-    noStroke();
-    fill(0, 0, 0, 170);
-    rect(sx, y, size, size);
-    if (item !== null) {
-      if (!active) {
-        tint(255, 110);
-      }
-      drawItemSprite(item, sx, y, size);
-      noTint();
-    }
-    noFill();
-    stroke(active ? 255 : 110);
-    strokeWeight(active ? 3 : 1);
-    rect(sx, y, size, size);
-  }
-  noStroke();
-  fill(255);
-  textSize(18);
-  textAlign(LEFT, CENTER);
-  const out = player.getActiveWeapon();
-  text("[Q] " + (out === null ? "No weapon" : out.name), x, y + size + 16);
-  pop();
-}
-
 // A small bar under the player that fills as a shot (or the sword's spin) charges, in the weapon's
 // colour. It flashes
 // white at full charge. Nothing is drawn when not charging.

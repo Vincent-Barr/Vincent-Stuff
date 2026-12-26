@@ -1,55 +1,6 @@
 // Drawing code for skills: the slot on the HUD, the burst of the flash, the dirt where the player
 // drilled in, and the stars over a stunned enemy. Reads the player and enemies, never changes them.
 
-const SKILL_SLOT = Object.freeze({ x: 170, y: 622, size: 56 });
-
-// The equipped skill, as a slot beside the weapons: its first letter, a dark cover that sinks
-// away as it recharges, and a bright edge when it is ready. Nothing is drawn until the player knows
-// a skill.
-function drawSkillHud(player, keyNames = { skill: "E", switchSkill: "Shift" }) {
-  const id = player.getEquippedSkill();
-  if (id === null) {
-    return;
-  }
-  const def = SKILL_DEFS[id];
-  const { x, y, size } = SKILL_SLOT;
-  const active = player.activeSkill === id;
-  const ready = player.canUseSkill();
-
-  push();
-  fill(20, 22, 34);
-  stroke(active ? color(120, 230, 150) : ready ? color(250, 220, 70) : color(90, 95, 120));
-  strokeWeight(3);
-  rect(x, y, size, size, 6);
-
-  noStroke();
-  fill(240);
-  textAlign(CENTER, CENTER);
-  textStyle(BOLD);
-  textSize(30);
-  text(def.name.charAt(0), x + size / 2, y + size / 2 - 1);
-
-  const cooldown = player.getSkillCooldown(id);
-  if (cooldown > 0) {
-    const covered = size * (cooldown / def.cooldown);
-    fill(0, 0, 0, 170);
-    rect(x + 2, y + 2, size - 4, Math.max(0, covered - 4));
-  }
-
-  textStyle(NORMAL);
-  textSize(15);
-  fill(220);
-  textAlign(LEFT, TOP);
-  const label = active && def.reuseLabel !== undefined ? def.reuseLabel : def.name; // the drill: "Unearth"
-  text("[" + keyNames.skill + "] " + label, x - 6, y + size + 6);
-  const known = player.profile.unlockedSkills.filter((skillId) => SKILL_DEFS[skillId] !== undefined);
-  if (known.length > 1) {
-    fill(160);
-    text("[" + keyNames.switchSkill + "] switch", x - 6, y + size + 24);
-  }
-  pop();
-}
-
 // What the skills leave in the room, drawn where the player is (room coordinates).
 function drawSkillEffects(player) {
   if (player.skillEffectTimer > 0 && player.skillEffectKind === "mend") {

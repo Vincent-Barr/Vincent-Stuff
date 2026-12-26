@@ -183,6 +183,7 @@
     "src/view/editor-widgets.js",
     "src/view/editor-grid.js",
     "src/view/editor-view.js",
+    "src/view/hud-view.js",
     "src/view/run-view.js",
     "src/view/transitions.js",
     "src/editor-screen.js",

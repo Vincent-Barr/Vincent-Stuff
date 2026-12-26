@@ -78,6 +78,7 @@ function fireShots(enemy, aim, attack) {
     } else {
       shot = new Projectile(center.x, center.y, dir, attack.damage, attack.speed);
     }
+    shot.attackElement = attack.element;
     shot.color = attack.color.slice(); // a copy, so the table is never shared
     shot.shooter = enemy.typeName; // the view looks up this type's shot art, and animates it from shot.age
     if (attack.shotHeight !== undefined) {
@@ -185,6 +186,7 @@ function callStrikes(enemy, player, strikes, attack) {
     const y = spot.y + (i === 0 ? 0 : Math.sin(angle) * 60);
     const bolt = new LightningStrike(x, y, attack.damage, strikes.delay, strikes.active, strikes.size);
     bolt.shooter = enemy.typeName;
+    bolt.attackElement = enemy.getAttack().element;
     bolts.push(bolt);
   }
   return bolts;
@@ -285,6 +287,7 @@ const ENEMY_ATTACKS = Object.freeze({
         const center = enemy.getCenter();
         const zone = new StompZone(center.x, center.y, attack.damage, attack.size);
         zone.shooter = enemy.typeName;
+        zone.attackElement = attack.element;
         enemy.setState("recover", attack.recover);
         return [zone];
       }
@@ -320,6 +323,7 @@ const ENEMY_ATTACKS = Object.freeze({
         const center = enemy.getCenter();
         const ring = new HypnoRingProjectile(center.x + memory.hypnoSide * enemy.length / 2, center.y,
           memory.hypnoSide, attack.speed, attack.duration);
+        ring.attackElement = attack.element;
         ring.shooter = enemy.typeName;
         return ring;
       };
@@ -607,6 +611,7 @@ const ENEMY_ATTACKS = Object.freeze({
         const spot = player.getCenter();
         const bolt = new LightningStrike(spot.x, spot.y, attack.damage, attack.delay, attack.active, attack.size);
         bolt.shooter = enemy.typeName; // the view looks up this type's lightning art
+        bolt.attackElement = attack.element;
         return [bolt];
       }
       if (enemy.attackTimer > 0 || !enemy.canSee(player, room)) {

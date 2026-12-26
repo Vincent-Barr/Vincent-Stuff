@@ -252,11 +252,14 @@ function checkEnemySight(type, bad) {
 
 // Weaknesses, shields and what can hurt it.
 function checkEnemyDefense(type, bad) {
+  if (type.element !== undefined && !ENEMY_ELEMENTS.includes(type.element)) {
+    bad("element must be one of " + ENEMY_ELEMENTS.join(", "));
+  }
   for (const key of ["weakTo", "resists"]) {
     const list = type[key];
     if (list !== undefined
-        && (!Array.isArray(list) || list.some((e) => !ELEMENTS.includes(e)))) {
-      bad(key + " must be a list of elements (Fire, Ice or Mind) or left out");
+        && (!Array.isArray(list) || list.some((e) => !ENEMY_ELEMENTS.includes(e)))) {
+      bad(key + " must be a list of elements or left out");
     }
   }
   if (Array.isArray(type.weakTo) && Array.isArray(type.resists)

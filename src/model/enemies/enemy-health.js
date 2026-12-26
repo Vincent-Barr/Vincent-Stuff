@@ -176,11 +176,12 @@ class EnemyHealthMethods {
   // The icicles of a shattered enemy, one along each of the eight directions.
   icicleShots() {
     const center = this.getCenter();
-    const { damage, speed } = this.type.shatter;
+    const { damage, speed, element } = this.type.shatter;
     const shots = [];
     for (let i = 0; i < 8; i++) {
       const angle = (i * Math.PI) / 4;
       const shot = new Projectile(center.x, center.y, p5.Vector.fromAngle(angle), damage, speed);
+      shot.attackElement = element;
       shot.shooter = this.typeName;
       shot.targetsEnemies = true;
       shot.range = ICICLE_RANGE;

@@ -44,7 +44,10 @@ function drawRunWorld(run, advanceDeathFades) {
   if (player.isAirborne()) {
     push();
     followGap();
-    drawShadow(player.pos.x + player.length / 2, player.pos.y + player.width - (player.floorZ || 0), player.length, player.z - (player.floorZ || 0));
+    // on a block the shadow is drawn with the player instead, or the block would cover it
+    if (!player.floorZ) {
+      drawShadow(player.pos.x + player.length / 2, player.pos.y + player.width - (player.floorZ || 0), player.length, player.z - (player.floorZ || 0));
+    }
     pop();
   }
   drawActors(run, followGap);
@@ -119,7 +122,7 @@ function drawActors(run, followGap) {
       const y = room.y + row * ts;
       const height = room.blockHeightAt ? room.blockHeightAt(x, y) : 0;
       if (height > 0) {
-        add(x, y, ts, ts, 0, height, () => drawBlockTile(window, room.getTile(col, row), x, y));
+        add(x, y, ts, ts, 0, height, () => drawBlockTile(window, room, room.getTile(col, row), x, y));
       }
     }
   }
@@ -164,7 +167,13 @@ function drawActors(run, followGap) {
       addBody(p, () => drawEnemyProjectile(p));
     }
   }
-  addBody(player, followed(() => drawPlayerWithWeapon(player)));
+  addBody(player, followed(() => {
+    if (player.floorZ) {
+      drawShadow(player.pos.x + player.length / 2, player.pos.y + player.width - player.floorZ, player.length,
+        player.z - player.floorZ);
+    }
+    drawPlayerWithWeapon(player);
+  }));
 
   for (const above of actors) {
     if (above.z <= 0) {
@@ -182,6 +191,10 @@ function drawActors(run, followGap) {
   actors.sort((a, b) => a.depth - b.depth || a.z - b.z);
   for (const actor of actors) {
     actor.draw();
+    if (room.isOverworld) {
+      const feet = actor.y + actor.d - actor.z;
+      drawTreesInFront(room, { x: actor.x - 8, y: feet - 40, w: actor.w + 16, h: 44 }, actor.depth);
+    }
   }
 }
 
@@ -219,50 +232,14 @@ function drawBombs(room) {
   pop();
 }
 
-// The three equip slots along the bottom of the screen: key, item and how many are left.
-function drawQuickSlots(inventory) {
-  const slots = quickSlots(inventory);
-  push();
-  textSize(14);
-  textAlign(CENTER, CENTER);
-  slots.forEach((id, i) => {
-    const x = CANVAS_WIDTH / 2 + (i - 1) * 70 - 32;
-    const y = CANVAS_HEIGHT - 44;
-    const found = id ? inventory.findById(id)[0] : null;
-    fill(0, 170);
-    stroke(255, 120);
-    rect(x, y, 64, 36);
-    noStroke();
-    fill(255);
-    const name = found ? found.item.name.split(" ").pop() : "";
-    text((i + 1) + " " + name, x + 32, y + 12);
-    const glass = found && found.item instanceof Glass ? found.item : null;
-    let amount = found ? "x" + inventory.quantityOf(id) : "-";
-    if (glass) {
-      amount = glass.count > 0 ? DRINKS[glass.drink].short + " x" + glass.count : "empty";
-    }
-    text(amount, x + 32, y + 27);
-  });
-  pop();
-}
-
 // Draws the HUD, which stays fixed on the screen however the camera moves.
 function drawRunHud(run) {
   const { player, room } = run;
-  drawHealthBar(player);
+  drawHud(player, getSkillKeyNames());
   drawShrineBuff(player);
-  drawGoldHud(player.inventory);
-  drawXpHud(player);
-  drawSkillHud(player, getSkillKeyNames());
-  drawWeaponHud(player);
-  drawQuickSlots(player.inventory);
   drawFirstBossBar(room);
-  drawClassLabel(player.mageClass);
   if (run.dungeon) {
     drawMinimap(run.dungeon, room); // there is no dungeon map out in the overworld
-  }
-  if (game.isPlaying() || game.isInventory()) {
-    drawInventoryHudButton(game.isInventory());
   }
   const choice = findChoiceDrop(player, room);
   if (choice && game.isPlaying() && !player.isDead() && !activeDialogue.isActive()) {

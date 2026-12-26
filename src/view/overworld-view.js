@@ -1,7 +1,16 @@
 // How the overworld's tiles (and the inside of its houses) look. Drawing only, never changes the
-// model. The dungeon has tile art in assets/; the overworld has none yet, so its tiles are drawn
-// with plain shapes (grass, trees, rock, a cave mouth, houses and wooden floors). To use art
-// instead, load it like tile-art.js does and draw it here.
+// model. The meadow has tile art in assets/tiles/overworld/; everything else is drawn with plain
+// shapes (trees, rock, a cave mouth, houses and wooden floors).
+
+// The meadow's own art: four grass tiles side by side, a tree 2 tiles wide and 4 tall, and a shrub.
+const overworldImages = {};
+const MEADOW_TREE = Object.freeze({ cols: 2, rows: 4 });
+
+async function loadOverworldImages() {
+  overworldImages.grass = await loadImageFile("assets/tiles/overworld/Grass.png");
+  overworldImages.tree = await loadImageFile("assets/tiles/overworld/Tree.png");
+  overworldImages.shrub = await loadImageFile("assets/tiles/overworld/Shrub.png");
+}
 
 const OVERWORLD_ROCK_DISTANCE = 5; // trees this close to a dungeon entrance are drawn as rock
 
@@ -43,7 +52,129 @@ function isNearEntrance(room, col, row) {
   ));
 }
 
+// Where the meadow's trees and shrubs go. A tree is named by its left column and the row its trunk
+// stands on. Trees fill the whole outer wall, and some pairs of obstacle tiles get one too; every
+// other obstacle tile gets a shrub. Returns { trees, shrubs }, the trees from back to front.
+function planMeadowPlants(room) {
+  const rows = room.tileGrid.length;
+  const cols = room.tileGrid[0].length;
+  const at = (col, row) => (row < 0 || row >= rows || col < 0 || col >= cols ? TILE.WALL : room.getTile(col, row));
+  const trees = [];
+  const covered = new Set(); // wall tiles that already have a tree over them
+  const trunks = new Set();
+  const key = (col, row) => col + "," + row;
+  const trunkFits = (col, row) => at(col, row) === TILE.WALL && at(col + 1, row) === TILE.WALL;
+  // True when the tree's lower "depth" rows are all wall, so it hangs over little or no grass.
+  const inWall = (col, row, depth) => {
+    for (let r = row - depth + 1; r <= row; r++) {
+      if (!trunkFits(col, r)) return false;
+    }
+    return true;
+  };
+  const plant = (col, row) => {
+    trees.push({ col, row });
+    for (let r = row - 2; r <= row; r++) {
+      covered.add(key(col, r));
+      covered.add(key(col + 1, r));
+    }
+  };
+
+  // The outer wall: rows of trees, every other row shifted by a tile.
+  for (let row = rows - 1; row >= 0; row -= 2) {
+    for (let col = -((row >> 1) % 2); col < cols; col += 2) {
+      if (inWall(col, row, 3)) plant(col, row);
+    }
+  }
+  // Fill what the pattern missed along the ragged edge, hanging over as little grass as possible.
+  for (let row = rows - 1; row >= 0; row--) {
+    for (let col = 0; col < cols; col++) {
+      for (let depth = 3; depth >= 1 && at(col, row) === TILE.WALL && !covered.has(key(col, row)); depth--) {
+        search: for (let base = row; base <= row + 2 && base < rows; base++) {
+          for (let left = col - 1; left <= col; left++) {
+            if (inWall(left, base, depth)) {
+              plant(left, base);
+              break search;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Inside the meadow: a tree on some side by side pairs, kept off houses and entrances.
+  const free = (col, row) => at(col, row) === TILE.INTERIOR_WALL && !trunks.has(key(col, row))
+    && !isNearEntrance(room, col, row);
+  const clear = (col, row) => [TILE.HOUSE, TILE.HOUSE_DOOR, TILE.DUNGEON_ENTRANCE].indexOf(at(col, row)) === -1;
+  for (let row = rows - 1; row >= 0; row--) {
+    for (let col = 0; col < cols - 1; col++) {
+      if (!free(col, row) || !free(col + 1, row) || tileNoise(col, row, 3) === 0) continue;
+      let open = true;
+      // no tree straight above another: the front one would hide its trunk
+      for (let r = row + 1; r <= row + 2; r++) {
+        open = open && !trunks.has(key(col, r)) && !trunks.has(key(col + 1, r));
+      }
+      for (let r = row - 3; r < row; r++) {
+        open = open && clear(col, r) && clear(col + 1, r);
+      }
+      if (open) {
+        trees.push({ col, row });
+        trunks.add(key(col, row));
+        trunks.add(key(col + 1, row));
+      }
+    }
+  }
+  const shrubs = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      if (free(col, row) || (at(col, row) === TILE.WALL && !covered.has(key(col, row)))) {
+        shrubs.push({ col, row });
+      }
+    }
+  }
+  trees.sort((a, b) => a.row - b.row || a.col - b.col);
+  return { trees, shrubs };
+}
+
+// Draws the shrubs and then the trees onto the overworld's picture, once every tile is drawn.
+function drawOverworldPlants(g, room) {
+  if (room.theme !== "meadow" || !overworldImages.tree) return;
+  const ts = room.tileSize;
+  room.plants = planMeadowPlants(room);
+  for (const shrub of room.plants.shrubs) {
+    g.image(overworldImages.shrub, shrub.col * ts, shrub.row * ts, ts, ts);
+  }
+  for (const tree of room.plants.trees) {
+    g.image(overworldImages.tree, tree.col * ts, (tree.row - MEADOW_TREE.rows + 1) * ts,
+      MEADOW_TREE.cols * ts, MEADOW_TREE.rows * ts);
+  }
+}
+
+// Draws again the part of each tree that stands in front of something: inside the box around it,
+// every tree whose trunk is lower on the screen than its feet (depth). Call right after drawing it.
+function drawTreesInFront(room, box, depth) {
+  if (!room.plants) return;
+  const ts = room.tileSize;
+  const w = MEADOW_TREE.cols * ts;
+  const h = MEADOW_TREE.rows * ts;
+  for (const tree of room.plants.trees) {
+    const x = room.x + tree.col * ts;
+    const bottom = room.y + (tree.row + 1) * ts;
+    if (bottom <= depth) continue;
+    const left = Math.max(box.x, x);
+    const top = Math.max(box.y, bottom - h);
+    const width = Math.min(box.x + box.w, x + w) - left;
+    const height = Math.min(box.y + box.h, bottom) - top;
+    if (width > 0 && height > 0) {
+      image(overworldImages.tree, left, top, width, height, left - x, top - (bottom - h), width, height);
+    }
+  }
+}
+
 function drawGrass(g, x, y, ts, col, row, theme = OVERWORLD_THEMES.meadow) {
+  if (theme === OVERWORLD_THEMES.meadow && overworldImages.grass) {
+    g.image(overworldImages.grass, x, y, ts, ts, tileNoise(col, row, 4) * ts, 0, ts, ts);
+    return;
+  }
   const shade = (col + row) % 2 === 0 ? 0 : 6; // a faint checkerboard, so scrolling is visible
   g.fill(theme.grass[0] - shade, theme.grass[1] - shade, theme.grass[2] - shade);
   g.rect(x, y, ts, ts);
@@ -65,7 +196,12 @@ function drawOverworldTile(g, room, col, row) {
   const type = room.getTile(col, row);
   const theme = overworldTheme(room);
 
-  if (type === TILE.WALL) {
+  const meadowArt = theme === OVERWORLD_THEMES.meadow && overworldImages.tree;
+
+  if (type === TILE.WALL && meadowArt) {
+    g.fill(24, 54, 38); // the shade between the trunks
+    g.rect(x, y, ts, ts);
+  } else if (type === TILE.WALL) {
     // The forest edge: dark canopy with lighter leaves on top.
     g.fill(...theme.forest);
     g.rect(x, y, ts, ts);
@@ -82,7 +218,7 @@ function drawOverworldTile(g, room, col, row) {
       g.rect(x, y, ts, 3);
       g.fill(86, 82, 94);
       g.rect(x + 2 + tileNoise(col, row, 8), y + 7, 4, 2);
-    } else {
+    } else if (!meadowArt) {
       g.fill(...theme.trunk);
       g.rect(x + 6, y + 9, 4, 7);
       g.fill(...theme.canopy);

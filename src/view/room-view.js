@@ -42,8 +42,7 @@ function drawTile(g, room, col, row) {
     if (room.isCave) {
       drawCaveStalagmite(g, room, col, row);
     } else {
-      drawFloorTile(g, room, art, col, row);
-      drawBlockTile(g, type, dx, dy);
+      drawFloorTile(g, room, art, col, row); // the block goes on later, over the floor dressing
     }
   } else if (type === TILE.WALL) {
     const variant = getWallVariant(room, col, row);
@@ -137,8 +136,22 @@ function buildRoomGraphic(room) {
       }
     }
   }
+  if (room.isOverworld) {
+    drawOverworldPlants(g, room);
+  }
   if (room.decals.length > 0) {
     drawFloorDressing(g, room);
+  }
+  // Blocks stand up over the tiles behind them, so they go on last, from back to front.
+  if (!room.isCave && !room.isOverworld && !room.isHouse) {
+    for (let row = 0; row < room.tileGrid.length; row++) {
+      for (let col = 0; col < room.tileGrid[row].length; col++) {
+        const type = room.getTile(col, row);
+        if (BLOCK_HEIGHTS[type]) {
+          drawBlockTile(g, room, type, col * room.tileSize, row * room.tileSize);
+        }
+      }
+    }
   }
   if (room.area) {
     g.noTint();

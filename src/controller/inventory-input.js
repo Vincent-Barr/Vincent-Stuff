@@ -6,6 +6,7 @@ const INVENTORY_SLOT_GAP = 16;
 const INVENTORY_DRAG_THRESHOLD = 5;
 const INVENTORY_CONTEXT_WIDTH = 210;
 const INVENTORY_CONTEXT_ROW_HEIGHT = 34;
+const INVENTORY_BAG_BUTTON = Object.freeze({ x: 192, y: 560, w: 64, h: 64 }); // see drawHudItems
 const INVENTORY_HUD_BUTTON = Object.freeze({ x: 1040, y: 650, w: 220, h: 50 });
 const PLAYER_EQUIPMENT_LABELS = Object.freeze({
   melee: "Weapon 1",
@@ -370,8 +371,9 @@ function dropInventorySlot(inventory, player, room, slot) {
   return drop;
 }
 
-function inventoryHudButtonAt(x, y) {
-  return inventoryPointInRect(x, y, INVENTORY_HUD_BUTTON);
+// During play the bag on the HUD opens the inventory; with it open, the Close button shuts it.
+function inventoryHudButtonAt(x, y, onBag = false) {
+  return inventoryPointInRect(x, y, onBag ? INVENTORY_BAG_BUTTON : INVENTORY_HUD_BUTTON);
 }
 
 function toggleInventoryFromControl(game) {

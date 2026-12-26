@@ -363,7 +363,7 @@ describe("Moss Wyrm segments", function () {
   });
 
   it("applies the head armor after an element's bonus", function () {
-    wyrm.takeDamage(2, null, "Fire", { part: "head" }); // weak to Fire: 4, then the armor
+    wyrm.takeDamage(2, null, "Plasma", { part: "head" }); // weak to Plasma: 4, then the armor
     expect(wyrm.health).toBeCloseTo(wyrm.maxHealth - 4 * wyrm.type.segments.headArmor, 5);
   });
 
@@ -418,9 +418,9 @@ describe("Moss Wyrm segments", function () {
     expect(wyrm.health).toBe(wyrm.maxHealth - config.health - 1);
   });
 
-  it("takes double damage on a segment from Fire, as it is weak to it", function () {
+  it("takes double damage on a segment from Plasma, as it is weak to it", function () {
     stretch();
-    wyrm.damageFromSlash(boxOn(wyrm.getHurtboxes()[0]), 1, null, "Fire");
+    wyrm.damageFromSlash(boxOn(wyrm.getHurtboxes()[0]), 1, null, "Plasma");
     expect(wyrm.segments[0].health).toBe(wyrm.type.segments.health - 2);
   });
 

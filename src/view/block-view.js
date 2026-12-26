@@ -1,26 +1,20 @@
-// Draws the short and tall blocks, after the sketch: a flat top over rows of brick.
-// [y, then each brick as x, width], measured in a picture 16 wide.
-const BLOCK_BRICKS = Object.freeze({
-  [TILE.INTERIOR_WALL]: { h: 16, rows: [[11, 2, 1, 6, 8, 7], [14, 1, 1, 3, 5, 6, 12, 3]] },
-  [TILE.TALL_BLOCK]: { h: 24, rows: [[11, 3, 1, 7, 9, 6], [15, 3, 1, 3, 5, 6, 12, 3],
-    [19, 2, 1, 6, 8, 7], [22, 1, 1, 3, 5, 6, 12, 3]] }
+// Draws the short and tall blocks from DungeonInteriorWall.png. Each has a 16x16 top over its front,
+// and is drawn upward from its tile, so that the top sits as high as a body standing on it is drawn.
+
+// Where each block is on the sheet, in pixels.
+const BLOCK_ART = Object.freeze({
+  [TILE.INTERIOR_WALL]: Object.freeze({ sx: 0, sy: 8, w: 16, h: 24 }),
+  [TILE.TALL_BLOCK]: Object.freeze({ sx: 16, sy: 0, w: 16, h: 32 })
 });
 
 // g is what to draw on (window for the screen). x, y is the block's tile.
-function drawBlockTile(g, type, x, y) {
-  const { h, rows } = BLOCK_BRICKS[type];
-  const top = y + TILE_SIZE - h;
+function drawBlockTile(g, room, type, x, y) {
+  const { sx, sy, w, h } = BLOCK_ART[type];
+  const { art, custom } = roomArt(room);
   g.push();
-  g.noStroke();
-  g.fill(0);
-  g.rect(x, top, TILE_SIZE, h);
-  g.fill(173, 125, 0);
-  g.rect(x + 1, top + 1, 14, 9);
-  g.fill(80, 48, 0);
-  for (const [ry, rh, ...bricks] of rows) {
-    for (let i = 0; i < bricks.length; i += 2) {
-      g.rect(x + bricks[i], top + ry, bricks[i + 1], rh);
-    }
+  if (room.tileTint && !custom) {
+    g.tint(...room.tileTint);
   }
+  g.image(art.interiorWall, x, y + TILE_SIZE - h, w, h, sx, sy, w, h);
   g.pop();
 }

@@ -10,6 +10,7 @@ async function setup() {
   }
   await loadPlayerSheets();
   await loadTileImages();
+  await loadOverworldImages();
   await loadTilesets();
   await loadEnemySheets();
   await loadMoneySprites();
@@ -17,6 +18,7 @@ async function setup() {
   await loadWeaponSprites();
   await loadChestSprite();
   await loadPrizeBoxSprite();
+  await loadHudSheet();
   createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
   pixelDensity(1); // one canvas pixel per game pixel, so high density screens do not blur the art
   fitToWindow();

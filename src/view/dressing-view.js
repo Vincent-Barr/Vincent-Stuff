@@ -268,7 +268,7 @@ function drawShrineBuff(player) {
   fill(...SHRINE_COLORS[player.shrineBuff.kind]);
   textSize(20);
   textAlign(LEFT, CENTER);
-  text(kind.buff + " " + Math.ceil(player.shrineBuff.frames / 60) + "s", 20, 96);
+  text(kind.buff + " " + Math.ceil(player.shrineBuff.frames / 60) + "s", 20, 176);
   pop();
 }
 

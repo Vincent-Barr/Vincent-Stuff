@@ -19,8 +19,7 @@ const ENEMY_TYPES_BASIC = {
     height: 12, // short: a jumping player higher than this goes over it
     attack: null,
     boss: false,
-    weakTo: ["Ice"],
-    resists: ["Fire"],
+    element: "None",
     color: [220, 80, 80]
   },
   // Hops like a Jelly, then repeatedly sends slow rings that reverse controls for a while.
@@ -51,8 +50,7 @@ const ENEMY_TYPES_BASIC = {
       interval: 40
     },
     boss: false,
-    weakTo: ["Ice"],
-    resists: ["Mind"],
+    element: "Mind",
     color: [230, 150, 200]
   },
   // A slow, armored Jelly that jumps high and pounds the ground near the player.
@@ -85,8 +83,7 @@ const ENEMY_TYPES_BASIC = {
       size: 36
     },
     boss: false,
-    weakTo: [],
-    resists: [],
+    element: "None",
     color: [160, 160, 170]
   },
   // The Splash Jelly: an Ice hit freezes it solid. Hit it frozen, or push it into a wall, and it
@@ -108,10 +105,9 @@ const ENEMY_TYPES_BASIC = {
     height: 12,
     attack: null,
     freezes: true,
-    shatter: { damage: 1, speed: 2.4 },
+    shatter: { damage: 1, speed: 2.4, element: "Ice" },
     boss: false,
-    weakTo: ["Fire"],
-    resists: [],
+    element: "Water",
     color: [60, 110, 230]
   },
   BigJelly: {
@@ -131,8 +127,7 @@ const ENEMY_TYPES_BASIC = {
     attack: null,
     splitOnDeath: { minion: "Jelly", count: 2 },
     boss: false,
-    weakTo: ["Ice"],
-    resists: ["Fire"],
+    element: "None",
     color: [220, 80, 80]
   },
   Ghoul: {
@@ -151,8 +146,7 @@ const ENEMY_TYPES_BASIC = {
     vision: "line",
     attack: null,
     boss: false,
-    weakTo: ["Fire"],
-    resists: ["Mind"],
+    element: "None",
     color: [90, 140, 90]
   },
   Skeleton: {
@@ -169,8 +163,7 @@ const ENEMY_TYPES_BASIC = {
     attack: { kind: "shoot", cooldown: 110, damage: 1, speed: 2.5, windup: 18, lead: 0.5,
       color: [235, 235, 220] },
     boss: false,
-    weakTo: ["Mind"],
-    resists: ["Ice"],
+    element: "None",
     color: [235, 235, 220]
   },
   Bat: {
@@ -186,7 +179,7 @@ const ENEMY_TYPES_BASIC = {
     flies: true,
     attack: null,
     boss: false,
-    weakTo: ["Fire"],
+    element: "None",
     color: [140, 90, 60]
   },
   // Guardener's summoned radishes scurry aimlessly, without chasing the player.
@@ -203,8 +196,7 @@ const ENEMY_TYPES_BASIC = {
     flies: true,
     attack: null,
     boss: false,
-    weakTo: ["Mind"],
-    resists: ["Ice"],
+    element: "Plant",
     color: [240, 170, 70]
   },
   // A slower Bat with a fuse. Once it spots the player it flies in, slows to a stop and explodes.
@@ -226,7 +218,7 @@ const ENEMY_TYPES_BASIC = {
     stopFrames: 45,
     attack: null,
     boss: false,
-    weakTo: ["Fire"],
+    element: "Fire",
     color: [220, 60, 20]
   },
   PeeperJr: {
@@ -250,8 +242,7 @@ const ENEMY_TYPES_BASIC = {
       color: [200, 40, 50]
     },
     boss: false,
-    weakTo: ["Ice"],
-    resists: ["Mind"],
+    element: "Mind",
     color: [200, 40, 50]
   },
   Bouncer: {
@@ -269,8 +260,7 @@ const ENEMY_TYPES_BASIC = {
     attack: { kind: "melee", cooldown: 34, damage: 1, reach: 34, windup: 8, recover: 12 },
     lootTable: "elite",
     boss: false,
-    weakTo: ["Mind"],
-    resists: ["Ice"],
+    element: "None",
     color: [90, 90, 200]
   },
   SparkBark: {
@@ -286,10 +276,10 @@ const ENEMY_TYPES_BASIC = {
     // Once the player has stayed in sight for `stare` frames it fires one spark along the
     // nearest of the eight directions to the player.
     attack: { kind: "shoot", cooldown: 60, damage: 1, speed: 2.2, windup: 14, aimSteps: 8, stare: 90,
+      element: "Plasma",
       color: [120, 220, 90] },
     boss: false,
-    weakTo: ["Fire"],
-    resists: ["Ice"],
+    element: "Plant",
     color: [120, 220, 90]
   },
 
@@ -310,8 +300,7 @@ const ENEMY_TYPES_BASIC = {
     blocksFront: true,
     attack: null,
     boss: false,
-    weakTo: ["Mind"],
-    resists: ["Fire"],
+    element: "None",
     color: [60, 150, 60]
   },
 
@@ -333,8 +322,7 @@ const ENEMY_TYPES_BASIC = {
     swingFrames: 18,
     attack: null,
     boss: false,
-    weakTo: ["Mind"],
-    resists: ["Fire"],
+    element: "None",
     color: [60, 170, 200]
   },
 
@@ -355,8 +343,7 @@ const ENEMY_TYPES_BASIC = {
     attack: { kind: "shoot", cooldown: 110, damage: 1, speed: 2.4, windup: 20, recover: 12, aimSteps: 4,
       inLine: true, color: [150, 110, 255] },
     boss: false,
-    weakTo: ["Fire"],
-    resists: ["Mind"],
+    element: "None",
     color: [90, 60, 200]
   },
   // The Digger: wanders like a Shadow Wizard, and when it sees the player it winds up and shovels a
@@ -375,8 +362,7 @@ const ENEMY_TYPES_BASIC = {
     attack: { kind: "shoot", cooldown: 170, damage: 1, speed: 1.6, windup: 54, recover: 24,
       projectile: "boulder", color: [150, 100, 50] },
     boss: false,
-    weakTo: ["Mind"],
-    resists: ["Fire"],
+    element: "None",
     color: [150, 100, 50]
   },
   ShadowWizardYellow: {
@@ -398,8 +384,7 @@ const ENEMY_TYPES_BASIC = {
     attack: { kind: "zap", cooldown: 90, damage: 1, reach: 40, thickness: 16, windup: 24, active: 10, recover: 14,
       sideRaise: 4, verticalRaise: 4, inLine: true },
     boss: false,
-    weakTo: ["Ice"],
-    resists: ["Fire"],
+    element: "None",
     color: [250, 160, 60]
   },
   // Easter egg: our CS professor, for the room editor only (editorOnly). He paces about with his
@@ -422,8 +407,7 @@ const ENEMY_TYPES_BASIC = {
         "oror"] },
     editorOnly: true,
     boss: false,
-    weakTo: ["Fire"], // paper burns
-    resists: ["Mind"],
+    element: "None", // paper burns
     color: [60, 130, 110]
   },
   ShadowWizardGreen: {
@@ -442,8 +426,7 @@ const ENEMY_TYPES_BASIC = {
     attack: { kind: "strike", cooldown: 150, damage: 2, windup: 30, delay: 28, active: 12, size: 24, recover: 12 },
     lootTable: "elite",
     boss: false,
-    weakTo: ["Mind"],
-    resists: ["Ice"],
+    element: "None",
     color: [0, 160, 0]
   },
   // The Mummy (after Stardew Valley's): a slow shambler that does not die when its health runs out.
@@ -462,8 +445,7 @@ const ENEMY_TYPES_BASIC = {
     attack: null,
     boss: false,
     revives: { frames: 270, health: 1 },
-    weakTo: ["Fire"],
-    resists: ["Mind"],
+    element: "None",
     color: [205, 190, 150]
   }
 };

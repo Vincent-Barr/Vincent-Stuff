@@ -213,6 +213,38 @@ class Room {
       this.blockHeightAt(b.x, b.y + b.h - 1), this.blockHeightAt(b.x + b.w - 1, b.y + b.h - 1));
   }
 
+  // Moves a body that has come down with its edge inside a block (it walked or jumped just short of
+  // standing on it) the shortest way out, so that it cannot get stuck in the side.
+  pushOutOfBlocks(body) {
+    const b = body.getBounds();
+    const ts = this.tileSize;
+    const tiles = [];
+    for (const px of [b.x, b.x + b.w - 1]) {
+      for (const py of [b.y, b.y + b.h - 1]) {
+        if (body.z < this.blockHeightAt(px, py) - CLIMB_SLACK) {
+          tiles.push({
+            x: this.x + Math.floor((px - this.x) / ts) * ts,
+            y: this.y + Math.floor((py - this.y) / ts) * ts
+          });
+        }
+      }
+    }
+    if (tiles.length === 0) return;
+    const moves = [
+      { x: Math.min(...tiles.map((t) => t.x)) - (b.x + b.w), y: 0 },
+      { x: Math.max(...tiles.map((t) => t.x)) + ts - b.x, y: 0 },
+      { x: 0, y: Math.min(...tiles.map((t) => t.y)) - (b.y + b.h) },
+      { x: 0, y: Math.max(...tiles.map((t) => t.y)) + ts - b.y }
+    ].sort((m, n) => Math.abs(m.x + m.y) - Math.abs(n.x + n.y));
+    const open = (m) => [0, b.w - 1].every((dx) => [0, b.h - 1].every((dy) =>
+      !this.isWallAt(b.x + m.x + dx, b.y + m.y + dy, false, body.z)));
+    const move = moves.find(open);
+    if (move) {
+      body.pos.x += move.x;
+      body.pos.y += move.y;
+    }
+  }
+
   // True when the pixel is over a pit.
   isPitAt(px, py) {
     return this.tileAtPixel(px, py) === TILE.PIT;

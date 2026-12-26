@@ -122,8 +122,11 @@ class Player {
     }
     this.updateKnockback(room);
     // What the player is standing over: the floor, or the top of a block.
-    this.floorZ = room && room.groundUnder && !this.isDrilling() ? room.groundUnder(this.getBounds()) : 0;
+    this.floorZ = room && room.groundUnder && !this.isDrilling() ? room.groundUnder(this.getFootBounds()) : 0;
     this.z = Math.max(this.z, this.floorZ);
+    if (room && room.pushOutOfBlocks && !this.isDrilling()) {
+      room.pushOutOfBlocks(this);
+    }
     if (this.isAirborne()) {
       this.airFrames++;
       if (stepHeight(this, GRAVITY, this.floorZ)) {
@@ -131,6 +134,13 @@ class Player {
       }
     }
     this.fallIntoPit(room);
+  }
+
+  // The part of the hitbox that can hold the player up on a block: the middle of its lower half,
+  // where the feet are drawn.
+  getFootBounds() {
+    const b = this.getBounds();
+    return { x: b.x + b.w / 4, y: b.y + b.h / 2, w: b.w / 2, h: b.h / 2 };
   }
 
   // The cooldowns, the invulnerability and the shrine buff all count down one a frame.

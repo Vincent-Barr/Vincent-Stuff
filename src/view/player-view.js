@@ -187,42 +187,12 @@ function drawPlayer(player) {
   clip.restore();
 }
 
-function drawHealthBar(player) {
-  noStroke();
-  fill(60);
-  rect(20, 20, 240, 28);
-  fill(220, 50, 50);
-  rect(20, 20, map(player.health, 0, player.maxHealth, 0, 240), 28);
-  fill(255);
-  textSize(24);
-  textAlign(LEFT, CENTER);
-  const shown = Math.round(player.health * 10) / 10; // healing and armor leave fractions
-  text(shown + " / " + player.maxHealth, 276, 34);
-}
-
 function goldHudText(inventory) {
   return `Gold: ${inventory.gold}`;
 }
 
 function xpHudText(player) {
   return `Thrills: ${player.xp}`;
-}
-
-// The experience counter, to the right of the gold.
-function drawXpHud(player) {
-  noStroke();
-  fill(255);
-  textSize(24);
-  textAlign(LEFT, CENTER);
-  text(xpHudText(player), 560, 34);
-}
-
-function drawGoldHud(inventory) {
-  noStroke();
-  fill(255);
-  textSize(24);
-  textAlign(LEFT, CENTER);
-  text(goldHudText(inventory), 400, 34);
 }
 
 function drawInventoryHudButton(active = false) {

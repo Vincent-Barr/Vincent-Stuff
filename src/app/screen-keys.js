@@ -215,7 +215,7 @@ function completeKey(key, keyCode) {
 
 // Clicking on the HUD button, or in the inventory.
 function runMousePressed(pointer) {
-  if (inventoryHudButtonAt(pointer.x, pointer.y)) {
+  if (inventoryHudButtonAt(pointer.x, pointer.y, !game.isInventory())) {
     toggleInventoryMenu();
     return false;
   }

@@ -10,7 +10,7 @@ describe("Bestiary", function () {
     const storage = { getItem: (k) => saved[k], setItem: (k, v) => { saved[k] = v; } };
     noteEnemies([{ typeName: "Bat" }], new Set(), storage);
     expect(bestiaryNames(storage)).toEqual(["Bat"]);
-    expect(bestiaryEntry("Bat").weaknesses).toBe("Fire");
+    expect(bestiaryEntry("Bat").weaknesses).toBe("None known");
   });
 
   it("is offered by the Elder inside a house", function () {

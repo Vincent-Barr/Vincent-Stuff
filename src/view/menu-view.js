@@ -269,18 +269,6 @@ function drawClassMenu(game) {
   drawMenuHints(accentOfHighlighted);
 }
 
-// Shows the chosen class during a run, top left, just under the health bar
-// (kept out of the top right, where the dungeon minimap goes).
-function drawClassLabel(mageClass) {
-  push();
-  noStroke();
-  fill(...CLASS_COLORS[mageClass]);
-  textSize(24);
-  textAlign(LEFT, CENTER);
-  text(mageClass + " Mage", 20, 66);
-  pop();
-}
-
 // The character creator: the player on the left, a tab for each part of the look in the middle and
 // the palette grid on the right (see customize-input.js).
 const CUSTOMIZE_PREVIEW_SCALE = 8;

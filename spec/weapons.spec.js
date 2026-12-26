@@ -702,7 +702,7 @@ describe("Holding two weapons", function () {
 });
 
 describe("Elemental weak spots", function () {
-  const jelly = () => createEnemy("Jelly", 100, 100); // weak to Ice, resists Fire
+  const jelly = () => createEnemy("SplashJelly", 100, 100); // Water: weak to Ice
 
   it("doubles damage from an element the enemy is weak to", function () {
     const enemy = jelly();
@@ -712,6 +712,7 @@ describe("Elemental weak spots", function () {
 
   it("halves damage from an element the enemy resists", function () {
     const enemy = jelly();
+    enemy.type = { ...enemy.type, resists: ["Fire"] }; // no element resists anything by default
     enemy.takeDamage(1, null, "Fire");
     expect(enemy.health).toBe(enemy.type.maxHealth - ELEMENT_RESIST_MULTIPLIER);
   });
@@ -733,19 +734,35 @@ describe("Elemental weak spots", function () {
     expect(enemy.health).toBe(enemy.type.maxHealth - ELEMENT_WEAK_MULTIPLIER);
   });
 
-  it("gives every enemy type at least one weakness, and none in both lists", function () {
+  it("gives the elementless enemies no weakness or resistance", function () {
+    const none = ["Jelly", "BigJelly", "Ghoul", "Bat", "Mummy", "Skeleton", "Bouncer", "Blockette", "Rackette",
+      "Digger", "ShadowWizardPurple", "ShadowWizardYellow", "ShadowWizardGreen"];
+    for (const name of none) {
+      expect(ENEMY_TYPES[name].element).withContext(name).toBe("None");
+      expect(ENEMY_TYPES[name].weakTo).withContext(name).toEqual([]);
+      expect(ENEMY_TYPES[name].resists).withContext(name).toEqual([]);
+    }
+  });
+
+  it("gives every enemy and attack a known element, with its matchups", function () {
     for (const name of ENEMY_TYPE_NAMES) {
       const type = ENEMY_TYPES[name];
-      if (!type.damageResist) {
-        expect(type.weakTo.length).toBeGreaterThan(0, name);
+      expect(ENEMY_ELEMENTS).withContext(name).toContain(type.element);
+      expect(type.weakTo).withContext(name).toEqual(ELEMENT_MATCHUPS[type.element].weakTo);
+      if (type.attack) {
+        expect(ENEMY_ELEMENTS).withContext(name).toContain(type.attack.element);
       }
-      expect(type.weakTo.some((e) => (type.resists || []).includes(e))).toBe(false, name);
     }
+  });
+
+  it("lets an attack have a different element from its enemy", function () {
+    expect(ENEMY_TYPES.SparkBark.element).toBe("Plant");
+    expect(ENEMY_TYPES.SparkBark.attack.element).toBe("Plasma");
   });
 
   it("rejects bad weakTo and resists lists", function () {
     const bad = (extra) => validateEnemyTypes({ Jelly: { ...ENEMY_TYPES.Jelly, ...extra } });
-    expect(bad({ weakTo: ["Water"] }).length).toBeGreaterThan(0);
+    expect(bad({ weakTo: ["Lightning"] }).length).toBeGreaterThan(0);
     expect(bad({ resists: "Fire" }).length).toBeGreaterThan(0);
     expect(bad({ weakTo: ["Fire"], resists: ["Fire"] }).length).toBeGreaterThan(0);
     expect(bad({ weakTo: ["Fire"], resists: ["Ice"] }).length).toBe(0);
