@@ -11,7 +11,7 @@ const BESTIARY_PAGES = Object.freeze({
   SplashJelly: ["Splash Jelly", "Damp, cheerful and careless about where its insides go. My boots have not recovered from our first meeting."],
   BigJelly: ["Big Jelly", "Far too much jelly for one skin. Defeating it only seems to settle the argument over how many jellies it was."],
   Ghoul: ["Ghoul", "It wanders as if it has misplaced something, then notices you and decides you will do. I have stopped offering to help it look."],
-  Skeleton: ["Skeleton", "Prefers to keep its distance, a habit I admire. With no muscles to speak of, its throwing arm remains a scholarly mystery."],
+  Skeleton: ["Skulleton", "Prefers to keep its distance, a habit I admire. With no muscles to speak of, its throwing arm remains a scholarly mystery."],
   Bat: ["Bat", "Flies with no plan at all, which makes it impossible to outguess. It has never once apologized after colliding with my face."],
   Radish: ["Radish", "A vegetable with a temper. It looks edible, and this is how it gets you. Keep it out of the soup until you are certain."],
   BombBat: ["Bomb Bat", "A bat that carries its own ending with it. When the fuse catches, admire it from the far side of the room."],
