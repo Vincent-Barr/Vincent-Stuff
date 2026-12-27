@@ -126,6 +126,7 @@ function parseRoomTemplate(source) {
     name: template.name,
     role: template.role || "normal",
     tall: template.tall,
+    heights: template.heights,
     text,
     cols: text[0].length,
     rows: text.length,

@@ -188,6 +188,14 @@ function buildRoomGraphic(room) {
       }
     }
   }
+  for (let row = 0; row < room.tileGrid.length; row++) {
+    for (let col = 0; col < room.tileGrid[row].length; col++) {
+      const ts = room.tileSize;
+      if (room.levelAt(col, row) > 0) {
+        drawRaisedTile(g, room, col, row, col * ts, row * ts);
+      }
+    }
+  }
   if (room.area) {
     g.noTint();
   }
@@ -305,6 +313,7 @@ function drawRoom(room, graphic) {
     image(border, room.x - wallPadding(room), room.y - wallPadding(room));
   }
   drawWater(room);
+  drawThaw(room);
   drawWaterfalls(room);
   drawWallSpikes(room);
 }
@@ -332,6 +341,21 @@ function drawWater(room) {
       if (room.getTile(col, row) === TILE.WATER && !BLOCK_HEIGHTS[room.tileGrid[row + 1]?.[col]]) {
         image(art.water, room.x + col * ts, room.y + row * ts, ts, ts, sx, 0, ts, ts);
       }
+    }
+  }
+}
+
+// Ice about to thaw flickers back to water.
+function drawThaw(room) {
+  if (Math.floor(frameCount / 6) % 2 === 0) {
+    return;
+  }
+  const { art } = roomArt(room);
+  const ts = room.tileSize;
+  for (const [key, frames] of room.iceTimers ?? []) {
+    if (frames <= ICE_WARNING_FRAMES) {
+      const [col, row] = key.split(",").map(Number);
+      image(art.water, room.x + col * ts, room.y + row * ts, ts, ts, 0, 0, ts, ts);
     }
   }
 }

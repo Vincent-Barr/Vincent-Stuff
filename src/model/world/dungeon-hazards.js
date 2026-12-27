@@ -123,9 +123,32 @@ function reactTilesIn(run, b, element) {
       if (element === "Fire" && room.getTile(col, row) === TILE.BRAMBLE) {
         burnBrambles(run, col, row);
       } else if (element === "Ice" && room.getTile(col, row) === TILE.WATER) {
-        room.setTile(col, row, TILE.ICE_BRIDGE);
+        freezeTile(room, col, row);
+      } else if (element === "Ice" && room.getTile(col, row) === TILE.ICE_BRIDGE && room.iceTimers?.has(col + "," + row)) {
+        freezeTile(room, col, row); // hitting the ice again keeps it frozen longer
       }
     }
+  }
+}
+
+const ICE_FRAMES = 480; // how long frozen water lasts (8 seconds)
+const ICE_WARNING_FRAMES = 90; // it flickers for this long before it thaws
+
+// Only water frozen in play gets a timer, so ice that is part of a room stays.
+function freezeTile(room, col, row) {
+  room.setTile(col, row, TILE.ICE_BRIDGE);
+  (room.iceTimers ??= new Map()).set(col + "," + row, ICE_FRAMES);
+}
+
+// Once a frame: counts the ice down and turns it back into water.
+function thawIce(room) {
+  for (const [key, frames] of room.iceTimers ?? []) {
+    if (frames > 1) {
+      room.iceTimers.set(key, frames - 1);
+      continue;
+    }
+    room.iceTimers.delete(key);
+    room.setTile(...key.split(",").map(Number), TILE.WATER);
   }
 }
 

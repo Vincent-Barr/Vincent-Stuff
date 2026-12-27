@@ -145,6 +145,12 @@ function playingKey(key, keyCode) {
     run.player.switchWeapon();
     return false;
   }
+  // In a sidescroller room only jumping and Dash work so far.
+  if (run.side && ["interact", "skill", "item1", "item2", "item3", "jump"].includes(action)) {
+    if (action === "jump") run.side.jump();
+    if (action === "skill" && run.player.getEquippedSkill() === "dash") run.side.dash();
+    return false;
+  }
   if (action === "interact" && interact()) {
     return false;
   }

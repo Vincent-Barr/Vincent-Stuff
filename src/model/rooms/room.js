@@ -196,16 +196,64 @@ class Room {
     if (height > 0 && z !== undefined && z >= height - CLIMB_SLACK) {
       return false;
     }
+    if (!passDrillable && this.elevationAt(px, py) > 0) {
+      return true; // the side of raised ground
+    }
     const properties = TILE_PROPERTIES[this.tileAtPixel(px, py)];
     return properties.solid && !(passDrillable && properties.drillable);
   }
 
-  // How high the block at a pixel is, or 0. Only dungeon rooms have blocks to climb.
-  blockHeightAt(px, py) {
-    if (!this.template || this.isCave || this.isHouse || this.isOverworld) {
-      return 0;
+  // A template raises the ground with heights: one string per row, one character per tile. A digit
+  // is a flat level, ELEVATION_STEP pixels each. A letter is a stair (a to i) that climbs from the
+  // level below up to level 1 to 9, so a then b makes a two-step staircase.
+  heightMarkAt(col, row) {
+    return this.template?.heights?.[row]?.[col] ?? "0";
+  }
+
+  levelAt(col, row) {
+    const mark = this.heightMarkAt(col, row);
+    const stair = "abcdefghi".indexOf(mark);
+    return stair >= 0 ? stair + 1 : Number(mark) || 0;
+  }
+
+  isStairTile(col, row) {
+    return "abcdefghi".includes(this.heightMarkAt(col, row));
+  }
+
+  // Which way a stair climbs, as a [col, row] step. It is read from the levels on either side.
+  stairUphill(col, row) {
+    const level = this.levelAt(col, row);
+    return [[0, -1], [0, 1], [1, 0], [-1, 0]].find(([dx, dy]) =>
+      this.levelAt(col + dx, row + dy) >= level && this.levelAt(col - dx, row - dy) < level) || [0, -1];
+  }
+
+  // How high the ground is at a pixel. On a stair it slopes evenly from bottom to top.
+  elevationAt(px, py) {
+    const col = Math.floor((px - this.x) / this.tileSize);
+    const row = Math.floor((py - this.y) / this.tileSize);
+    const level = this.levelAt(col, row);
+    if (!this.isStairTile(col, row)) {
+      return level * ELEVATION_STEP;
     }
-    return BLOCK_HEIGHTS[this.tileAtPixel(px, py)] || 0;
+    const [dx, dy] = this.stairUphill(col, row);
+    const across = (px - this.x) / this.tileSize - col - 0.5;
+    const down = (py - this.y) / this.tileSize - row - 0.5;
+    return (level - 0.5 + across * dx + down * dy) * ELEVATION_STEP;
+  }
+
+  // Whether any corner of a box is on a stair.
+  onStairs(b) {
+    return [b.x, b.x + b.w - 1].some((px) => [b.y, b.y + b.h - 1].some((py) =>
+      this.isStairTile(Math.floor((px - this.x) / this.tileSize), Math.floor((py - this.y) / this.tileSize))));
+  }
+
+  // How high a body must be to stand here: the ground, plus any block on it (dungeon rooms only).
+  blockHeightAt(px, py) {
+    const ground = this.elevationAt(px, py);
+    if (!this.template || this.isCave || this.isHouse || this.isOverworld) {
+      return ground;
+    }
+    return ground + (BLOCK_HEIGHTS[this.tileAtPixel(px, py)] || 0);
   }
 
   // The height of the highest block under a box.
@@ -219,10 +267,11 @@ class Room {
   pushOutOfBlocks(body) {
     const b = body.getBounds();
     const ts = this.tileSize;
+    const reach = body.z + (this.onStairs(b) ? ELEVATION_STEP : 0);
     const tiles = [];
     for (const px of [b.x, b.x + b.w - 1]) {
       for (const py of [b.y, b.y + b.h - 1]) {
-        if (body.z < this.blockHeightAt(px, py) - CLIMB_SLACK) {
+        if (reach < this.blockHeightAt(px, py) - CLIMB_SLACK) {
           tiles.push({
             x: this.x + Math.floor((px - this.x) / ts) * ts,
             y: this.y + Math.floor((py - this.y) / ts) * ts
@@ -238,7 +287,7 @@ class Room {
       { x: 0, y: Math.max(...tiles.map((t) => t.y)) + ts - b.y }
     ].sort((m, n) => Math.abs(m.x + m.y) - Math.abs(n.x + n.y));
     const open = (m) => [0, b.w - 1].every((dx) => [0, b.h - 1].every((dy) =>
-      !this.isWallAt(b.x + m.x + dx, b.y + m.y + dy, false, body.z)));
+      !this.isWallAt(b.x + m.x + dx, b.y + m.y + dy, false, reach)));
     const move = moves.find(open);
     if (move) {
       body.pos.x += move.x;
@@ -338,6 +387,9 @@ class Room {
   // the 4 statements
   
   collidesWithWall(b, passDrillable = false, z = undefined) {
+    if (z !== undefined && this.onStairs(b)) {
+      z += ELEVATION_STEP;
+    }
     return (
       this.isWallAt(b.x, b.y, passDrillable, z) ||
       this.isWallAt(b.x + b.w - 1, b.y, passDrillable, z) ||

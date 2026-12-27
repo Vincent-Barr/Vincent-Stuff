@@ -219,7 +219,54 @@ function generateDungeonFor(index, options = {}) {
   stockDungeonLocks(dungeon, definition.lockedChests || []);
   // after the locks, so their chests stay clear
   dressDungeon(dungeon, definition.theme, createRng(dungeon.seed + 7919));
+  // its own rng, so adding it moved nothing else a seed had already laid out
+  placeTrapdoor(dungeon, createRng(dungeon.seed ^ 0x7a9d));
   return dungeon;
+}
+
+// Puts one trapdoor to a sidescroller room in an ordinary room: on open flat floor, away from
+// everything else there, and somewhere the player can walk to from a door.
+function placeTrapdoor(dungeon, rng) {
+  const rooms = shuffled(dungeon.rooms.filter((r) => r.role === "normal" && r.template && !r.isCave), rng);
+  for (const room of rooms) {
+    const spots = [];
+    for (let row = 3; row < room.tileGrid.length - 3; row++) {
+      for (let col = 3; col < room.tileGrid[0].length - 3; col++) {
+        if (isTrapdoorSpot(room, col, row)) spots.push({ col, row });
+      }
+    }
+    const spot = shuffled(spots, rng).find((s) => canWalkFromDoor(room, s));
+    if (spot) {
+      room.trapdoor = spot;
+      return room;
+    }
+  }
+  return null;
+}
+
+// The tile and the ring around it are plain floor, with nothing standing nearby.
+function isTrapdoorSpot(room, col, row) {
+  for (let r = row - 1; r <= row + 1; r++) {
+    for (let c = col - 1; c <= col + 1; c++) {
+      if (room.getTile(c, r) !== TILE.FLOOR || room.levelAt(c, r) > 0) return false;
+    }
+  }
+  const x = room.x + (col + 0.5) * room.tileSize;
+  const y = room.y + (row + 0.5) * room.tileSize;
+  const near = (px, py) => Math.hypot(px - x, py - y) < 3 * room.tileSize;
+  return ![...room.enemies, ...room.chests].some((thing) => near(thing.pos?.x ?? thing.x, thing.pos?.y ?? thing.y))
+    && !(room.shrine && near(room.shrine.x, room.shrine.y))
+    && !(room.traps || []).some((t) => near(room.x + t.col * room.tileSize, room.y + t.row * room.tileSize));
+}
+
+function canWalkFromDoor(room, { col, row }) {
+  const step = { N: [0, 1], S: [0, -1], E: [-1, 0], W: [1, 0] };
+  const x = room.x + (col + 0.5) * room.tileSize;
+  const y = room.y + (row + 0.5) * room.tileSize;
+  return room.exits.some((exit) => {
+    const [dx, dy] = step[exit.side];
+    return room.findTilePath(exit.tiles[0].col + dx, exit.tiles[0].row + dy, 1, 1, x, y) !== null;
+  });
 }
 
 // Checks a list of dungeon definitions and returns a list of problems (empty if all is well).

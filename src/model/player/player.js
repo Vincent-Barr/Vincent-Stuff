@@ -126,6 +126,10 @@ class Player {
     this.updateKnockback(room);
     // What the player is standing over: the floor, or the top of a block.
     this.floorZ = room && room.groundUnder && !this.isDrilling() ? room.groundUnder(this.getFootBounds()) : 0;
+    // walking down stairs keeps the feet on them instead of dropping from step to step
+    if (this.airFrames === 0 && this.vz <= 0 && room?.onStairs?.(this.getFootBounds())) {
+      this.z = this.floorZ;
+    }
     this.z = Math.max(this.z, this.floorZ);
     if (room && room.pushOutOfBlocks && !this.isDrilling()) {
       room.pushOutOfBlocks(this);

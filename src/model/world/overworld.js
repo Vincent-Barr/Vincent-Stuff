@@ -68,6 +68,7 @@ function parseOverworldTemplate(template) {
   const parsed = {
     name: template.name,
     theme: template.theme || "meadow",
+    heights: template.heights,
     cols: text[0].length,
     rows: text.length,
     grid: [],

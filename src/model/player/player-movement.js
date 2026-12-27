@@ -3,6 +3,8 @@
 // are added to Player by addPlayerMethods(), so they are used exactly as if they were written in the class.
 
 const SWIM_SPEED_FACTOR = 0.6;
+const ICE_GRIP = 0.06; // how much of the way to the wanted speed the player gets each frame on ice
+const ICE_DASH_KEEP = 0.7; // how much of the dash's speed carries on as a slide
 
 class PlayerMovementMethods {
   // The unit vector of the way the player faces.
@@ -116,7 +118,9 @@ class PlayerMovementMethods {
   // jumping: the player falls if they come down on one.
   fallIntoPit(room) {
     this.updateSwimming(room);
-    if (this.swimming) {
+    const middle = this.getCenter();
+    // water is never a fall, even while the player is only partly over it
+    if (this.swimming || (room && typeof room.isWaterAt === "function" && room.isWaterAt(middle.x, middle.y))) {
       return;
     }
     if (!room || typeof room.isPitAt !== "function" || this.isDead() || this.isFalling()
@@ -129,24 +133,42 @@ class PlayerMovementMethods {
     }
   }
 
-  // In the water the player floats instead of falling. Not while jumping or underground.
+  // In the water the player floats instead of falling, but only once their feet are wholly over it:
+  // standing on the edge of the floor, or on a block beside the water, is not swimming. Nor is
+  // jumping or being underground.
   updateSwimming(room) {
     const center = this.getCenter();
     const wasSwimming = this.swimming;
     this.swimming = Boolean(room && typeof room.isWaterAt === "function") && !this.isFalling()
-      && !this.isAirborne() && !this.isDrilling() && room.isWaterAt(center.x, center.y);
+      && !this.isAirborne() && !this.isDrilling() && !this.floorZ && this.feetAreInWater(room);
     this.swimFrames = this.swimming ? this.swimFrames + 1 : 0;
     if (this.swimming && !wasSwimming) {
       this.splash = center; // dropped or walked in
     }
   }
 
+  feetAreInWater(room) {
+    const feet = this.getFootBounds();
+    return [feet.x, feet.x + feet.w - 1].every((x) =>
+      [feet.y, feet.y + feet.h - 1].every((y) => room.isWaterAt(x, y)));
+  }
+
   // strafe keeps the player facing the same way while walking.
   move(dir, room, strafe = false) {
     this.forgetRemovedWeapons();
     this.vel.set(0, 0);
-    if (this.isStunned() || this.isHurt() || this.isDead() || this.isFalling() || this.isKnockedBack() || this.isDashing()
-        || dir.magSq() === 0) {
+    if (this.isDashing()) {
+      this.walkFrames = 0;
+      return;
+    }
+    // a jump off the ice keeps its speed until landing
+    const sliding = this.isOnIce(room) || (this.isAirborne() && Boolean(this.iceVel));
+    if (this.isStunned() || this.isHurt() || this.isDead() || this.isFalling() || this.isKnockedBack()
+        || this.isDrilling() || !sliding) {
+      this.iceVel = null;
+    }
+    if (this.isStunned() || this.isHurt() || this.isDead() || this.isFalling() || this.isKnockedBack()
+        || (dir.magSq() === 0 && !sliding)) {
       this.walkFrames = 0; // a shove takes the steering away until it fades
       return;
     }
@@ -154,15 +176,29 @@ class PlayerMovementMethods {
       this.walkFrames = 0; // spinning down into the ground, or back up: no walking yet
       return;
     }
-    if (!strafe && !this.isArmUp() && !this.isSlashing()) {
+    if (dir.magSq() > 0 && !strafe && !this.isArmUp() && !this.isSlashing()) {
       this.faceToward(dir); // keep the shot or swing direction while the arm is up
     }
-    this.walkFrames++;
-    const step = dir.copy().setMag(this.speed * this.getSkillSpeedFactor() * (this.swimming ? SWIM_SPEED_FACTOR : 1));
+    this.walkFrames = dir.magSq() > 0 ? this.walkFrames + 1 : 0; // sliding is not walking
+    let step = dir.copy().setMag(this.speed * this.getSkillSpeedFactor() * (this.swimming ? SWIM_SPEED_FACTOR : 1));
+    if (sliding) {
+      const slide = this.iceVel ?? this.vel.copy().set(0, 0);
+      step = slide.add((step.x - slide.x) * ICE_GRIP, (step.y - slide.y) * ICE_GRIP);
+    }
     const startX = this.pos.x;
     const startY = this.pos.y;
     moveWithCollision(this, step.x, step.y, room);
     this.vel.set(this.pos.x - startX, this.pos.y - startY);
+    this.iceVel = sliding ? this.vel.copy() : null; // a wall stops the slide
+  }
+
+  // Standing on frozen water, not in the air over it or on something above it.
+  isOnIce(room) {
+    if (!room || typeof room.tileAtPixel !== "function" || this.isAirborne() || this.floorZ) {
+      return false;
+    }
+    const feet = this.getFootBounds();
+    return room.tileAtPixel(feet.x + feet.w / 2, feet.y + feet.h / 2) === TILE.ICE_BRIDGE;
   }
 
   getBounds() {

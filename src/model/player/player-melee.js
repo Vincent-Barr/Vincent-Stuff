@@ -284,6 +284,10 @@ class PlayerMeleeMethods {
         moveWithCollision(this, this.dashVel.x, this.dashVel.y, room);
       }
       this.dashFrames--;
+      // a dash that ends on ice carries on as a fast slide
+      if (this.dashFrames === 0 && this.isOnIce(room)) {
+        this.iceVel = this.dashVel.copy().mult(ICE_DASH_KEEP);
+      }
     }
     if (this.dashFrames === 0) {
       this.burnBallAttack = false;

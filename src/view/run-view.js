@@ -3,6 +3,10 @@
 
 // Draws the whole run: the world, then the HUD on top of it.
 function drawRunScene(run, advanceDeathFades = game.isPlaying() || game.isDead()) {
+  if (run.side) {
+    drawSideScene(run);
+    return;
+  }
   drawRunWorld(run, advanceDeathFades);
   transitionWorld(run);
   drawRunHud(run);
@@ -17,6 +21,7 @@ function drawRunWorld(run, advanceDeathFades) {
   scale(WORLD_ZOOM);
   translate(shake.x - camera.x, shake.y - camera.y);
   drawRoom(room, getRoomGraphic(room));
+  drawTrapdoor(room);
   drawBombs(room);
   drawPrizeBoxShadows(room);
   drawRoomFeatures(room, false); // flat traps only: the shrine and torches stand, so drawActors has them
@@ -121,7 +126,11 @@ function drawActors(run, followGap) {
       const x = room.x + col * ts;
       const y = room.y + row * ts;
       const height = room.blockHeightAt ? room.blockHeightAt(x, y) : 0;
-      if (height > 0) {
+      if (room.levelAt && room.levelAt(col, row) > 0) {
+        // a stair counts as tall as its foot, so whoever climbs it is drawn over it
+        const tall = room.isStairTile(col, row) ? (room.levelAt(col, row) - 1) * ELEVATION_STEP : height;
+        add(x, y, ts, ts, 0, tall, () => drawRaisedTile(window, room, col, row, x, y));
+      } else if (height > 0) {
         add(x, y, ts, ts, 0, height, () => drawBlockTile(window, room, room.getTile(col, row), x, y));
       }
     }

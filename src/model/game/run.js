@@ -168,6 +168,24 @@ class Run {
     room.startEnemyDelay(); // enemies by the door hold still a moment, so they cannot hit on arrival
   }
 
+  // Down a trapdoor into the sidescroller room under it, which is kept between visits.
+  enterSide() {
+    this.side = this.room.sideRoom ??= new SideRoom();
+    this.side.enter();
+    this.projectiles = [];
+    this.enemyProjectiles = [];
+  }
+
+  // Back up, to the floor just below the trapdoor.
+  leaveSide() {
+    const { col, row } = this.room.trapdoor;
+    const player = this.player;
+    player.pos.set(this.room.x + col * 16 + 8 - player.length / 2, this.room.y + (row + 1) * 16 + 2);
+    player.vz = 0;
+    player.facing = "down";
+    this.side = null;
+  }
+
   // Walks the player through an exit into the next room.
   useExit(exit) {
     const next = this.dungeon.rooms[exit.toId];
@@ -397,6 +415,22 @@ class Run {
       player.walkFrames = 0;
       return [];
     }
+    if (this.side) {
+      this.side.update(player, move, !frozen && (melee || fire.x !== 0 || fire.y !== 0));
+      if (this.side.done || player.isDead()) {
+        this.leaveSide(); // a death plays out in the room above
+      }
+      return [];
+    }
+    const trapdoor = this.room.trapdoor;
+    if (trapdoor && !player.isDead() && !player.isAirborne()) {
+      const center = player.getCenter();
+      if (Math.floor((center.x - this.room.x) / 16) === trapdoor.col
+          && Math.floor((center.y - this.room.y) / 16) === trapdoor.row) {
+        this.enterSide();
+        return [];
+      }
+    }
     if (player.hypnoTimer > 0) {
       move = move.copy().mult(-1);
       fire = fire.copy().mult(-1);
@@ -488,7 +522,11 @@ class Run {
       }
       if (shot) {
         this.sounds.push("shoot");
-        this.projectiles.push(...[].concat(shot)); // one shot, or a fan of them
+        const fired = [].concat(shot); // one shot, or a fan of them
+        for (const p of fired) {
+          p.ground = player.floorZ; // fired from high ground, it flies over anything that high or lower
+        }
+        this.projectiles.push(...fired);
       }
     }
     player.update(room);
@@ -549,6 +587,7 @@ class Run {
     }
     this.enemyProjectiles = this.breakWithShots(this.enemyProjectiles);
     updateHazards(this); // traps, and kegs set off by other kegs
+    thawIce(this.room);
 
     if (player.health < healthBefore) {
       this.sounds.push("hurt");

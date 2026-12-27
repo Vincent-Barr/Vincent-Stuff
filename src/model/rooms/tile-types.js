@@ -33,6 +33,7 @@ const TILE = Object.freeze({
 // below the top still counts, so a normal jump (16) has a short window to make the tall block.
 const BLOCK_HEIGHTS = Object.freeze({ [TILE.INTERIOR_WALL]: 8, [TILE.TALL_BLOCK]: 16 });
 const CLIMB_SLACK = 2;
+const ELEVATION_STEP = 16; // pixels for each level of raised ground; a jump climbs one
 
 const TILE_PROPERTIES = Object.freeze({
   [TILE.BRAMBLE]: { solid: true, partOfWall: false },

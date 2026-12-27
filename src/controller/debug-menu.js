@@ -203,6 +203,8 @@ const DEBUG_ITEMS = Object.freeze([
 // New rooms to try out from the debug menu: the room's name in room-templates.js, and the dungeon
 // (0, 1 or 2) whose enemy health and tint it gets.
 const DEBUG_TEST_ROOMS = Object.freeze([
+  { name: "trapdoor-test", stage: 0 },
+  { name: "mountain-test", stage: 0 },
   { name: "elevation-course", stage: 1 },
   { name: "crypt-wake", stage: 1 },
   { name: "bandage-pits", stage: 1 },
@@ -210,11 +212,64 @@ const DEBUG_TEST_ROOMS = Object.freeze([
   { name: "tomb-crossfire", stage: 2 }
 ]);
 
+// Raised ground to try from the debug menu: a stepped mountain and two plateaus, with stairs.
+const DEBUG_MOUNTAIN = Object.freeze({
+  name: "mountain-test",
+  role: "normal",
+  rows: [
+    "##############++##############",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "+............................+",
+    "+............................+",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "#............................#",
+    "##############++##############"
+  ],
+  heights: [
+    "000000000000000000000000000000",
+    "000000000000000000000000000000",
+    "000111111111111000000000000000",
+    "000122222222221000022222220000",
+    "000123333333321000022222220000",
+    "000123444444321000022222220000",
+    "000123444444321000022222220000",
+    "00012344dd44321000022222220000",
+    "000123333333321000022222220000",
+    "00012333cc33321000000bb0000000",
+    "000122222222221000000aa0000000",
+    "000122222222221000000000000000",
+    "00012222bb22221000000000000000",
+    "000111111111111001133333330000",
+    "000111111111111001133333330000",
+    "00011111aa11111001133333330000",
+    "000000000000000001133333330000",
+    "000000000000000000000000000000",
+    "000000000000000000000000000000",
+    "000000000000000000000000000000"
+  ]
+});
+
+// A bare room with a trapdoor down to the sidescroller treasure room.
+const DEBUG_TRAPDOOR = Object.freeze({ ...DEBUG_MOUNTAIN, name: "trapdoor-test", heights: undefined });
+
 // Puts the player in one room template on its own, as Play Test in the room editor does, with the
 // health scale, enemy density and tint of the dungeon it belongs to. The doors stay shut: "Clear
 // room (open doors)" and "Kill all enemies" work as usual.
 function debugEnterTestRoom(ctx, templateName, stage) {
-  const template = ROOM_TEMPLATES.find((t) => t.name === templateName);
+  const template = [DEBUG_MOUNTAIN, DEBUG_TRAPDOOR, ...ROOM_TEMPLATES].find((t) => t.name === templateName);
   if (!template) {
     return "No room named " + templateName;
   }
@@ -229,6 +284,8 @@ function debugEnterTestRoom(ctx, templateName, stage) {
   room.enemyDensity = 1; // every enemy the room draws, so it can be seen whole
   room.tileTint = definition.tileTint;
   room.tileset = definition.tileset || definition.name;
+  if (templateName === DEBUG_TRAPDOOR.name) room.trapdoor = { col: 14, row: 8 };
+  run.side = null;
   run.stage = stage;
   if (run.overworlds[stage]) run.overworld = run.overworlds[stage];
   run.dungeon = { start: room, rooms: [room], entryPoint: () => room.getPlayerSpawn(), name: definition.name, stage };
