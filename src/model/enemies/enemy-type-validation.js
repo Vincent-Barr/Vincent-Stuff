@@ -13,6 +13,7 @@ function isColor(value) {
 // The numbers each kind of attack must have, all above 0.
 const ENEMY_ATTACK_KEYS = Object.freeze({
   shoot: ["cooldown", "damage", "speed"],
+  breath: ["cooldown", "damage", "speed", "windup", "volleys", "interval", "count", "spread", "recover"],
   melee: ["cooldown", "damage", "reach", "windup", "recover"],
   zap: ["cooldown", "damage", "reach", "windup", "recover"],
   strike: ["cooldown", "damage", "windup", "delay", "active"],

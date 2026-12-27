@@ -132,10 +132,11 @@
 //                  the whole body: it must be more than count * health, and the rest is the head's.
 //                  Touching any segment hurts the player.
 //   revives        optional { frames, health }: when its health runs out it does not die. It collapses
-//                  into a pile and gets back up after frames, with health (a share of maxHealth, above
-//                  0 up to 1). While it is down nothing hurts it but a melee hit (the sword), and that
-//                  kills it for good. Shots pass over it, burning and blasts leave it be, it does not
-//                  move or hurt the player, and the room is not clear until it is really dead.
+//                  into a heap and gets back up after frames, with health (a share of maxHealth, above
+//                  0 up to 1). While it is down nothing hurts it and it does not move or hurt the player.
+//                  Once every enemy of its type in the room is down together, they are all destroyed.
+//   flips          optional { min, max, frames }: a two-sided enemy that turns over every min to max
+//                  throws, taking frames to show it. Only an orb of the side showing hurts it.
 //   splitOnDeath   optional { minion, count }: spawn that many enemies when this one dies.
 //   damageResist   optional 0 to 0.9: the share of damage from every hit it shrugs off after
 //                  elemental multipliers. Burning damage ignores it.

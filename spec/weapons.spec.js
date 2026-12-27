@@ -735,7 +735,7 @@ describe("Elemental weak spots", function () {
   });
 
   it("gives the elementless enemies no weakness or resistance", function () {
-    const none = ["Jelly", "BigJelly", "Ghoul", "Bat", "Mummy", "Skeleton", "Bouncer", "Blockette", "Rackette",
+    const none = ["Jelly", "BigJelly", "Ghoul", "Bat", "WrapArtist", "Skeleton", "Bouncer", "Blockette", "Rackette",
       "Digger", "ShadowWizardPurple", "ShadowWizardYellow", "ShadowWizardGreen"];
     for (const name of none) {
       expect(ENEMY_TYPES[name].element).withContext(name).toBe("None");

@@ -31,8 +31,8 @@ const BESTIARY_PAGES = Object.freeze({
   ShadowWizardYellow: ["Shadow Wizard (Yellow)", "Claims to be in it for the love of magic. Also for the money. Mostly, I suspect, for the money."],
   Riley: ["Riley", "Keeps a careful distance and an unreadable expression. My notes on this one are short, because Riley asked to read them."],
   ShadowWizardGreen: ["Shadow Wizard (Green)", "The sturdiest of the brotherhood. It casts spells slowly, like someone counting out exact change."],
-  MirrorSprite: ["Mirror Sprite", "A shy glimmer that guards itself with reflections. Argue with your own shots before you argue with it."],
-  Mummy: ["Mummy", "Wrapped with more care than any gift I have received. It shuffles after you with endless patience, so do not stop to rest."]
+  Duplicannon: ["Duplicannon", "Pink on one side, purple on the other, and it cannot make up its mind. Give it back the color it is wearing, never the other."],
+  WrapArtist: ["Wrap Artist", "Unravels into a heap and rises from the same spot. One heap is patient. All of them heaped at once is the end of the act."]
 });
 
 function bestiaryNames(storage) {

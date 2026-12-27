@@ -429,10 +429,10 @@ const ENEMY_TYPES_BASIC = {
     element: "None",
     color: [0, 160, 0]
   },
-  // The Mummy (after Stardew Valley's): a slow shambler that does not die when its health runs out.
-  // It collapses into a pile of bandages and gets back up a few seconds later with full health.
-  // Only a sword blow on the pile finishes it, so shooting it from afar is not enough: you have to go in.
-  Mummy: {
+  // The Wrap Artist: a slow shambler that unravels into a heap of wraps instead of dying, and rises from
+  // that spot a few seconds later with full health. It is only destroyed once every Wrap Artist in the
+  // room is down at the same time (see finishDownedGroups).
+  WrapArtist: {
     length: 16,
     width: 16,
     speed: 0.7,

@@ -302,7 +302,7 @@ describe("debug menu test rooms", function () {
       expect(run.dungeon.rooms).toEqual([run.entered]);
       expect(run.placedAt).toBeDefined();
       run.entered.onEnter();
-      expect(run.entered.enemies.some((e) => e.typeName === "Mummy")).toBeTrue();
+      expect(run.entered.enemies.some((e) => e.typeName === "WrapArtist")).toBeTrue();
     });
   }
 

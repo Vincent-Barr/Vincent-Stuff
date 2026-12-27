@@ -21,7 +21,7 @@ const EDITOR_ENEMY_LABELS = Object.freeze({
   J: "Jelly", M: "Big Jelly", Z: "Ghoul", S: "Skulleton", B: "Bat", E: "Peeper Jr.", K: "Bouncer", T: "Spark Bark",
   L: "Blockette", P: "Shadow Wizard P", Y: "Shadow Wizard Y", G: "Shadow Wizard G", D: "Demon Knight", U: "Brass Widow",
   R: "Ballrog", A: "Rackette", O: "Bomb Bat", H: "Digger", Q: "Splash Jelly",
-  V: "Guardener", I: "Radish", X: "Hypno Jelly", m: "Metal Jelly", r: "Riley", s: "Mirror Sprite", g: "Moss Wyrm", u: "Mummy"
+  V: "Guardener", I: "Radish", X: "Hypno Jelly", m: "Metal Jelly", r: "Riley", s: "Mirror Sprite", g: "Moss Wyrm", u: "WrapArtist"
 });
 
 // The groups the editor palette is split into. A category lists its tool characters, or takes

@@ -71,17 +71,10 @@ class EnemyHealthMethods {
     source = "player",
     reflected = false,
     at = null, // { x, y }: the middle of what struck, for aiming a spinner
-    part,
-    melee = false // true for a sword slash or ram: the only thing that can finish a downed enemy
+    part
   } = {}) {
     if (this.isDowned()) {
-      if (!melee || amount <= 0) {
-        return false; // a pile of bandages shrugs off everything but a blow up close
-      }
-      this.downedTimer = 0;
-      this.slain = true;
-      this.hurtTimer = ENEMY_HURT_FRAMES;
-      return true;
+      return false; // nothing hurts a heap of wraps
     }
     if (this.type.reflectOnly && !reflected) {
       this.blockTimer = ENEMY_BLOCK_FRAMES; // only its own shot, sent back, hurts it
@@ -390,7 +383,7 @@ class EnemyHealthMethods {
   // per swing.
   damageFromSlash(hitbox, amount, dir, element = null, options = {}) {
     const part = this.hitPart(hitbox);
-    if (this.isDead() || this.isSpawning() || part === null
+    if (this.isDead() || this.isDowned() || this.isSpawning() || part === null
         || (options.attacker && !overlapsInHeight(this, options.attacker))) {
       return false;
     }

@@ -4,7 +4,6 @@
 const ENEMY_SPRITE_SIZE = 16; // every sprite cell is 16x16 pixels in its sheet
 
 const JELLY_SHEET = "assets/enemy/Jelly.png";
-const MIRROR_SHEET = "assets/enemy/Mirror Sprite.png";
 const CREATURE_SHEET = "assets/enemy/tiny-creatures.png";
 const JELLY_SPRITE = {
   frameTime: 20,
@@ -86,22 +85,46 @@ function ghoulWalk(walkRow, runRow) {
   };
 }
 
-// Mummy art (drawn by tools/make-mummy-art.mjs): 16x32 cells, three columns (0 is standing, 1 and 2 are the
-// steps), rows of 32 pixels walking down, up, right and left. The bandage piles it collapses into are
-// 16x16 cells at y = 128: still, a hand reaching out, and the hand with a lit eye (about to stand).
-const MUMMY_SHEET = "assets/enemy/Mummy.png";
+// Wrap Artist art: 16x32 cells, two columns of steps, rows of 32 pixels walking down, up, right and
+// left. Downed, two 16x16 cells at y = 128: the wraps standing in a cone (falling or rising), and heaped.
+const WRAP_SHEET = "assets/enemy/Wrap Artist.png";
 
-function mummyFrame(col, row) {
-  return { sheet: MUMMY_SHEET, x: col * 16, y: row * 32, w: 16, h: 32 };
+function wrapFrame(col, row) {
+  return { sheet: WRAP_SHEET, x: col * 16, y: row * 32, w: 16, h: 32 };
 }
 
-function mummyWalk(row) {
-  const cycle = [1, 0, 2, 0];
-  return { still: mummyFrame(0, row), cycle: cycle.map((col) => mummyFrame(col, row)) };
+function wrapWalk(row) {
+  return { still: wrapFrame(0, row), cycle: [wrapFrame(1, row), wrapFrame(0, row)] };
 }
 
-function mummyPile(col) {
-  return { sheet: MUMMY_SHEET, x: col * 16, y: 128, w: 16, h: 16 };
+function wrapPile(col) {
+  return { sheet: WRAP_SHEET, x: col * 16, y: 128, w: 16, h: 16 };
+}
+
+// Duplicannon art: 48x64 cells, nine to a row. The first row is the mirror turning from its pink side
+// (column 0) through edge on (4) to its purple side (8). The second is the half ring, sweeping from
+// its right side (0) to its left (8). Below them, two 32x32 frames of each orb.
+const DUPLICANNON_SHEET = "assets/enemy/Duplicannon.png";
+const DUPLICANNON_RING_FRAMES = 96; // one whole swing around it
+
+function duplicannonCells(row) {
+  return [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => ({ sheet: DUPLICANNON_SHEET, x: i * 48, y: row * 64, w: 48, h: 64 }));
+}
+
+function duplicannonOrb(y) {
+  return [0, 32].map((x) => ({ sheet: DUPLICANNON_SHEET, x, y, w: 32, h: 32 }));
+}
+
+// The mirror and ring cells to draw, back to front. The ring crosses in front of the mirror on the
+// way from right to left, and behind it on the way back.
+function duplicannonLayers(enemy, sprite) {
+  const turned = Math.min(1, (enemy.age - enemy.flippedAt) / enemy.type.flips.frames);
+  const toPurple = enemy.faceColor === "purple" ? turned : 1 - turned;
+  const mirror = sprite.mirror[Math.round(toPurple * 8)];
+  const swing = (enemy.age % DUPLICANNON_RING_FRAMES) / DUPLICANNON_RING_FRAMES * 2; // 0 to 2
+  const front = swing < 1;
+  const ring = sprite.ring[Math.round((front ? swing : 2 - swing) * 8)];
+  return front ? [mirror, ring] : [ring, mirror];
 }
 
 // Riley art: 16x32 cells in a row at y = 0, all holding his calculator: standing, standing with his
@@ -133,14 +156,26 @@ function knightFrame(col, row) {
   return { sheet: DEMON_KNIGHT_SHEET, x: col * 64, y: row * 64, w: 64, h: 64 };
 }
 
-// Moss Wyrm head art, drawn facing right: 32x32 cells. Row 0 is the four flying frames and row 1 the
-// mouth opening, wide open, open with a glow in the throat, and closing. The head
-// sits a little above the middle of its cell, so ay lowers the cell until the head is centered in
-// the 48x36 hitbox (the body is drawn separately, see body below).
-const MOSS_WYRM_SHEET = "assets/enemy/moss-wyrm.png";
+// Moss Wyrm art. The head has a closed and an open frame for each way it looks: 32x48 from the
+// front and back, 48x32 from the sides. Then 16x16 body segments, a 32x24 tail that points right,
+// and four 8x8 fireball frames.
+const MOSS_WYRM_SHEET = "assets/enemy/Moss Wyrm.png";
 
-function wyrmFrame(col, row) {
-  return { sheet: MOSS_WYRM_SHEET, x: col * 32, y: row * 32, w: 32, h: 32, ax: 16, ay: 26 };
+function wyrmCells(y, w, h) {
+  return [0, 1].map((col) => ({ sheet: MOSS_WYRM_SHEET, x: col * w, y, w, h }));
+}
+
+// The head for the way the Wyrm is heading, open while it lunges or breathes fire. ay puts the middle
+// of the art on the middle of the hitbox.
+function wyrmHead(enemy, sprite) {
+  const angle = enemy.facingAngle || 0;
+  const x = Math.cos(angle);
+  const y = Math.sin(angle);
+  const side = Math.abs(x) >= Math.abs(y) ? (x >= 0 ? "right" : "left") : (y >= 0 ? "down" : "up");
+  const serpent = enemy.memory.serpent;
+  const open = enemy.state === "windup" || enemy.state === "attack" || Boolean(serpent && serpent.passing);
+  const cell = sprite.heads[side][open ? 1 : 0];
+  return { ...cell, ax: cell.w / 2, ay: cell.h / 2 + enemy.width / 2 / sprite.scale };
 }
 
 // Blockette art: 16x16 cells, two frames per row: walking down, up, right, left. The shield is on

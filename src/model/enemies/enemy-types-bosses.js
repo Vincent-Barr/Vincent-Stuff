@@ -76,13 +76,17 @@ const ENEMY_TYPES_BOSSES = {
     serpentChase: 150, // frames of curving after the player
     serpentPass: 80, // frames of sweeping straight across, usually right off the map
     serpentBoost: 1.8,
-    attack: null,
+    // Every so often it stops, opens its jaws, and breathes a few fans of small fireballs.
+    attack: { kind: "breath", cooldown: 330, damage: 1, speed: 2, windup: 45, volleys: 3, interval: 32,
+      count: 5, spread: 18, recover: 30, color: [255, 120, 20] },
     phases: [
       {
         below: 0.5,
         speed: 2.1,
         serpentChase: 90,
-        serpentPass: 100
+        serpentPass: 100,
+        attack: { kind: "breath", cooldown: 270, damage: 1, speed: 2.3, windup: 40, volleys: 4, interval: 26,
+          count: 5, spread: 18, recover: 25, color: [255, 120, 20] }
       }
     ],
     lootTable: "boss",
@@ -198,9 +202,10 @@ const ENEMY_TYPES_BOSSES = {
     color: [200, 40, 40]
   },
 
-  // A boss. Nothing hurts it but its own blue orbs sent back with a sword swing. Cursed
-  // (purple) orbs heal it if sent back, so they are for dodging. Later throws mix speeds and kinds.
-  MirrorSprite: {
+  // A boss with a pink side and a purple side, which turns over every few throws. Every throw has
+  // orbs of both colors. Nothing hurts it but an orb of the color it is showing, sent back with a sword
+  // swing. Sending back the other color heals it.
+  Duplicannon: {
     length: 32,
     width: 32,
     speed: 0.8,
@@ -211,11 +216,12 @@ const ENEMY_TYPES_BOSSES = {
     move: "keepDistance",
     keepRange: 150,
     flies: true,
+    flips: { min: 1, max: 3, frames: 32 }, // throws between flips, and how long a flip takes to show
     attack: { kind: "shoot", cooldown: 170, damage: 1, speed: 1.6, windup: 50, recover: 20,
+      volleys: [{ count: 2, spread: 30, speeds: [1.4, 2] }],
       reflect: { damage: 1, speed: 3.4, heal: 1 }, color: [255, 220, 120] },
     phases: [
       {
-        // Two orbs at different speeds, so they arrive apart, and now and then a cursed one.
         below: 0.7,
         attack: {
           kind: "shoot",
@@ -223,9 +229,8 @@ const ENEMY_TYPES_BOSSES = {
           damage: 1,
           speed: 1.6,
           volleys: [
-            { count: 1, spread: 0 },
-            { count: 2, spread: 40, speeds: [1.4, 2.4] },
-            { count: 1, spread: 0, kinds: ["cursed"] }
+            { count: 2, spread: 36, speeds: [1.4, 2.4] },
+            { count: 3, spread: 30, speeds: [1.6, 2.2, 1.6] }
           ],
           windup: 50,
           recover: 20,
@@ -234,7 +239,6 @@ const ENEMY_TYPES_BOSSES = {
         }
       },
       {
-        // Blue and cursed mixed in the same throw, and one fast single.
         below: 0.35,
         attack: {
           kind: "shoot",
@@ -242,9 +246,9 @@ const ENEMY_TYPES_BOSSES = {
           damage: 1,
           speed: 1.8,
           volleys: [
-            { count: 2, spread: 36, kinds: ["blue", "cursed"], speeds: [2, 1.5] },
-            { count: 3, spread: 30, kinds: ["blue", "cursed", "blue"], speeds: [1.6, 1.6, 2.2] },
-            { count: 1, spread: 0, speeds: [2.6] }
+            { count: 3, spread: 30, speeds: [1.6, 2, 2.4] },
+            { count: 4, spread: 30, speeds: [2, 1.5, 2.4, 1.7] },
+            { count: 2, spread: 24, speeds: [2.6, 1.8] }
           ],
           windup: 45,
           recover: 20,

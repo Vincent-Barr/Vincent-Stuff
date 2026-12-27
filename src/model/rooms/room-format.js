@@ -18,6 +18,9 @@ const THING_CHARS = Object.freeze({
   Spikes: "^", FireTrap: "!", FuryShrine: "F", SwiftnessShrine: "W", RenewalShrine: "N"
 });
 
+// Enemy types that have been renamed, so rooms saved under an old name still load.
+const RENAMED_ENEMIES = Object.freeze({ Mummy: "WrapArtist", MirrorSprite: "Duplicannon" });
+
 // The character the rows form uses for an enemy type. A type without a letter in ENEMY_CHARS is given
 // one from Unicode's private use area, so there is no limit on how many types there can be.
 function enemyChar(typeName) {
@@ -72,7 +75,8 @@ function expandRoomTemplate(template) {
   const airborne = [];
   const taken = new Set();
   for (const thing of things) {
-    const { type, col, row } = thing || {};
+    const { type: savedType, col, row } = thing || {};
+    const type = RENAMED_ENEMIES[savedType] || savedType;
     const where = type + " at column " + col + ", row " + row;
     const isEnemy = ENEMY_TYPE_NAMES.includes(type);
     if (!isEnemy && !Object.prototype.hasOwnProperty.call(THING_CHARS, type)) {

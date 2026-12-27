@@ -60,17 +60,21 @@ function fireShots(enemy, aim, attack) {
   const step = (volley.spread * Math.PI) / 180;
   const shots = [];
   let symbol = enemy.lastSymbol;
+  // Orbs alternate the two colors, starting on either, so the order gives nothing away.
+  const firstKind = attack.reflect && !volley.kinds ? Math.floor(enemy.rng() * 2) : 0;
+  // A two-sided enemy always aims one orb straight at the player, not always of the same color.
+  const middle = enemy.type.flips ? Math.floor(enemy.rng() * count) : (count - 1) / 2;
   for (let i = 0; i < count; i++) {
     if (volley.gap && Math.abs(i - (count - 1) / 2) < volley.gap / 2) {
       continue; // the opening in a ring, on the line to the player so there is always a way through
     }
     const dir = aim.copy();
-    dir.rotate((i - (count - 1) / 2) * step);
+    dir.rotate((i - middle) * step);
     let shot = null;
     if (attack.reflect) {
       // a volley can give each orb its own speed and kind, so they arrive apart and look apart
       const speed = volleyEntry(volley.speeds, i, attack.speed);
-      const kind = volleyEntry(volley.kinds, i, "blue");
+      const kind = volleyEntry(volley.kinds, i, MIRROR_ORB_KINDS[(firstKind + i) % 2]);
       shot = new MirrorOrb(center.x, center.y, dir, attack.damage, speed, enemy, attack.reflect,
         kind);
     } else if (attack.projectile === "boulder") {
@@ -432,6 +436,52 @@ const ENEMY_ATTACKS = Object.freeze({
   // shakes and the aim is locked when the windup starts), attack.lead from 0 to 1 aims ahead of
   // a walking player, attack.aimSteps snaps the aim to that many directions, and attack.stare
   // makes it wait until the player has stayed in sight that long.
+  // Stop, open wide, then several fans of fireballs, each aimed afresh. Fans alternate between
+  // count and count - 1 shots, so the gaps move and no one spot stays safe.
+  breath: {
+    run: function (enemy, player, room) {
+      const attack = enemy.getAttack();
+      const memory = enemy.memory;
+      if (enemy.state === "windup") {
+        if (enemy.stateTimer === 0) {
+          memory.breathsLeft = attack.volleys;
+          enemy.setState("attack", 0);
+        }
+        return [];
+      }
+      if (enemy.state === "attack") {
+        if (enemy.stateTimer > 0) {
+          return [];
+        }
+        const count = attack.count - ((attack.volleys - memory.breathsLeft) % 2);
+        const aim = shootAim(enemy, player, attack);
+        const shots = aim.magSq() === 0 ? [] : fireShots(enemy, aim, { ...attack, volleys: undefined, count });
+        memory.breathsLeft--;
+        if (memory.breathsLeft > 0) {
+          enemy.setState("attack", attack.interval);
+        } else {
+          enemy.setState("recover", attack.recover);
+        }
+        return shots;
+      }
+      if (stillRecovering(enemy)) {
+        return [];
+      }
+      // Only from well inside the room, so the fire never comes from off the screen.
+      const c = enemy.getCenter();
+      const inside = !room || (c.x > room.x + 32 && c.x < room.x + room.width - 32
+        && c.y > room.y + 32 && c.y < room.y + room.height - 32);
+      if (enemy.attackTimer > 0 || !inside || !enemy.canSee(player, room)) {
+        return [];
+      }
+      enemy.attackTimer = attack.cooldown;
+      enemy.facingAngle = Math.atan2(player.getCenter().y - c.y, player.getCenter().x - c.x);
+      enemy.setState("windup", attack.windup);
+      return [];
+    },
+    interrupt: function () {}
+  },
+
   shoot: {
     run: function (enemy, player, room) {
       const attack = enemy.getAttack();
@@ -519,6 +569,7 @@ const ENEMY_ATTACKS = Object.freeze({
       faceAttackDirection(enemy, aim.x, aim.y);
       if (attack.windup > 0) {
         memory.aimDir = aim;
+        enemy.countdownToFlip();
         enemy.setState("windup", attack.windup);
         return [];
       }

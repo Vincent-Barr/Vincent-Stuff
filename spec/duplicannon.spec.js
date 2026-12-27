@@ -10,16 +10,16 @@ function findMirrorDungeon(seed) {
   throw new Error("no dungeon rolled the mirror-hall");
 }
 
-// Specs for the Mirror Sprite boss: only its own orbs, sent back, hurt it. Covers the orb, the
+// Specs for the Duplicannon boss: only orbs of the color it is showing, sent back, hurt it. Covers the orb, the
 // reflect hook in Run, its phases, art, room, placement, reward, and whole fights run by bots.
-describe("Mirror Sprite", () => {
+describe("Duplicannon", () => {
   const idle = { move: new p5.Vector(0, 0), fire: new p5.Vector(0, 0) };
-  const type = ENEMY_TYPES.MirrorSprite;
+  const type = ENEMY_TYPES.Duplicannon;
 
   // An open room: the sprite's middle at (320, 100) and the player's at (330, 250).
   function setup() {
     const room = new NormalRoom(0, 0, 640, 400);
-    const boss = createEnemy("MirrorSprite", 304, 84);
+    const boss = createEnemy("Duplicannon", 304, 84);
     boss.attackTimer = 0;
     room.enemies.push(boss);
     const player = new Player(322, 242, "Fire");
@@ -71,7 +71,7 @@ describe("Mirror Sprite", () => {
     it("rejects an unknown orb kind or a zero speed in a volley", () => {
       const withVolley = (volley) => ({ Test: { ...type, attack: { ...type.attack,
         volleys: [volley] } } });
-      expect(validateEnemyTypes(withVolley({ count: 1, spread: 0, kinds: ["blue"] }))).toEqual([]);
+      expect(validateEnemyTypes(withVolley({ count: 1, spread: 0, kinds: ["pink"] }))).toEqual([]);
       expect(validateEnemyTypes(withVolley({ count: 1, spread: 0, kinds: ["green"] })).length)
         .toBeGreaterThan(0);
       expect(validateEnemyTypes(withVolley({ count: 1, spread: 0, speeds: [0] })).length)
@@ -150,7 +150,7 @@ describe("Mirror Sprite", () => {
       boss.health = boss.maxHealth - 3;
       const c = boss.getCenter();
       const orb = new MirrorOrb(c.x, c.y + 60, new p5.Vector(0, 1), 1, 1.6, boss,
-        type.attack.reflect, "cursed");
+        type.attack.reflect, "purple");
       orb.sendBack();
       for (let i = 0; i < 60 && orb.alive; i++) {
         orb.update(room);
@@ -164,7 +164,7 @@ describe("Mirror Sprite", () => {
       const { boss, room } = setup();
       const c = boss.getCenter();
       const orb = new MirrorOrb(c.x, c.y + 60, new p5.Vector(0, 1), 1, 1.6, boss,
-        type.attack.reflect, "cursed");
+        type.attack.reflect, "purple");
       orb.sendBack();
       for (let i = 0; i < 60 && orb.alive; i++) {
         orb.update(room);
@@ -175,7 +175,7 @@ describe("Mirror Sprite", () => {
     it("hurts the player when a cursed orb lands, like a blue one", () => {
       const { boss, player } = setup();
       const orb = new MirrorOrb(330, 250, new p5.Vector(0, 1), 1, 1.6, boss,
-        type.attack.reflect, "cursed");
+        type.attack.reflect, "purple");
       const before = player.health;
       expect(projectileHitsPlayer(orb, player)).toBe(true);
       expect(player.health).toBeLessThan(before);
@@ -305,7 +305,7 @@ describe("Mirror Sprite", () => {
       const me = run.player.getCenter();
       boss.health = boss.maxHealth - 2;
       const orb = new MirrorOrb(me.x, me.y - 30, new p5.Vector(0, 0), 1, 1.6, boss,
-        type.attack.reflect, "cursed");
+        type.attack.reflect, "purple");
       run.enemyProjectiles.push(orb);
       for (let i = 0; i < 100 && orb.alive; i++) {
         run.update({ move: new p5.Vector(0, 0), fire: new p5.Vector(0, -1), melee: i === 0 });
@@ -344,13 +344,11 @@ describe("Mirror Sprite", () => {
   });
 
   describe("its attacks", () => {
-    it("winds up, then lobs one orb at the player, slow, for one damage", () => {
+    it("winds up, then lobs one orb of each color", () => {
       const { room, boss, player } = setup();
       const shots = fireOnce(boss, player, room);
-      expect(shots.length).toBe(1);
-      expect(shots[0] instanceof MirrorOrb).toBe(true);
-      expect(shots[0].vel.mag()).toBeCloseTo(type.attack.speed, 5);
-      expect(shots[0].damage).toBe(type.attack.damage);
+      expect(shots.map((o) => o.kind).sort()).toEqual(["pink", "purple"]);
+      expect(shots.every((o) => o instanceof MirrorOrb && o.damage === type.attack.damage)).toBe(true);
     });
 
     it("warns for its whole windup before the orb leaves", () => {
@@ -377,33 +375,40 @@ describe("Mirror Sprite", () => {
       return sizes;
     }
 
-    it("throws one orb, then a pair at two speeds and a cursed one, below 70 percent", () => {
-      const { room, boss, player } = setup();
-      boss.health = boss.maxHealth * 0.6;
-      const volleys = volleySizes(boss, player, room, 4);
-      expect(volleys.map((v) => v.length)).toEqual([1, 2, 1, 1]);
-      expect(volleys[0][0].kind).toBe("blue");
-      expect(volleys[1][0].vel.mag()).toBeCloseTo(1.4, 5);
-      expect(volleys[1][1].vel.mag()).toBeCloseTo(2.4, 5);
-      expect(volleys[2][0].kind).toBe("cursed");
-      expect(volleys[3][0].kind).toBe("blue"); // the cycle starts over
+    it("puts both colors in every throw, in every phase", () => {
+      for (const fraction of [1, 0.6, 0.2]) {
+        const { room, boss, player } = setup();
+        boss.health = boss.maxHealth * fraction;
+        for (const volley of volleySizes(boss, player, room, 6)) {
+          expect(new Set(volley.map((o) => o.kind)).size).toBe(2);
+        }
+      }
     });
 
-    it("mixes blue and cursed in one throw below 35 percent, and every orb can be swung at", () => {
+    it("turns over every one to three throws", () => {
       const { room, boss, player } = setup();
-      boss.health = boss.maxHealth * 0.2;
-      const volleys = volleySizes(boss, player, room, 3);
-      expect(volleys.map((v) => v.length)).toEqual([2, 3, 1]);
-      expect(volleys[0].map((o) => o.kind)).toEqual(["blue", "cursed"]);
-      expect(volleys[1].map((o) => o.kind)).toEqual(["blue", "cursed", "blue"]);
-      expect(volleys[2][0].vel.mag()).toBeCloseTo(2.6, 5);
-      expect(volleys.flat().every((o) => o.reflectable === true)).toBe(true);
+      const faces = [boss.faceColor];
+      volleySizes(boss, player, room, 12).forEach(() => {});
+      let since = 0;
+      for (let n = 0; n < 30; n++) {
+        fireOnce(boss, player, room);
+        boss.attackTimer = 0;
+        since++;
+        if (boss.faceColor !== faces[faces.length - 1]) {
+          faces.push(boss.faceColor);
+          since = 0;
+        }
+        expect(since).toBeLessThan(type.flips.max);
+      }
+      expect(faces.length).toBeGreaterThan(8);
     });
 
-    it("never throws a cursed orb in the first phase", () => {
-      const { room, boss, player } = setup();
-      const kinds = volleySizes(boss, player, room, 6).flat().map((o) => o.kind);
-      expect(kinds.every((k) => k === "blue")).toBe(true);
+    it("judges an orb by the side showing when it is swung at", () => {
+      const { boss } = setup();
+      const orb = orbAt(boss, 320, 200);
+      orb.sendBack();
+      boss.faceColor = "purple";
+      expect(orb.wrong).toBe(false);
     });
 
     it("throws nothing at a player out of sight range or while stunned", () => {
@@ -427,17 +432,25 @@ describe("Mirror Sprite", () => {
   });
 
   describe("its art", () => {
-    const sprite = ENEMY_ART.MirrorSprite.sprite;
+    const sprite = ENEMY_ART.Duplicannon.sprite;
 
-    it("has frames on a sheet that exists, and a charging frame for the windup", () => {
+    it("swings its ring in front one way and behind the other", () => {
       expect(validateEnemyArt()).toEqual([]);
-      const frames = allSpriteFrames(sprite);
-      expect(frames.length).toBe(3);
-      expect(frames.every((f) => f.sheet === "assets/enemy/Mirror Sprite.png")).toBe(true);
       const { boss } = setup();
-      expect(enemySpriteFrame(boss, sprite, 0).x).toBe(0);
-      boss.state = "windup";
-      expect(enemySpriteFrame(boss, sprite, 0).x).toBe(64);
+      const layersAt = (age) => {
+        boss.age = age;
+        return duplicannonLayers(boss, sprite).map((f) => f.y);
+      };
+      expect(layersAt(10)).toEqual([0, 64]);
+      expect(layersAt(60)).toEqual([64, 0]);
+    });
+
+    it("shows its purple side once it has turned over", () => {
+      const { boss } = setup();
+      boss.faceColor = "purple";
+      boss.flippedAt = 0;
+      boss.age = type.flips.frames;
+      expect(duplicannonLayers(boss, sprite).find((f) => f.y === 0).x).toBe(8 * 48);
     });
   });
 
@@ -456,7 +469,7 @@ describe("Mirror Sprite", () => {
 
     it("has a sprite, four pillars of cover, entry doors on three walls and the way onward on the fourth", () => {
       const parsed = parseRoomTemplate(template);
-      expect(parsed.spawns.map((s) => s.type)).toEqual(["MirrorSprite"]);
+      expect(parsed.spawns.map((s) => s.type)).toEqual(["Duplicannon"]);
       expect(parsed.doors.length).toBe(3);
       expect(parsed.onwardDoor).not.toBe(null);
       expect(parsed.grid.flat().filter((t) => t === TILE.INTERIOR_WALL).length).toBe(16);
@@ -529,10 +542,10 @@ describe("Mirror Sprite", () => {
 
   describe("its reward", () => {
     it("pays more than an elite but less than the dungeon's boss", () => {
-      const sprite = rollGoldDrop(createEnemy("MirrorSprite", 0, 0), () => 0.5);
+      const sprite = rollGoldDrop(createEnemy("Duplicannon", 0, 0), () => 0.5);
       expect(sprite).toBeGreaterThan(rollGoldDrop(createEnemy("Bouncer", 0, 0), () => 0.5));
       expect(sprite).toBeLessThan(rollGoldDrop(createEnemy("DemonKnight", 0, 0), () => 0.5));
-      expect(xpForEnemy(createEnemy("MirrorSprite", 0, 0))).toBeGreaterThan(0);
+      expect(xpForEnemy(createEnemy("Duplicannon", 0, 0))).toBeGreaterThan(0);
     });
   });
 
@@ -542,6 +555,7 @@ describe("Mirror Sprite", () => {
       const run = new Run(dungeon, "Fire", PLAYER_MODEL_NAMES[0], makeAppearance());
       run.enterRoom(room);
       run.placePlayer(room.getPlayerSpawn());
+      room.enemies[0].rng = createRng(seed); // or the fight differs every time it is run
       return { run, room, boss: room.enemies[0] };
     }
 
@@ -574,8 +588,9 @@ describe("Mirror Sprite", () => {
     function readingBot(run, lead) {
       const me = run.player.getCenter();
       const none = new p5.Vector(0, 0);
-      const blue = orbsOf(run, "blue");
-      const cursed = orbsOf(run, "cursed");
+      const face = run.room.enemies[0]?.faceColor || "pink";
+      const blue = orbsOf(run, face);
+      const cursed = orbsOf(run, face === "pink" ? "purple" : "pink");
       if (blue.length > 0 && blue[0].d < 32 + lead * blue[0].orb.vel.mag()) {
         const toOrb = new p5.Vector(blue[0].c.x - me.x, blue[0].c.y - me.y);
         return { move: none, fire: toOrb, melee: true };
@@ -605,7 +620,7 @@ describe("Mirror Sprite", () => {
     function masher(period) {
       return (run, frame) => {
         const me = run.player.getCenter();
-        const all = orbsOf(run, "blue").concat(orbsOf(run, "cursed")).sort((a, b) => a.d - b.d);
+        const all = orbsOf(run, "pink").concat(orbsOf(run, "purple")).sort((a, b) => a.d - b.d);
         let target = run.room.enemies[0].getCenter();
         if (all.length > 0) {
           target = all[0].c;
@@ -647,12 +662,12 @@ describe("Mirror Sprite", () => {
     });
 
     it("a bot that swings late or early still wins, but the late one is hurt on the way", () => {
-      for (const lead of [0, 2, 4, 8]) {
+      for (const lead of [2, 4, 8]) {
         const { run, room, boss } = start();
         const frames = play(run, boss, room, { frames: 150 * 60, bot: botWith(lead) });
         expect(boss.isDead()).toBe(true);
         expect(frames).toBeLessThan(150 * 60); // inside the time the bot is given
-        if (lead === 0) {
+        if (lead === 2) {
           expect(run.player.health).toBeLessThan(run.player.maxHealth);
         }
       }

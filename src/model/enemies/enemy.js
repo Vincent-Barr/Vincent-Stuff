@@ -69,6 +69,9 @@ class Enemy {
     this.frozenTimer = 0; // frames left frozen (only a type with freezes can be)
     this.burnTick = 0; // what the burn took last frame, for the run to show
     this.downedTimer = 0; // frames left collapsed (only a type with revives can be): see goDownIfRevives
+    this.faceColor = this.type.flips ? "pink" : null; // which of its two sides is showing
+    this.flippedAt = -Infinity; // the age it last flipped, for the turning animation
+    this.flipIn = null; // throws left before the next flip
     this.slain = false; // true once a downed enemy was finished off, so it can never go down again
     this.slide = null; // the way a frozen enemy slides after a push, or null
     this.shattered = false; // true once it broke into icicles: the run throws them
@@ -134,7 +137,7 @@ class Enemy {
   }
 
   // True while an enemy with type.revives lies collapsed. It is not dead yet: it gets up when the
-  // timer runs out, unless a melee hit finishes it first. Nothing else can hurt it meanwhile.
+  // timer runs out, unless all of its kind are down together. Nothing can hurt it meanwhile.
   isDowned() {
     return this.downedTimer > 0;
   }
@@ -171,6 +174,23 @@ class Enemy {
     this.health = Math.max(1, Math.round(this.maxHealth * this.type.revives.health));
     this.hurtTimer = 0;
     this.startWakeDelay(REVIVE_WAKE_FRAMES);
+  }
+
+  // Called as a throw winds up: every few throws a two-sided enemy turns over first.
+  countdownToFlip() {
+    const flips = this.type.flips;
+    if (!flips) {
+      return;
+    }
+    const roll = () => flips.min + Math.floor(this.rng() * (flips.max - flips.min + 1));
+    if (this.flipIn === null) {
+      this.flipIn = roll();
+    }
+    if (--this.flipIn <= 0) {
+      this.faceColor = this.faceColor === "pink" ? "purple" : "pink";
+      this.flippedAt = this.age;
+      this.flipIn = roll();
+    }
   }
 
   // The active phase of the type, or null. The smallest matching below wins.
@@ -323,7 +343,18 @@ function rectMiddle(rect) {
 }
 
 // Drops dead enemies from the room and returns them, so loot or a boss exit can react once.
+// Destroys a reviving enemy type once none of its kind in the room is left standing.
+function finishDownedGroups(enemies) {
+  const standing = new Set(enemies.filter((e) => !e.isDowned() && !e.isDead()).map((e) => e.typeName));
+  for (const enemy of enemies) {
+    if (enemy.isDowned() && !standing.has(enemy.typeName)) {
+      enemy.kill();
+    }
+  }
+}
+
 function removeDeadEnemies(room) {
+  finishDownedGroups(room.enemies);
   const dead = room.enemies.filter((enemy) => enemy.isDead());
   for (const enemy of dead) if (enemy.onRemoved) enemy.onRemoved();
   room.enemies = room.enemies.filter((enemy) => !enemy.isDead());

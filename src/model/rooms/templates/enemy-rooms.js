@@ -693,7 +693,7 @@ const ROOM_TEMPLATES_ENEMY = [
     name: "crypt-wake",
     role: "normal",
     // A long hall. Three Mummies shamble in from the middle while a yellow Shadow Wizard fires down the
-    // hall from behind a low wall. Shoot a Mummy down and its pile lies in the wizard's line: go in
+    // hall from behind a low wall. Shoot a WrapArtist down and its pile lies in the wizard's line: go in
     // for the finishing blow, or let it get up again.
     decor: [
       { type: "torch", col: 8, row: 0 }, { type: "torch", col: 25, row: 0 },
@@ -721,7 +721,7 @@ const ROOM_TEMPLATES_ENEMY = [
   {
     name: "bandage-pits",
     role: "normal",
-    // A moat of pits around an island with a Mummy, crossed by four two-tile bridges, and two more Mummies
+    // A moat of pits around an island with a WrapArtist, crossed by four two-tile bridges, and two more Mummies
     // on the banks with two Bats overhead. A pile on a bridge means finishing it where a Bat can reach you.
     decor: [
       { type: "torch", col: 8, row: 0 }, { type: "torch", col: 25, row: 0 },

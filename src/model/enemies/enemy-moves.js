@@ -197,6 +197,9 @@ const ENEMY_MOVES = Object.freeze({
       if (!player) {
         return;
       }
+      if (enemy.state === "windup" || enemy.state === "attack" || enemy.state === "recover") {
+        return; // hanging still to breathe fire (see the breath attack)
+      }
       const type = enemy.type;
       const phase = enemy.getPhase() || {};
       const toPlayer = enemy.directionTo(player);

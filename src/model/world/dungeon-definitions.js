@@ -142,7 +142,7 @@ const BASE_DUNGEONS = [
     bossPool: [
       { type: "DemonKnight", rooms: ["boss-court"] },
       { type: "BrassWidow", rooms: ["boss-brass-widow"] },
-      { type: "MirrorSprite", rooms: ["mirror-hall"] }
+      { type: "Duplicannon", rooms: ["mirror-hall"] }
     ],
     roomCount: 16,
     healthScale: 1.5,
@@ -167,10 +167,10 @@ const DUNGEON_DEFINITIONS = Object.freeze([
     rooms: BORROWED_LEVEL_2_ROOMS, bossPool: [{ type: "DemonKnight", rooms: ["boss-demon", "boss-pits"] }, { type: "Ballrog", rooms: ["ballrog-den"] }] },
   { ...BASE_DUNGEONS[2], name: "Mind Dungeon", theme: "crypt", tileTint: [255, 165, 230],
     rooms: BORROWED_LEVEL_3_ROOMS, bossPool: [{ type: "DemonKnight", rooms: ["boss-demon", "boss-pits", "boss-court"] },
-    { type: "BrassWidow", rooms: ["boss-brass-widow"] }, { type: "MirrorSprite", rooms: ["mirror-hall"] }] },
+    { type: "BrassWidow", rooms: ["boss-brass-widow"] }, { type: "Duplicannon", rooms: ["mirror-hall"] }] },
   { ...BASE_DUNGEONS[2], name: "Ice Dungeon", theme: "crypt", tileTint: [195, 240, 255],
     rooms: BORROWED_LEVEL_3_ROOMS, bossPool: [{ type: "DemonKnight", rooms: ["boss-demon", "boss-pits", "boss-court"] },
-    { type: "BrassWidow", rooms: ["boss-brass-widow"] }, { type: "MirrorSprite", rooms: ["mirror-hall"] }] },
+    { type: "BrassWidow", rooms: ["boss-brass-widow"] }, { type: "Duplicannon", rooms: ["mirror-hall"] }] },
 ]);
 
 // The entrances of each level's overworld, left to right, by place in DUNGEON_DEFINITIONS:

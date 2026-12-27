@@ -65,8 +65,8 @@ const ENEMY_CHARS_BY_LETTER = Object.freeze({
   X: "HypnoJelly",
   m: "MetalJelly",
   r: "Riley",
-  s: "MirrorSprite",
-  u: "Mummy"
+  s: "Duplicannon",
+  u: "WrapArtist"
 });
 // Every character that means an enemy: the letters above, plus any that room-format.js gives out.
 const ENEMY_CHARS = { ...ENEMY_CHARS_BY_LETTER };

@@ -33,12 +33,124 @@ const MUSIC_FADE_FRAMES = 45; // how long a piece of music takes to fade out, in
 const MUSIC_LOOP_LEAD = 0.025; // seconds early the repeat starts, to cover the time play() takes
 const MUSIC_LOOP_PREPARE = 5; // seconds before the end that the repeat's copy of the file is made ready
 
+// A piece of music played with Web Audio, which repeats it to the exact sample. It offers the parts of
+// HTML audio that GameAudio uses. It needs fetch, so it only works when the game is served (not file://).
+class BufferedMusic {
+  constructor(context, track) {
+    this.context = context;
+    this.track = track;
+    this.gain = context.createGain();
+    this.gain.connect(context.destination);
+    this.buffer = null;
+    this.source = null; // the node that is playing, or null
+    this.position = 0; // where to carry on from, in seconds
+    this.startedAt = 0; // context time at which position 0 would have played
+    this.listeners = {};
+    fetch(track.file)
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error(response.status);
+        }
+        return response.arrayBuffer();
+      })
+      .then((data) => context.decodeAudioData(data))
+      .then((buffer) => {
+        this.buffer = buffer;
+        this.emit("canplay");
+      })
+      .catch(() => this.emit("error"));
+  }
+
+  addEventListener(name, listener) {
+    this.listeners[name] = listener;
+  }
+
+  emit(name) {
+    if (this.listeners[name] !== undefined) {
+      this.listeners[name]();
+    }
+  }
+
+  // Also true while the browser is still blocking sound, so that a key press tries again.
+  get paused() {
+    return this.source === null || this.context.state !== "running";
+  }
+
+  get volume() {
+    return this.gain.gain.value;
+  }
+
+  set volume(value) {
+    this.gain.gain.value = value;
+  }
+
+  get loopStart() {
+    return this.track.loopStart || 0;
+  }
+
+  get loopEnd() {
+    return Math.min(this.track.loopEnd || this.buffer.duration, this.buffer.duration);
+  }
+
+  get currentTime() {
+    if (this.source === null) {
+      return this.position;
+    }
+    const time = this.context.currentTime - this.startedAt;
+    if (time < this.loopEnd) {
+      return time;
+    }
+    return this.loopStart + ((time - this.loopStart) % (this.loopEnd - this.loopStart));
+  }
+
+  set currentTime(value) {
+    const playing = this.source !== null;
+    this.stop();
+    this.position = value;
+    if (playing) {
+      this.play();
+    }
+  }
+
+  play() {
+    const resumed = this.context.resume();
+    if (this.source === null && this.buffer !== null) {
+      const source = this.context.createBufferSource();
+      source.buffer = this.buffer;
+      source.loop = true;
+      source.loopStart = this.loopStart;
+      source.loopEnd = this.loopEnd;
+      source.connect(this.gain);
+      source.start(0, this.position);
+      this.startedAt = this.context.currentTime - this.position;
+      this.source = source;
+    }
+    return resumed;
+  }
+
+  pause() {
+    this.position = this.currentTime;
+    this.stop();
+  }
+
+  stop() {
+    if (this.source !== null) {
+      this.source.stop();
+      this.source.disconnect();
+      this.source = null;
+    }
+  }
+}
+
 class GameAudio {
   // settings is read each time, so a changed volume counts at once. Specs pass their own
   // createSound to stand in for the browser's audio.
-  constructor(settings, createSound = (path) => new Audio(path)) {
+  constructor(settings, createSound) {
     this.settings = settings;
-    this.createSound = createSound;
+    this.createSound = createSound || ((path) => new Audio(path));
+    // Web Audio for the music when the game is served; null means HTML audio (file:// pages and specs)
+    const served = typeof location !== "undefined" && location.protocol.startsWith("http");
+    this.context = !createSound && served && typeof AudioContext !== "undefined" ? new AudioContext() : null;
     this.tracks = new Map(); // track id -> { sound, fade, ready }, made the first time a track is wanted
     this.unavailable = new Set(); // ids of tracks whose file would not load; the game picks something else
     this.wantedTrackId = undefined; // what setMusicTrack asked for: an id, null for silence, undefined for nothing yet
@@ -155,6 +267,9 @@ class GameAudio {
   loopTrack(id, entry) {
     const track = MUSIC_TRACKS[id];
     const sound = entry.sound;
+    if (typeof BufferedMusic === "function" && sound instanceof BufferedMusic) {
+      return; // it loops by itself
+    }
     const end = track.loopEnd || sound.duration;
     if (sound.paused || !Number.isFinite(end)) {
       return;
@@ -198,7 +313,7 @@ class GameAudio {
     if (track === null) {
       return null;
     }
-    const sound = this.load(track.file, 0);
+    const sound = this.context === null ? this.load(track.file, 0) : new BufferedMusic(this.context, track);
     if (sound === null) {
       return null;
     }

@@ -174,19 +174,14 @@ const ENEMY_ART = Object.freeze({
       }
     }
   },
-  Mummy: {
-    // 16x32 art on a 16x16 hitbox, like the Ghoul. Collapsed, it is drawn as one of the piles.
+  WrapArtist: {
+    // 16x32 art on a 16x16 hitbox, like the Ghoul. Downed, it is drawn as a heap of its wraps.
     sprite: {
       frameTime: 14,
       scale: 1,
-      frames: [mummyFrame(0, 0)],
-      walk: {
-        down: mummyWalk(0),
-        up: mummyWalk(1),
-        right: mummyWalk(2),
-        left: mummyWalk(3)
-      },
-      downed: [mummyPile(0), mummyPile(1), mummyPile(2)]
+      frames: [wrapFrame(0, 0)],
+      walk: { down: wrapWalk(0), up: wrapWalk(1), right: wrapWalk(2), left: wrapWalk(3) },
+      downed: [wrapPile(0), wrapPile(1)]
     }
   },
   Riley: {
@@ -320,23 +315,31 @@ const ENEMY_ART = Object.freeze({
     }
   },
   MossWyrm: {
-    // The head, 32x32 art drawn at 1.5 times its size to fill the 48x36 hitbox. Its horns bob and it
-    // blinks while it flies, and it opens its jaws wide for a lunge.
+    // The head (see wyrmHead), drawn at 1.5 times its size to fill the 48x36 hitbox.
     sprite: {
       frameTime: 8,
       scale: 1.5,
-      frames: [0, 1, 2, 3].map((col) => wyrmFrame(col, 0)),
-      states: {
-        hop: [wyrmFrame(1, 1)]
+      noFlip: true,
+      frames: [wyrmCells(0, 32, 48)[0]],
+      heads: {
+        down: wyrmCells(0, 32, 48),
+        up: wyrmCells(48, 32, 48),
+        right: wyrmCells(96, 48, 32),
+        left: wyrmCells(128, 48, 32)
       }
     },
-    // The body for type.segments: 16x16 cells on row 80, facing right (toward the head). The view
-    // turns each one to look along the body. The last segment is drawn as the tail.
+    // The body for type.segments. The view turns each piece to look along the body, and the tail is
+    // turned round so its point trails.
     body: {
       frameTime: 14,
-      segment: [0, 1].map((col) => ({ sheet: MOSS_WYRM_SHEET, x: col * 16, y: 80, w: 16, h: 16 })),
-      tail: [2, 3].map((col) => ({ sheet: MOSS_WYRM_SHEET, x: col * 16, y: 80, w: 16, h: 16 }))
+      segment: [{ sheet: MOSS_WYRM_SHEET, x: 0, y: 160, w: 16, h: 16 }],
+      tail: [{ sheet: MOSS_WYRM_SHEET, x: 0, y: 180, w: 32, h: 24 }]
     },
+    projectile: {
+      frameTime: 5,
+      scale: 2,
+      frames: [0, 1, 2, 3].map((i) => ({ sheet: MOSS_WYRM_SHEET, x: i * 8, y: 208, w: 8, h: 8 }))
+    }
   },
   Archmage: {
     // The green shadow wizard drawn twice as big, to fill the 64x64 hitbox.
@@ -401,14 +404,17 @@ const ENEMY_ART = Object.freeze({
       frames: [0, 1, 2, 3].map((i) => ({ sheet: WIZARD_SHEET, x: i * 16, y: 288, w: 16, h: 32 }))
     }
   },
-  MirrorSprite: {
+  Duplicannon: {
+    // Drawn in two layers (see duplicannonLayers). The bottom of the cell sits on the bottom of the hitbox.
     sprite: {
       frameTime: 24,
       scale: 1,
       noFlip: true,
-      frames: [0, 1].map((i) => ({ sheet: MIRROR_SHEET, x: i * 32, y: 0, w: 32, h: 32 })),
-      states: { windup: [{ sheet: MIRROR_SHEET, x: 64, y: 0, w: 32, h: 32 }] }
-    }
+      frames: [duplicannonCells(0)[0]],
+      mirror: duplicannonCells(0),
+      ring: duplicannonCells(1)
+    },
+    orbs: { pink: duplicannonOrb(128), purple: duplicannonOrb(160) }
   },
   ShadowWizardGreen: {
     sprite: {

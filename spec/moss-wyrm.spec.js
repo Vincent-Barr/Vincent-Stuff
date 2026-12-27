@@ -96,18 +96,21 @@ describe("Moss Wyrm", function () {
     expect(wyrm.type.lootTable).toBe("boss");
   });
 
-  it("hunts like a serpent in both phases and never shoots", function () {
-    expect(wyrm.getMoveName()).toBe("serpent");
-    expect(wyrm.getAttack()).toBeNull();
-    wyrm.health = wyrm.maxHealth * 0.4;
-    expect(wyrm.getMoveName()).toBe("serpent");
-    expect(wyrm.getAttack()).toBeNull();
-    let shots = 0;
-    for (let frame = 0; frame < 600; frame++) {
+  it("hangs still and breathes several fans of fireballs, then flies on", function () {
+    wyrm.pos.set(room.x + room.width / 2, room.y + room.height / 2);
+    wyrm.attackTimer = 0;
+    const attack = wyrm.getAttack();
+    expect(wyrm.tryAttack(player, room)).toEqual([]);
+    expect(wyrm.state).toBe("windup");
+    const at = wyrm.pos.copy();
+    const fans = [];
+    for (let frame = 0; frame < 400 && wyrm.state !== "idle"; frame++) {
       wyrm.update(player, room);
-      shots += wyrm.tryAttack(player, room).length;
+      const shots = wyrm.tryAttack(player, room);
+      if (shots.length > 0) fans.push(shots.length);
+      if (wyrm.state === "attack") expect(wyrm.pos.equals(at)).toBeTrue();
     }
-    expect(shots).toBe(0);
+    expect(fans).toEqual([attack.count, attack.count - 1, attack.count]);
   });
 
   it("is quicker than the first Moss Wyrm was, quicker still once enraged, and quicker on a pass", function () {

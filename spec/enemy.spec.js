@@ -360,7 +360,7 @@ describe("Enemy sprite frames", function () {
     "assets/enemy/Ballrog.png": { w: 2944, h: 64 },
     "assets/enemy/Bouncer.png": { w: 149, h: 288 },
     "assets/enemy/Jelly.png": { w: 157, h: 272 },
-    "assets/enemy/Mirror Sprite.png": { w: 96, h: 32 },
+    "assets/enemy/Duplicannon.png": { w: 593, h: 192 },
     "assets/enemy/Spark Bark.png": { w: 128, h: 80 },
     "assets/enemy/Skulleton.png": { w: 127, h: 72 },
     "assets/enemy/Bat.png": { w: 55, h: 64 },
@@ -368,13 +368,13 @@ describe("Enemy sprite frames", function () {
     "assets/enemy/Ghoul.png": { w: 127, h: 256 },
     "assets/enemy/Peeper.png": { w: 194, h: 40 },
     "assets/enemy/Demon Knight.png": { w: 418, h: 144 },
-    "assets/enemy/moss-wyrm.png": { w: 128, h: 96 },
+    "assets/enemy/Moss Wyrm.png": { w: 145, h: 216 },
     "assets/enemy/Blockette.png": { w: 139, h: 64 },
     "assets/enemy/Shadow Wizard Money Gang.png": { w: 194, h: 560 },
     "assets/enemy/Digger.png": { w: 150, h: 208 },
     "assets/enemy/Guardener.png": { w: 249, h: 208 },
     "assets/enemy/Riley.png": { w: 72, h: 92 },
-    "assets/enemy/Mummy.png": { w: 48, h: 144 }
+    "assets/enemy/Wrap Artist.png": { w: 111, h: 144 }
   };
 
   for (const name of ENEMY_TYPE_NAMES) {
@@ -642,7 +642,7 @@ describe("Every enemy type", function () {
         for (let i = 1; i < Math.ceil(type.maxHealth / damageMultiplier); i++) {
           enemy.takeDamage(1, null, null, allowedDamageOptions);
         }
-        if (type.revives) enemy.takeDamage(1, null, null, allowedDamageOptions); // it is only downed so far
+        if (type.revives) finishDownedGroups([enemy]); // alone, so going down finishes it
         expect(enemy.isDead()).toBe(true);
       });
 
@@ -779,7 +779,7 @@ describe("Every enemy type", function () {
             enemy.memory.stareFrames = type.attack.stare || 0; // a staring shooter has stared long enough
             // lightning called down with the volley is checked in final-boss.spec.js
             const shots = tryAttackThroughWindup(enemy, player).filter((s) => !s.isStrike);
-            expect(shots.length).toBe(type.attack.count || 1);
+            expect(shots.length).toBe(type.attack.volleys ? type.attack.volleys[0].count : type.attack.count || 1);
             for (const shot of shots) {
               expect(shot instanceof Projectile).toBe(true);
               expect(shot.alive).toBe(true);

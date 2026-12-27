@@ -17,11 +17,8 @@ async function loadEnemySheets() {
 }
 
 function drawEnemySprite(enemy, sprite, alpha = 255) {
-  const frame = enemySpriteFrame(enemy, sprite, worldFrame);
-  const w = frame.w || ENEMY_SPRITE_SIZE;
-  const h = frame.h || ENEMY_SPRITE_SIZE;
-  const ax = frame.ax || w / 2; // the art x that sits at the center of the hitbox
-  const ay = frame.ay || h; // the art y that sits at the bottom of the hitbox
+  const frames = sprite.ring ? duplicannonLayers(enemy, sprite)
+    : sprite.heads ? [wyrmHead(enemy, sprite)] : [enemySpriteFrame(enemy, sprite, worldFrame)];
   const pixelSize = sprite.scale || enemy.length / ENEMY_SPRITE_SIZE;
   push();
   translate(enemy.pos.x + enemy.length / 2, enemy.pos.y + enemy.width);
@@ -42,11 +39,17 @@ function drawEnemySprite(enemy, sprite, alpha = 255) {
     const [r, g, b] = getElementColor(enemy.statuses.getTintElement()) || [255, 255, 255];
     tint(r, g, b, alpha); // an enemy with an effect running takes its element's color
   }
-  image(
-    enemySheets[frame.sheet],
-    -ax * pixelSize, -ay * pixelSize, w * pixelSize, h * pixelSize,
-    frame.x, frame.y, w, h
-  );
+  for (const frame of frames) {
+    const w = frame.w || ENEMY_SPRITE_SIZE;
+    const h = frame.h || ENEMY_SPRITE_SIZE;
+    const ax = frame.ax || w / 2; // the art x that sits at the center of the hitbox
+    const ay = frame.ay || h; // the art y that sits at the bottom of the hitbox
+    image(
+      enemySheets[frame.sheet],
+      -ax * pixelSize, -ay * pixelSize, w * pixelSize, h * pixelSize,
+      frame.x, frame.y, w, h
+    );
+  }
   pop();
 }
 
@@ -73,11 +76,13 @@ function drawEnemySquare(enemy, alpha = 255) {
 // How long before it gets up a downed enemy starts to twitch, to warn the player.
 const DOWNED_WARNING_FRAMES = 60;
 
-// The pile from the enemy's own art: still at first, then a hand reaches out in the last second, and in
-// the last third of a second its eye lights up. It shakes while it stirs, and flashes red when hit.
+// The wraps from the enemy's own art, left on the spot where it will rise. They stand in a cone as it
+// falls and again just before it gets up, and lie in a heap between. They shake before it rises.
 function drawDownedSprite(enemy, piles) {
   const stirring = enemy.downedTimer <= DOWNED_WARNING_FRAMES;
-  const frame = enemy.downedTimer <= DOWNED_WARNING_FRAMES / 3 ? piles[2] : stirring ? piles[1] : piles[0];
+  const falling = enemy.type.revives.frames - enemy.downedTimer < 12;
+  const rising = enemy.downedTimer <= DOWNED_WARNING_FRAMES / 3;
+  const frame = falling || rising ? piles[0] : piles[1];
   const shake = stirring ? sin(worldFrame * 2.5) * 1 : 0;
   push();
   translate(enemy.pos.x + enemy.length / 2 + shake, enemy.pos.y + enemy.width);
@@ -93,8 +98,8 @@ function drawDownedSprite(enemy, piles) {
   pop();
 }
 
-// A downed enemy: a flat pile of bandages. In the last second it twitches and flashes so you can
-// see it is about to get up, which is your cue to finish it or get out.
+// A downed enemy: a heap of wraps. In the last second it twitches and flashes so you can
+// see it is about to get up, which is your cue to get the others down or get out.
 function drawDownedEnemy(enemy) {
   const art = ENEMY_ART[enemy.typeName];
   const piles = art && art.sprite && art.sprite.downed;
@@ -194,14 +199,17 @@ function drawEnemySegments(enemy) {
     const size = segment.size * 1.15; // the art is a little smaller than its cell
     push();
     translate(segment.x, segment.y);
-    rotate(Math.atan2(ahead.y - segment.y, ahead.x - segment.x));
+    const isTail = i === segments.length - 1;
+    rotate(Math.atan2(ahead.y - segment.y, ahead.x - segment.x) + (isTail ? PI : 0));
     if (segment.hurtTimer > 0) {
       tint(255, 110, 110);
     } else {
       const [r, g, b] = getElementColor(enemy.statuses.getTintElement()) || [255, 255, 255];
       tint(r, g, b);
     }
-    image(enemySheets[frame.sheet], -size / 2, -size / 2, size, size, frame.x, frame.y, frame.w, frame.h);
+    const wide = isTail ? size * 2 : size; // the tail art is longer than it is tall
+    const tall = isTail ? wide * frame.h / frame.w : size;
+    image(enemySheets[frame.sheet], -wide / 2, -tall / 2, wide, tall, frame.x, frame.y, frame.w, frame.h);
     pop();
   }
 }
@@ -345,7 +353,8 @@ function drawShotSprite(p, sprite) {
   translate(p.pos.x + p.length / 2, p.pos.y + p.width / 2);
   rotate(turn);
   noTint();
-  image(enemySheets[frame.sheet], -w / 2, -h / 2, w, h, frame.x, frame.y, w, h);
+  const k = sprite.scale || 1;
+  image(enemySheets[frame.sheet], -w * k / 2, -h * k / 2, w * k, h * k, frame.x, frame.y, w, h);
   pop();
 }
 
@@ -395,29 +404,14 @@ function drawLightningStrike(p) {
   pop();
 }
 
-// A round orb of light in square art pixels. Cold on the way in, gold once sent back, purple if cursed.
+// Duplicannon's orbs keep their own color both ways, since that is what the player has to read.
 function drawMirrorOrb(p) {
-  const px = p.length / 6;
+  const frames = ENEMY_ART.Duplicannon.orbs[p.kind];
+  const frame = frames[Math.floor(p.age / 8) % frames.length];
   const c = p.getCenter();
-  let rim = [90, 150, 230];
-  let core = [200, 235, 255];
-  if (p.kind === "cursed") {
-    rim = [120, 40, 160];
-    core = [255, 90, 140]; // purple and pink whichever way it flies: never one to swing at
-  } else if (p.reflected) {
-    rim = [255, 190, 60];
-    core = [255, 245, 170];
-  }
-  const pulse = Math.floor(p.age / 8) % 2;
-  noStroke();
-  fill(rim[0], rim[1], rim[2]);
-  rect(c.x - 2 * px, c.y - 3 * px, 4 * px, 6 * px);
-  rect(c.x - 3 * px, c.y - 2 * px, 6 * px, 4 * px);
-  fill(core[0], core[1], core[2]);
-  rect(c.x - px, c.y - 2 * px, 2 * px, 4 * px);
-  rect(c.x - 2 * px, c.y - px, 4 * px, 2 * px);
-  fill(255);
-  rect(c.x - px, c.y - px - pulse * px, px, px);
+  noTint();
+  image(enemySheets[frame.sheet], c.x - frame.w / 2, c.y - frame.h / 2, frame.w, frame.h,
+    frame.x, frame.y, frame.w, frame.h);
 }
 
 // True for enemy attacks that lie flat on the floor (a stomp, a ground ring, a lightning strike).
@@ -431,7 +425,7 @@ function drawEnemyProjectile(p) {
   if (p.isStomp) {
     return; // the landing is shown by the dust the run adds
   }
-  if (p.reflected) {
+  if (p.reflected && !p.reflectable) {
     drawProjectile(p);
     return;
   }
