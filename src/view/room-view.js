@@ -9,6 +9,8 @@ async function loadTileImages() {
   tileImages.walls = await loadImageFile("assets/tiles/dungeon/DungeonWalls.png");
   tileImages.pit = await loadImageFile("assets/tiles/dungeon/DungeonPit.png");
   tileImages.door = await loadImageFile("assets/tiles/dungeon/DungeonDoor.png");
+  tileImages.water = await loadImageFile("assets/tiles/Water.png"); // 4 frames of 16x16
+  tileImages.waterfall = await loadImageFile("assets/tiles/Waterfall.png"); // the same
   tileImages.tallWalls = await loadImageFile("assets/tiles/dungeon/DungeonGiantWalls.png");
   tileImages.tallDoors = await loadImageFile("assets/tiles/dungeon/DungeonGiantDoor.png");
 
@@ -55,8 +57,10 @@ function drawTile(g, room, col, row) {
   } else if (type === TILE.BARREL || type === TILE.KEG) {
     drawFloorTile(g, room, art, col, row);
     drawBarrelTile(g, dx, dy, type);
+  } else if (type === TILE.BRAMBLE || type === TILE.WATER || type === TILE.ICE_BRIDGE) {
+    drawElementTile(g, room, art, col, row, type);
   } else if (type === TILE.PIT) {
-    g.image(art.pit, dx, dy, ts, ts, getPitVariant(room, col, row) * ts, 0, ts, ts);
+    g.image(art.pit, dx, dy, ts, ts, getPitVariant(room, col, row, art.pitLeftLips) * ts, 0, ts, ts);
   } else {
     const piece = getDoorPiece(room, col, row);
     if (piece) {
@@ -68,6 +72,37 @@ function drawTile(g, room, col, row) {
       g.rect(dx, dy, ts, ts);
     }
   }
+}
+
+// Placeholder pictures for the element tiles, until they have art.
+function drawElementTile(g, room, art, col, row, type) {
+  const ts = room.tileSize;
+  const x = col * ts;
+  const y = row * ts;
+  g.noStroke();
+  if (type === TILE.BRAMBLE) {
+    drawFloorTile(g, room, art, col, row);
+    g.fill(40, 100, 45);
+    g.rect(x + 1, y + 3, 14, 11);
+    g.rect(x + 3, y + 1, 10, 14);
+    g.fill(130, 180, 70);
+    g.rect(x + 4, y + 4, 2, 2);
+    g.rect(x + 10, y + 6, 2, 2);
+    g.rect(x + 6, y + 11, 2, 2);
+    return;
+  }
+  if (type === TILE.WATER) {
+    g.push();
+    g.noTint(); // water is the same color in every dungeon
+    g.image(art.water, x, y, ts, ts, 0, 0, ts, ts);
+    g.pop();
+    return;
+  }
+  g.fill(180, 225, 240);
+  g.rect(x, y, ts, ts);
+  g.fill(255, 255, 255);
+  g.rect(x + 2, y + 4, 5, 1);
+  g.rect(x + 8, y + 11, 5, 1);
 }
 
 // A floor tile. Cave floors come in 5 kinds, picked by getCaveFloorVariant.
@@ -269,7 +304,48 @@ function drawRoom(room, graphic) {
   if (border) {
     image(border, room.x - wallPadding(room), room.y - wallPadding(room));
   }
+  drawWater(room);
+  drawWaterfalls(room);
   drawWallSpikes(room);
+}
+
+const WATER_FRAMES = 4;
+const WATER_FRAME_TIME = 12; // game frames each
+const WATERFALL_FRAME_TIME = 7;
+
+// The source x of the frame to show now.
+function waterFrameX(room, frameTime) {
+  return (Math.floor(frameCount / frameTime) % WATER_FRAMES) * room.tileSize;
+}
+
+// Animated water, over the room's picture. A tile with a block just south of it keeps its still
+// frame, so the block still stands in front.
+function drawWater(room) {
+  if (room.isOverworld || room.isHouse) {
+    return;
+  }
+  const { art } = roomArt(room);
+  const ts = room.tileSize;
+  const sx = waterFrameX(room, WATER_FRAME_TIME);
+  for (let row = 0; row < room.tileGrid.length; row++) {
+    for (let col = 0; col < room.tileGrid[row].length; col++) {
+      if (room.getTile(col, row) === TILE.WATER && !BLOCK_HEIGHTS[room.tileGrid[row + 1]?.[col]]) {
+        image(art.water, room.x + col * ts, room.y + row * ts, ts, ts, sx, 0, ts, ts);
+      }
+    }
+  }
+}
+
+// A 2-tile wall gets the frame twice, one above the other.
+function drawWaterfalls(room) {
+  const { art } = roomArt(room);
+  const ts = room.tileSize;
+  const sx = waterFrameX(room, WATERFALL_FRAME_TIME);
+  for (const { col } of room.waterfalls) {
+    for (let y = room.y - wallPadding(room); y <= room.y; y += ts) {
+      image(art.waterfall, room.x + col * ts, y, ts, ts, sx, 0, ts, ts);
+    }
+  }
 }
 
 // Three points per spiked wall tile, standing on its inner face and pointing into the room.

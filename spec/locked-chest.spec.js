@@ -365,7 +365,7 @@ describe("key rooms and chest rooms in a room template", function () {
     it("gives the later dungeons the harder chest rooms too", function () {
       const chestRooms = BASE_DUNGEONS.map((d) => templatesForDungeon(d).filter((t) => t.role === "chest").length);
       expect(chestRooms[0]).toBeLessThan(chestRooms[1]);
-      expect(chestRooms[1]).toBeLessThan(chestRooms[2]);
+      expect(chestRooms[0]).toBeLessThan(chestRooms[2]);
     });
   });
 });

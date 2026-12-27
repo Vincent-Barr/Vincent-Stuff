@@ -27,7 +27,7 @@ const EDITOR_ENEMY_LABELS = Object.freeze({
 // The groups the editor palette is split into. A category lists its tool characters, or takes
 // every enemy in the palette.
 const EDITOR_PALETTE_CATEGORIES = Object.freeze([
-  Object.freeze({ id: "terrain", label: "Terrain", chars: Object.freeze(["#", ".", "o", "x", "%"]) }),
+  Object.freeze({ id: "terrain", label: "Terrain", chars: Object.freeze(["#", ".", "o", "x", "%", "t", "~"]) }),
   Object.freeze({ id: "markers", label: "Markers", chars: Object.freeze(["+", "=", ">", "@"]) }),
   Object.freeze({ id: "objects", label: "Objects", chars: Object.freeze([
     "C", "*", "k", "$", "b", "q", "^", "w", "!", "F", "W", "N", "j", "y", "z"
@@ -45,6 +45,8 @@ const EDITOR_PALETTE = Object.freeze([
   { char: "o", label: "Pit" },
   { char: "x", label: "Short block" },
   { char: "%", label: "Tall block" },
+  { char: "t", label: "Bramble" },
+  { char: "~", label: "Water" },
   { char: DOOR_CHAR, label: "Door" },
   { char: OVERWORLD_EXIT_CHAR, label: "Overworld exit", roles: ["start"] },
   { char: ONWARD_DOOR_CHAR, label: "Next area", roles: ["boss"] },

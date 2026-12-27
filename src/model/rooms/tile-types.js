@@ -15,6 +15,9 @@ const TILE = Object.freeze({
   OVERWORLD_EXIT: 9, // a start room's way out to the overworld: always open
   BARREL: 10, // breaks when hit, and sometimes drops gold (dungeon-hazards.js)
   KEG: 11, // a powder keg: blows up when hit, hurting everything near it
+  BRAMBLE: 12, // a thorny thicket: solid until Fire burns it away
+  WATER: 13, // too deep to walk in (falls like a pit) until Ice freezes it
+  ICE_BRIDGE: 14, // frozen water, walked on like floor
   TALL_BLOCK: 20 // like INTERIOR_WALL (the short block), but twice as high
 });
 
@@ -32,6 +35,9 @@ const BLOCK_HEIGHTS = Object.freeze({ [TILE.INTERIOR_WALL]: 8, [TILE.TALL_BLOCK]
 const CLIMB_SLACK = 2;
 
 const TILE_PROPERTIES = Object.freeze({
+  [TILE.BRAMBLE]: { solid: true, partOfWall: false },
+  [TILE.WATER]: { solid: false, partOfWall: false, hazard: true },
+  [TILE.ICE_BRIDGE]: { solid: false, partOfWall: false },
   [TILE.TALL_BLOCK]: { solid: true, partOfWall: false, drillable: true },
   [TILE.FLOOR]: { solid: false, partOfWall: false },
   [TILE.WALL]: { solid: true, partOfWall: true },

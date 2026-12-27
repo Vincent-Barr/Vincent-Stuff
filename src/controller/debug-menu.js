@@ -236,6 +236,20 @@ function debugEnterTestRoom(ctx, templateName, stage) {
   return "Entered " + templateName;
 }
 
+// Makes a fresh copy of a dungeon (by its place in DUNGEON_DEFINITIONS) and puts the player at its
+// start, as if they had just walked in. Each use rolls a new layout.
+function debugEnterDungeon(ctx, index) {
+  const run = ctx.run;
+  const dungeon = generateDungeonFor(index);
+  run.stage = dungeon.stage;
+  if (run.overworlds[dungeon.stage]) run.overworld = run.overworlds[dungeon.stage];
+  run.overworldReturn = null; // leaving comes out at the overworld's own spawn spot
+  run.dungeon = dungeon;
+  run.enterRoom(dungeon.start);
+  run.placePlayer(dungeon.start.getOverworldExitEntry() || dungeon.start.getPlayerSpawn());
+  return "Entered the " + dungeon.name;
+}
+
 // The categories and entries. Enemies, money and weapons come from their own tables (ENEMY_TYPES,
 // MONEY_TYPES, WEAPON_DEFS), so a new one shows up here by itself.
 function buildDebugCategories() {
@@ -407,10 +421,16 @@ function buildDebugCategories() {
     }
   ];
 
+  const dungeons = DUNGEON_DEFINITIONS.map((definition, index) => ({
+    label: definition.name,
+    run: (ctx) => debugEnterDungeon(ctx, index)
+  }));
+
   return [
     { name: "Enemies", entries: enemies },
     { name: "Money", entries: money },
     { name: "Items", entries: items },
-    { name: "Player & Room", entries: playerAndRoom }
+    { name: "Player & Room", entries: playerAndRoom },
+    { name: "Dungeon Test", entries: dungeons }
   ];
 }

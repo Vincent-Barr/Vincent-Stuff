@@ -219,6 +219,9 @@ function drawEditorTileIcon(char, x, y, size) {
     image(tileImages.ceiling, x, y, size, size);
   } else if (char === ".") {
     image(tileImages.floor, x, y, size, size);
+  } else if (char === "t" || char === "~") {
+    fill(...(char === "t" ? [40, 100, 45] : [40, 90, 170]));
+    rect(x, y, size, size);
   } else if (char === "x" || char === "%") {
     const block = BLOCK_ART[char === "x" ? TILE.INTERIOR_WALL : TILE.TALL_BLOCK];
     const w = size * block.w / block.h; // the whole block, its front too, inside the square

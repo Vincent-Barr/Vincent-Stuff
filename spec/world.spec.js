@@ -312,6 +312,20 @@ describe("room tiles", () => {
   });
 });
 
+describe("getPitVariant with left lips", () => {
+  it("picks by the tiles above and to the left", () => {
+    const room = new Room(0, 0, 80, 80);
+    room.tileGrid = Array.from({ length: 5 }, () => Array(5).fill(TILE.PIT));
+    expect(getPitVariant(room, 2, 2, true)).toBe(0);
+    room.setTile(2, 1, TILE.FLOOR);
+    expect(getPitVariant(room, 2, 2, true)).toBe(1);
+    room.setTile(1, 2, TILE.FLOOR);
+    expect(getPitVariant(room, 2, 2, true)).toBe(3);
+    room.setTile(2, 1, TILE.PIT);
+    expect(getPitVariant(room, 2, 2, true)).toBe(2);
+  });
+});
+
 describe("getPitVariant", () => {
   let room;
   beforeEach(() => {

@@ -274,6 +274,26 @@ const ROOM_TEMPLATES_ENEMY = [
     ]
   },
   {
+    name: "element-cache",
+    role: "normal",
+    // Two optional chests: one in a bramble thicket (Fire), one on an island (swim, or freeze a bridge).
+    rows: [
+      "###########++###########",
+      "#......................#",
+      "#......................#",
+      "#........J.....~~~~~~~.#",
+      "#..............~~~~~~~.#",
+      "+..ttt.........~~~~~~~.+",
+      "+..tCt.........~~~C~~~.+",
+      "#..ttt.........~~~~~~~.#",
+      "#..............~~~~~~~.#",
+      "#........J.....~~~~~~~.#",
+      "#......................#",
+      "#......................#",
+      "###########++###########"
+    ]
+  },
+  {
     name: "splash-pool",
     role: "normal",
     // Three Splash Jellies among pillars: an Ice hit freezes one, and sliding it into a pillar shatters it.

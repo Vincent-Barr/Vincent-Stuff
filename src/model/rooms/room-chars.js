@@ -14,6 +14,8 @@ const ROOM_CHARS = Object.freeze({
   "#": TILE.WALL,
   ".": TILE.FLOOR,
   o: TILE.PIT,
+  t: TILE.BRAMBLE,
+  "~": TILE.WATER,
   x: TILE.INTERIOR_WALL,
   "%": TILE.TALL_BLOCK,
   "+": TILE.WALL,

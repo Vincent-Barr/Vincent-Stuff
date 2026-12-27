@@ -6,6 +6,7 @@
 //
 // Legend
 //   #  wall            .  floor           o  pit        x  interior wall (an obstacle)
+//   t  bramble (Fire burns it)   ~  water (the player swims; Ice freezes it)
 //   +  a door (on the outer wall only, always 2 tiles side by side)
 //   =  the way out to the overworld (on the outer wall only, always 2 tiles side by side)
 //   b  barrel (breakable, sometimes drops gold)   q  explosive powder keg
@@ -82,6 +83,8 @@
 // the dungeon that a given seed builds (a saved game rebuilds its dungeon from its seed).
 const ROOM_TEMPLATES = [
   ...ROOM_TEMPLATES_START,
+  ...ROOM_TEMPLATES_WATER,
+  ...ROOM_TEMPLATES_FIRE,
   ...ROOM_TEMPLATES_ENEMY,
   ...ROOM_TEMPLATES_TERRAIN,
   ...ROOM_TEMPLATES_KEY_CHEST,

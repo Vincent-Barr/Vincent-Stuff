@@ -39,6 +39,16 @@ const EDITOR_ITEM_HELP = Object.freeze({
     what: "A drop. The player falls in and comes back at the door they came in by. An enemy knocked over one dies, but Bats fly across.",
     use: "Use pits for hazards and to steer fights. Leave a way round or across, so the floor stays in one piece."
   },
+  t: {
+    title: "Bramble",
+    what: "A solid thicket. A Fire attack burns away the whole connected patch.",
+    use: "Use to hide optional treasure. Not every mage has Fire, so keep the way onward clear."
+  },
+  "~": {
+    title: "Water",
+    what: "The player floats and swims slowly. An Ice attack freezes it solid.",
+    use: "Use to slow the player down, since they cannot jump from it. Enemies keep out."
+  },
   "%": {
     title: "Tall block",
     what: "A high block. The player can only just jump onto it; enemies cannot.",

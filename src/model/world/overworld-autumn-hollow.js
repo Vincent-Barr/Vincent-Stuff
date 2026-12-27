@@ -1,7 +1,7 @@
 // Last page for the other house NPCs who keep a copy of the Bestiary.
 const STORY_BOOK_OFFER = {
   id: "book",
-  text: "Care to look through the Bestiary?",
+  text: "You can look through the Bestiary here, too.",
   choices: [
     { label: "Show me.", action: "bestiary" },
     { label: "Not now.", action: "end" }
@@ -118,11 +118,11 @@ const OVERWORLD_AUTUMN_HOLLOW = {
     { name: "Mentor", col: 47, row: 47,
       dialogue: {
         first: [
-          "You are still standing. Good. The road ahead gives no second chances.",
-          "In the crypt you will see what Aldric has been doing with the dead. Do not let it shake you. Let me teach you what the fighting has not."
+          "Good job on making it through the first dungeon!",
+          "Next, you have a choice between three dungeons."
         ],
         repeat: [
-          "Back again. Show me what the cellars taught you."
+          "Back again!"
         ]
       },
       skillStation: true },
@@ -130,8 +130,8 @@ const OVERWORLD_AUTUMN_HOLLOW = {
     { name: "Tinkerer", col: 47, row: 43,
       dialogue: {
         first: [
-          "Ah, you must be the one with the dented wand. Let me see it.",
-          "Thrills and a good tool: that is all a tinkerer needs. Hand over whatever you carry."
+          "Let me see your gear and weapons, and I'll upgrade them if needed.",
+          "As long as you have enough Thrills."
         ],
         repeat: [
           "Got something that needs tinkering?"
@@ -140,21 +140,18 @@ const OVERWORLD_AUTUMN_HOLLOW = {
       gearStation: true },
     { name: "Harvester", wander: true, col: 18, row: 60,
       dialogue: [
-        "Back from the cellars? You do not look worse for wear.",
-        "The crypt below the chapel is colder and deeper than the cellars. Mind the pits.",
-        "The skeletons down there wear our grandparents' rings. Try not to look at their hands."
+        "Well, what do you know, the foliage here isn't growing that well either!",
+        "I sure do wish someone would hurry up and find Annette already."
       ] },
     { name: "Herbalist", col: 50, row: 44,
       dialogue: [
-        "Leaves turn early here. They say the crypt below the hill is why.",
-        "Aldric came to me for herbs near the end. Nightshade and grave moss. I did not ask what for. I wish I had.",
-        "Go and see the Healer down the path. She knew Maren best."
+        "The leaves here are brown and brittle, as if the autumn has lingered too long.",
+        "Or maybe it's just because it's autumn."
       ] },
     { name: "Pilgrim", wander: true, col: 62, row: 30,
       dialogue: [
-        "I walked all the way from the meadow to see that crypt.",
-        "People say Aldric can bring back the dead. I lost my wife two winters ago.",
-        "I know. Whatever is down there is not her. Bring a steady hand: turrets and bouncers wait below."
+        "I tried to go down there, but a Bouncer stabbed me and it really hurt.",
+        "Bouncers are the big purple knights that can't be knocked back. Try using ranged weapons against them.",
       ] }
   ],
   houses: [
@@ -177,39 +174,30 @@ const OVERWORLD_AUTUMN_HOLLOW = {
         { name: "Healer", col: 8, row: 4,
           dialogue: {
             first: [
-              "You made it out of the cellars in one piece. Rest as long as you like.",
+              "I'm not actually a healer, but I do know how to juggle upside-down.",
               {
-                id: "maren",
-                text: "So you are going after Aldric. Did the Mage tell you about Maren?",
+                id: "enemy",
+                text: "There are some enemies you should be aware of.",
                 choices: [
-                  { label: "He said she died.", goto: "died" },
-                  { label: "Who was she?", goto: "who" }
+                  { label: "Splash Jelly", goto: "splashjelly" },
+                  { label: "Spark Bark", goto: "sparkbark" }
                 ]
               },
               {
-                id: "who",
-                text: "Aldric's little sister. She laughed at everything, even at the end. I nursed her through the fever."
+                id: "juggle",
+                text: "But I'm not going to. Ha ha."
               },
               {
-                id: "died",
-                text: "I tried everything I knew. Aldric never forgave me, or himself. He said magic that cannot save one girl is not worth having."
+                id: "splashjelly",
+                text: "Splash Jellies hop around like a regular Jelly would, but, being made of water, they can be frozen solid if you hit them with ice."
               },
               {
-                id: "last",
-                text: "If he is still in there somewhere, tell him Maren was not afraid. She told me so.",
-                choices: [
-                  { label: "I will tell him.", action: "end" },
-                  { label: "He might be too far gone.", goto: "gone" }
-                ]
-              },
-              {
-                id: "gone",
-                text: "Maybe. Then end it quickly. That is the kindest thing left. The kettle is always warm here."
+                id: "sparkbark",
+                text: "Spark Barks are stationary tree turrets that fire plasma bolts in eight directions. Being trees, fire should do some decent damage."
               }
             ],
             repeat: [
-              "The kettle is always warm. Rest, then go.",
-              "And remember: Maren was not afraid."
+              "Still not much going on here."
             ]
           } }
       ]
@@ -233,12 +221,10 @@ const OVERWORLD_AUTUMN_HOLLOW = {
         { name: "Smith", col: 7, row: 4,
           dialogue: {
             first: [
-              "Metal rings differently in the crypt. The air down there is damp.",
-              "I forged the vault door for Aldric. Best iron I ever worked. He paid in gold that was still warm. I should have asked why.",
-              "Whatever is on the rack today, you can have for the right gold."
+              "I don't actually know anything about metal. Smith is just my last name."
             ],
             repeat: [
-              "Rack is how you left it. Have a look."
+              "I still haven't learned anything about metal."
             ]
           },
           shop: {
@@ -258,8 +244,7 @@ const OVERWORLD_AUTUMN_HOLLOW = {
         { name: "Apprentice", col: 12, row: 7,
           dialogue: {
             first: [
-              "I only sweep. The smith says I will pick up the hammer when my arms are stronger.",
-              "He hardly sleeps since the glow got bright. He just stands at the window and stares at the peak.",
+              "Sweep, sweep, sweep.",
               STORY_BOOK_OFFER
             ],
             repeat: [

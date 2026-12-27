@@ -40,8 +40,8 @@ describe("DebugMenu", function () {
     expect(menu.open).toBe(false);
   });
 
-  it("has an Enemies, Money, Items and Player & Room category, none of them empty", function () {
-    expect(menu.categories.map((c) => c.name)).toEqual(["Enemies", "Money", "Items", "Player & Room"]);
+  it("has an Enemies, Money, Items, Player & Room and Dungeon Test category, none of them empty", function () {
+    expect(menu.categories.map((c) => c.name)).toEqual(["Enemies", "Money", "Items", "Player & Room", "Dungeon Test"]);
     for (const category of menu.categories) {
       expect(category.entries.length).toBeGreaterThan(0);
     }
@@ -311,5 +311,19 @@ describe("debug menu test rooms", function () {
     entryNamed(menu, "Player & Room", "Test room: tomb-crossfire").run({ run, dialogue: new DialogueBox() });
     expect(run.entered.healthScale).toBe(DUNGEON_DEFINITIONS[2].healthScale);
     expect(run.entered.tileTint).toEqual(DUNGEON_DEFINITIONS[2].tileTint);
+  });
+
+  it("enters any dungeon from the Dungeon Test category", () => {
+    const run = {
+      overworlds: [],
+      enterRoom(room) { this.room = room; },
+      placePlayer() {}
+    };
+    const entries = new DebugMenu().categories.find((c) => c.name === "Dungeon Test").entries;
+    expect(entries.map(debugEntryLabel)).toEqual(DUNGEON_DEFINITIONS.map((d) => d.name));
+    for (const entry of entries) {
+      expect(entry.run({ run })).toBe("Entered the " + run.dungeon.name);
+      expect(run.room).toBe(run.dungeon.start);
+    }
   });
 });

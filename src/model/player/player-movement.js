@@ -2,6 +2,8 @@
 // Part of the Player class: player.js holds the constructor and update(), and loads first. These methods
 // are added to Player by addPlayerMethods(), so they are used exactly as if they were written in the class.
 
+const SWIM_SPEED_FACTOR = 0.6;
+
 class PlayerMovementMethods {
   // The unit vector of the way the player faces.
   facingVector() {
@@ -52,7 +54,7 @@ class PlayerMovementMethods {
   // in the middle of a sword swing.
   canJump() {
     return !this.isStunned() && !this.isHurt() && !this.isDead() && !this.isFalling() && !this.isKnockedBack()
-      && !this.isSlashing() && !this.isAirborne() && !this.isDrilling();
+      && !this.isSlashing() && !this.isAirborne() && !this.isDrilling() && !this.swimming;
   }
 
   // Starts a jump. Returns false when the player cannot jump right now.
@@ -96,6 +98,7 @@ class PlayerMovementMethods {
   respawnAt(x, y) {
     this.pos.set(x - this.length / 2, y - this.width / 2);
     this.fallFrames = 0;
+    this.swimming = false;
     this.z = 0;
     this.vz = 0;
     this.airFrames = 0;
@@ -107,6 +110,10 @@ class PlayerMovementMethods {
   // Whoever ends up with their middle over a pit falls in, however they got there. Not while
   // jumping: the player falls if they come down on one.
   fallIntoPit(room) {
+    this.updateSwimming(room);
+    if (this.swimming) {
+      return;
+    }
     if (!room || typeof room.isPitAt !== "function" || this.isDead() || this.isFalling()
         || this.isAirborne() || this.isDrilling()) {
       return;
@@ -115,6 +122,14 @@ class PlayerMovementMethods {
     if (room.isPitAt(center.x, center.y)) {
       this.startFall();
     }
+  }
+
+  // In the water the player floats instead of falling. Not while jumping or underground.
+  updateSwimming(room) {
+    const center = this.getCenter();
+    this.swimming = Boolean(room && typeof room.isWaterAt === "function") && !this.isFalling()
+      && !this.isAirborne() && !this.isDrilling() && room.isWaterAt(center.x, center.y);
+    this.swimFrames = this.swimming ? this.swimFrames + 1 : 0;
   }
 
   // strafe keeps the player facing the same way while walking.
@@ -134,7 +149,7 @@ class PlayerMovementMethods {
       this.faceToward(dir); // keep the shot or swing direction while the arm is up
     }
     this.walkFrames++;
-    const step = dir.copy().setMag(this.speed * this.getSkillSpeedFactor());
+    const step = dir.copy().setMag(this.speed * this.getSkillSpeedFactor() * (this.swimming ? SWIM_SPEED_FACTOR : 1));
     const startX = this.pos.x;
     const startY = this.pos.y;
     moveWithCollision(this, step.x, step.y, room);

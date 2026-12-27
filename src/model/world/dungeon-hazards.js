@@ -108,6 +108,42 @@ function breakTilesIn(run, b) {
   }
 }
 
+// What an elemental attack does to the tiles a box touches: Fire burns brambles (the whole
+// connected patch at once) and Ice freezes water. It goes by the weapon's element, not the class.
+function reactTilesIn(run, b, element) {
+  if (element !== "Fire" && element !== "Ice") {
+    return;
+  }
+  const room = run.room;
+  const ts = room.tileSize;
+  const lastCol = Math.floor((b.x + b.w - 1 - room.x) / ts);
+  const lastRow = Math.floor((b.y + b.h - 1 - room.y) / ts);
+  for (let row = Math.floor((b.y - room.y) / ts); row <= lastRow; row++) {
+    for (let col = Math.floor((b.x - room.x) / ts); col <= lastCol; col++) {
+      if (element === "Fire" && room.getTile(col, row) === TILE.BRAMBLE) {
+        burnBrambles(run, col, row);
+      } else if (element === "Ice" && room.getTile(col, row) === TILE.WATER) {
+        room.setTile(col, row, TILE.ICE_BRIDGE);
+      }
+    }
+  }
+}
+
+function burnBrambles(run, col, row) {
+  const room = run.room;
+  const waiting = [[col, row]];
+  while (waiting.length > 0) {
+    const [c, r] = waiting.pop();
+    if (room.getTile(c, r) !== TILE.BRAMBLE) {
+      continue;
+    }
+    room.setTile(c, r, TILE.FLOOR);
+    run.effects.add("poof", room.x + (c + 0.5) * room.tileSize, room.y + (r + 0.5) * room.tileSize);
+    waiting.push([c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]);
+  }
+  run.sounds.push("hit");
+}
+
 // Breaks one barrel or keg. A barrel can drop a little gold; a keg blows up.
 function breakTile(run, col, row, rng = Math.random) {
   const room = run.room;

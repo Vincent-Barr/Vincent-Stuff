@@ -23,6 +23,7 @@ const MUSIC_TRACKS = Object.freeze({
   "dungeon-cave": { name: "Dungeon cave", file: "assets/music/dungeon-cave.mp3" },
   "dungeon-key": { name: "Key room", file: "assets/music/dungeon-key.mp3" },
   "dungeon-chest": { name: "Chest room", file: "assets/music/dungeon-chest.mp3" },
+  "water-dungeon": { name: "Water Dungeon", file: "assets/music/waterdungeon.mp3" },
   boss: { name: "Boss", file: "assets/music/boss.mp3" },
   final: { name: "Final room", file: "assets/music/final.mp3" }
 });
@@ -62,6 +63,7 @@ const MUSIC_ASSIGNMENTS = Object.freeze({
   "overworld:autumn-hollow": "overworld-autumn-hollow",
   "overworld:ashen-peak": "overworld-ashen-peak",
   dungeon: "dungeon",
+  "dungeon:water-dungeon": "water-dungeon",
   "dungeon:cave": "dungeon-cave",
   "dungeon:key": "dungeon-key",
   "dungeon:chest": "dungeon-chest",

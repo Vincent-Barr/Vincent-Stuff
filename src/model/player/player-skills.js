@@ -112,6 +112,9 @@ class PlayerSkillsMethods {
     if (this.isDead() || this.isFalling() || this.isKnockedBack()) {
       return false;
     }
+    if (this.swimming && id === "drill") {
+      return false; // there is no ground to dig into
+    }
     const def = SKILL_DEFS[id];
     if (this.isSlashing() && !def.interruptsSwing) {
       return false; // only the dash breaks off a swing

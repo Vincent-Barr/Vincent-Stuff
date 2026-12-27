@@ -48,6 +48,8 @@ class Player {
     this.knockback = new p5.Vector(0, 0); // pixels per frame, shrinks as the shove fades
     this.knockbackTimer = 0; // frames of shove left
     this.fallFrames = 0; // frames spent falling into a pit, 0 when not falling
+    this.swimming = false; // floating in water
+    this.swimFrames = 0;
     this.z = 0; // pixels above the ground while jumping (see height.js)
     this.vz = 0; // upward speed of the jump, in pixels per frame
     this.airFrames = 0; // frames since the jump began, for the jumping animation

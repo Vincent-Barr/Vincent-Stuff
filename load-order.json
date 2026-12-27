@@ -119,6 +119,8 @@
     "src/model/rooms/room-template-validation.js",
     "src/model/rooms/template-room.js",
     "src/model/rooms/templates/start-rooms.js",
+    "src/model/rooms/templates/water-rooms.js",
+    "src/model/rooms/templates/fire-rooms.js",
     "src/model/rooms/templates/enemy-rooms.js",
     "src/model/rooms/templates/terrain-rooms.js",
     "src/model/rooms/templates/key-chest-rooms.js",

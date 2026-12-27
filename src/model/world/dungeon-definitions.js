@@ -33,29 +33,68 @@
 //                CAVE_ENEMY_LETTERS can be used
 // validateDungeonDefinitions() checks all of this, and the specs run it.
 
-// Each dungeon's rooms are the previous dungeon's plus a few harder ones, so they are built up in
-// layers instead of being listed three times. The layers hold no boss rooms: every dungeon lists its
-// own boss rooms next to its bossPool, so the boss room it ends in is always one of that pool's.
+// A room belongs to one dungeon only. Plant, Plasma, Mind and Ice have no rooms of their own yet,
+// so for now they borrow (see BORROWED_* below).
+// Brick Dungeon
 const STAGE_1_ROOMS = Object.freeze([
-      "start-hall", "start-cross", "open-field", "pillars", "pit-moat", "split", "zombie-den",
-      "bat-cave", "skeleton-hall", "bouncer-court", "pit-bridge", "pit-checker", "pit-ring",
-      "island-hop", "zigzag", "alcoves", "cross-blocks", "choke-point", "ruins", "corridor-wide",
-      "corridor-tall", "dead-end-west", "dead-end-east", "dead-end-north", "dead-end-south",
-  "key-hall", "key-pillars", "key-pit-ledge", "chest-vault", "splash-pool", "big-jelly-bounce"
+  "start-hall", "start-cross", "open-field", "pillars", "pit-moat", "split",
+  "zombie-den", "bat-cave", "skeleton-hall", "bouncer-court", "pit-bridge", "pit-checker",
+  "pit-ring", "island-hop", "zigzag", "alcoves", "cross-blocks", "choke-point",
+  "ruins", "corridor-wide", "corridor-tall", "dead-end-west", "dead-end-east", "dead-end-north",
+  "dead-end-south", "key-hall", "key-pillars", "key-pit-ledge", "chest-vault", "splash-pool",
+  "big-jelly-bounce", "element-cache", "secret-berry-nook", "secret-berry-vault", "secret-berry-cache", "secret-berry-den",
+  "fountain-heart", "fountain-fury", "fountain-swift"
 ]);
-const STAGE_2_ROOMS = Object.freeze([
-  ...STAGE_1_ROOMS, "gauntlet", "turret-room", "shield-patrol", "wizard-gang", "bouncer-hall",
-  "spark-grove", "knight-and-bark", "pit-lanes", "chest-pillars", "hypno-hall", "hypno-cellar", "wizard-fort",
-  "chest-chamber", "splash-zone", "crypt-wake", "bandage-pits"
+// Water Dungeon
+const WATER_ROOMS = Object.freeze([
+  "gauntlet", "turret-room", "shield-patrol", "wizard-gang", "bouncer-hall", "spark-grove",
+  "knight-and-bark", "pit-lanes", "chest-pillars", "hypno-hall", "hypno-cellar", "wizard-fort",
+  "chest-chamber", "splash-zone", "crypt-wake", "bandage-pits", "racket-court", "bomb-roost",
+  "dig-site", "dig-crew", "boss-demon", "boss-pits", "water-start-atrium", "water-key-fountain",
+  "water-key-island", "water-canals", "water-twin-pools", "water-cascade-hall", "water-moat-court", "water-chest-gallery", "water-ballrog-court",
+  "water-secret-nook", "water-fountain-heart", "water-fountain-fury", "water-fountain-swift"
 ]);
-const STAGE_3_ROOMS = Object.freeze([
-  ...STAGE_2_ROOMS, "metal-yard", "spark-crossfire", "bastion", "turret-gallery", "killing-floor", "shield-maze",
-  "chest-moat", "metal-peeper", "embalming-hall", "tomb-crossfire"
+// Fire Dungeon
+const FIRE_ROOMS = Object.freeze([
+  "metal-yard", "spark-crossfire", "bastion", "turret-gallery", "killing-floor", "shield-maze",
+  "chest-moat", "metal-peeper", "embalming-hall", "tomb-crossfire", "boss-court", "boss-brass-widow",
+  "mirror-hall", "fire-start-hall", "fire-key-forge", "fire-key-kiln", "fire-chest-forge", "fire-chest-kiln", "fire-secret-nook", "fire-fountain-heart",
+  "fire-fountain-fury", "fire-fountain-swift"
+]);
+
+// TEMPORARY: what the placeholder dungeons borrow until they have rooms of their own.
+// Plant and Plasma
+const BORROWED_LEVEL_2_ROOMS = Object.freeze([
+  "start-hall", "start-cross", "open-field", "pillars", "pit-moat", "split",
+  "zombie-den", "bat-cave", "skeleton-hall", "bouncer-court", "pit-bridge", "pit-checker",
+  "pit-ring", "island-hop", "zigzag", "alcoves", "cross-blocks", "choke-point",
+  "ruins", "corridor-wide", "corridor-tall", "dead-end-west", "dead-end-east", "dead-end-north",
+  "dead-end-south", "key-hall", "key-pillars", "key-pit-ledge", "chest-vault", "splash-pool",
+  "big-jelly-bounce", "element-cache", "gauntlet", "turret-room", "shield-patrol", "wizard-gang",
+  "bouncer-hall", "spark-grove", "knight-and-bark", "pit-lanes", "chest-pillars", "hypno-hall",
+  "hypno-cellar", "wizard-fort", "chest-chamber", "splash-zone", "crypt-wake", "bandage-pits",
+  "racket-court", "bomb-roost", "dig-site", "dig-crew", "boss-demon", "boss-pits",
+  "ballrog-den", "secret-berry-nook", "secret-berry-vault", "secret-berry-cache", "secret-berry-den", "fountain-heart",
+  "fountain-fury", "fountain-swift"
+]);
+// Mind and Ice
+const BORROWED_LEVEL_3_ROOMS = Object.freeze([
+  "start-hall", "start-cross", "open-field", "pillars", "pit-moat", "split",
+  "zombie-den", "bat-cave", "skeleton-hall", "bouncer-court", "pit-bridge", "pit-checker",
+  "pit-ring", "island-hop", "zigzag", "alcoves", "cross-blocks", "choke-point",
+  "ruins", "corridor-wide", "corridor-tall", "dead-end-west", "dead-end-east", "dead-end-north",
+  "dead-end-south", "key-hall", "key-pillars", "key-pit-ledge", "chest-vault", "splash-pool",
+  "big-jelly-bounce", "element-cache", "gauntlet", "turret-room", "shield-patrol", "wizard-gang",
+  "bouncer-hall", "spark-grove", "knight-and-bark", "pit-lanes", "chest-pillars", "hypno-hall",
+  "hypno-cellar", "wizard-fort", "chest-chamber", "splash-zone", "crypt-wake", "bandage-pits",
+  "racket-court", "bomb-roost", "dig-site", "dig-crew", "metal-yard", "spark-crossfire",
+  "bastion", "turret-gallery", "killing-floor", "shield-maze", "chest-moat", "metal-peeper",
+  "embalming-hall", "tomb-crossfire", "boss-demon", "boss-pits", "boss-court", "boss-brass-widow",
+  "mirror-hall", "secret-berry-nook", "secret-berry-vault", "secret-berry-cache", "secret-berry-den", "fountain-heart",
+  "fountain-fury", "fountain-swift"
 ]);
 
 const LEVEL_COUNT = 3;
-const FOUNTAIN_ROOMS = Object.freeze(["fountain-heart", "fountain-fury", "fountain-swift"]);
-const SECRET_ROOMS = Object.freeze(["secret-berry-nook", "secret-berry-vault", "secret-berry-cache", "secret-berry-den"]);
 
 // The first three keep the places they had when there were only three dungeons.
 const BASE_DUNGEONS = [
@@ -85,24 +124,23 @@ const BASE_DUNGEONS = [
     roomCount: 13,
     healthScale: 1.25,
     enemyDensity: 0.8,
-    theme: "crypt",
-    tileTint: [150, 175, 255],
+    theme: "palace",
+    tileTint: null, // it has art of its own (tilesets.js)
     lockedChests: ["red", "blue"],
-    caveChance: 0.2,
-    maxCaves: 1,
+    caveChance: 0, // caves are only in the first dungeon
+    maxCaves: 0,
     caveEnemies: "JBSZTPYH",
     bossPool: [
       { type: "DemonKnight", rooms: ["boss-demon", "boss-pits"] },
-      { type: "Ballrog", rooms: ["ballrog-den"] }
+      { type: "Ballrog", rooms: ["water-ballrog-court"] }
     ],
-    rooms: [...STAGE_2_ROOMS, "racket-court", "bomb-roost", "dig-site", "dig-crew",
-      "boss-demon", "boss-pits", "ballrog-den"], // Enemies: adds Bomb Bat, Rackette, SWMG Members, Mummies, turrets
+    rooms: WATER_ROOMS, // Enemies: adds Bomb Bat, Rackette, SWMG Members, Mummies, turrets
   },
   {
     name: "Fire Dungeon",
     level: 2,
     bossPool: [
-      { type: "DemonKnight", rooms: ["boss-demon", "boss-pits", "boss-court"] },
+      { type: "DemonKnight", rooms: ["boss-court"] },
       { type: "BrassWidow", rooms: ["boss-brass-widow"] },
       { type: "MirrorSprite", rooms: ["mirror-hall"] }
     ],
@@ -112,10 +150,10 @@ const BASE_DUNGEONS = [
     theme: "ember",
     tileTint: [255, 150, 130],
     lockedChests: ["red", "blue", "green"],
-    caveChance: 0.25,
-    maxCaves: 1,
+    caveChance: 0, // caves are only in the first dungeon
+    maxCaves: 0,
     caveEnemies: "JBSZTPYE",
-    rooms: [...STAGE_3_ROOMS, "boss-demon", "boss-pits", "boss-court", "boss-brass-widow", "mirror-hall"], // Enemies: every room, including the turret and killing rooms
+    rooms: FIRE_ROOMS, // Enemies: every room, including the turret and killing rooms
   }
 ];
 
@@ -123,10 +161,16 @@ const BASE_DUNGEONS = [
 // already at their level, with a different look.
 const DUNGEON_DEFINITIONS = Object.freeze([
   ...BASE_DUNGEONS,
-  { ...BASE_DUNGEONS[1], name: "Plant Dungeon", theme: "mossy", tileTint: [160, 235, 140] },
-  { ...BASE_DUNGEONS[1], name: "Plasma Dungeon", tileTint: [210, 155, 255] },
-  { ...BASE_DUNGEONS[2], name: "Mind Dungeon", theme: "crypt", tileTint: [255, 165, 230] },
-  { ...BASE_DUNGEONS[2], name: "Ice Dungeon", theme: "crypt", tileTint: [195, 240, 255] }
+  { ...BASE_DUNGEONS[1], name: "Plant Dungeon", theme: "mossy", tileTint: [160, 235, 140],
+    rooms: BORROWED_LEVEL_2_ROOMS, bossPool: [{ type: "DemonKnight", rooms: ["boss-demon", "boss-pits"] }, { type: "Ballrog", rooms: ["ballrog-den"] }] },
+  { ...BASE_DUNGEONS[1], name: "Plasma Dungeon", theme: "crypt", tileTint: [210, 155, 255],
+    rooms: BORROWED_LEVEL_2_ROOMS, bossPool: [{ type: "DemonKnight", rooms: ["boss-demon", "boss-pits"] }, { type: "Ballrog", rooms: ["ballrog-den"] }] },
+  { ...BASE_DUNGEONS[2], name: "Mind Dungeon", theme: "crypt", tileTint: [255, 165, 230],
+    rooms: BORROWED_LEVEL_3_ROOMS, bossPool: [{ type: "DemonKnight", rooms: ["boss-demon", "boss-pits", "boss-court"] },
+    { type: "BrassWidow", rooms: ["boss-brass-widow"] }, { type: "MirrorSprite", rooms: ["mirror-hall"] }] },
+  { ...BASE_DUNGEONS[2], name: "Ice Dungeon", theme: "crypt", tileTint: [195, 240, 255],
+    rooms: BORROWED_LEVEL_3_ROOMS, bossPool: [{ type: "DemonKnight", rooms: ["boss-demon", "boss-pits", "boss-court"] },
+    { type: "BrassWidow", rooms: ["boss-brass-widow"] }, { type: "MirrorSprite", rooms: ["mirror-hall"] }] },
 ]);
 
 // The entrances of each level's overworld, left to right, by place in DUNGEON_DEFINITIONS:
@@ -139,8 +183,7 @@ function dungeonsForLevel(level) {
 
 // The room templates a dungeon is built from, in room-templates.js order.
 function templatesForDungeon(definition, templates = ROOM_TEMPLATES) {
-  return templates.filter((t) => definition.rooms.includes(t.name) || SECRET_ROOMS.includes(t.name)
-    || FOUNTAIN_ROOMS.includes(t.name));
+  return templates.filter((t) => definition.rooms.includes(t.name));
 }
 
 // Makes the dungeon at a place in DUNGEON_DEFINITIONS. options are the ones for

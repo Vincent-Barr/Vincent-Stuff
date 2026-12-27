@@ -30,6 +30,7 @@ class Room {
     this.area = null; // the area theme (area-themes.js), or null for an unlit room. It can still have traps from its template
     this.decals = [];
     this.torches = [];
+    this.waterfalls = []; // north wall tiles with water running down them
     this.traps = [];
     this.shrine = null;
 
@@ -247,7 +248,11 @@ class Room {
 
   // True when the pixel is over a pit.
   isPitAt(px, py) {
-    return this.tileAtPixel(px, py) === TILE.PIT;
+    return Boolean(TILE_PROPERTIES[this.tileAtPixel(px, py)].hazard);
+  }
+
+  isWaterAt(px, py) {
+    return this.tileAtPixel(px, py) === TILE.WATER;
   }
 
   // The pit tiles a box covers, as "col,row" strings. Empty when it covers none.
@@ -260,7 +265,7 @@ class Room {
     const found = [];
     for (let r = firstRow; r <= lastRow; r++) {
       for (let c = firstCol; c <= lastCol; c++) {
-        if (this.getTile(c, r) === TILE.PIT) {
+        if (TILE_PROPERTIES[this.getTile(c, r)].hazard) {
           found.push(c + "," + r);
         }
       }

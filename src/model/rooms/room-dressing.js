@@ -63,7 +63,9 @@ function entryTilesOf(room) {
 
 function isWalkableTile(room, col, row) {
   const properties = TILE_PROPERTIES[room.getTile(col, row)];
-  return !properties.solid && !properties.hazard;
+  const type = room.getTile(col, row);
+  // brambles and water can be opened with an element, so they do not count as cutting anything off
+  return type === TILE.BRAMBLE || type === TILE.WATER || (!properties.solid && !properties.hazard);
 }
 
 // True when every key tile can still be walked to from the first one.
@@ -126,6 +128,19 @@ function placeDecals(room, theme, rng) {
 }
 
 // Torches go on the north wall, where they can be seen, spread out along it.
+// Waterfalls go a quarter of the way in from each side of the outer north wall, clear of doors
+// and torches. They are only for looks.
+function placeWaterfalls(room, theme) {
+  room.waterfalls = [];
+  const spots = [Math.floor(room.cols / 4), room.cols - 1 - Math.floor(room.cols / 4)];
+  for (const col of spots) {
+    if (room.waterfalls.length < (theme.waterfalls || 0) && room.getTile(col, 0) === TILE.WALL
+        && (room.getTile(col, 1) === TILE.FLOOR || room.getTile(col, 1) === TILE.WATER) && tilesAway(col, 0, room.torches) >= 2) {
+      room.waterfalls.push({ col, row: 0 });
+    }
+  }
+}
+
 function placeTorches(room, theme, rng) {
   room.torches = [];
   const spots = [];
@@ -218,10 +233,12 @@ function dressDungeon(dungeon, themeName, rng) {
     room.area = theme;
     // Every other room is laid out by hand. Caves are generated, so they are filled at random.
     if (!room.isCave) {
+      placeWaterfalls(room, theme);
       continue;
     }
     placeDecals(room, theme, rng);
     placeTorches(room, theme, rng);
+
     const keyTiles = keyTilesOf(room);
     placeBarrels(room, theme, rng, keyTiles);
     if (room.traps.length === 0 && theme.trap && rng() < theme.trapChance) {

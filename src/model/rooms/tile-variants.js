@@ -37,10 +37,12 @@ function getWallVariant(room, col, row) {
 // Which pit sprite a pit tile needs, from whether there is pit above and below it. Pit art has
 // a lip on the top edge and on the bottom edge. Returns a column on DungeonPit.png:
 //   0 pit above and below (all void)   1 lip on top   2 lip on the bottom   3 lip on both
-function getPitVariant(room, col, row) {
+// Art with leftLips has its second lip on the left edge instead of the bottom:
+//   2 lip on the left   3 lips on the top and left
+function getPitVariant(room, col, row, leftLips = false) {
   const lipTop = room.getTile(col, row - 1) !== TILE.PIT;
-  const lipBottom = room.getTile(col, row + 1) !== TILE.PIT;
-  return (lipTop ? 1 : 0) + (lipBottom ? 2 : 0);
+  const second = leftLips ? room.getTile(col - 1, row) : room.getTile(col, row + 1);
+  return (lipTop ? 1 : 0) + (second !== TILE.PIT ? 2 : 0);
 }
 
 // Which piece of a door a door tile is: { side: "N", "S", "E" or "W", closed: true or false,

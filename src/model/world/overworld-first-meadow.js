@@ -17,12 +17,15 @@ const STORY_WANDERER_TOPICS = [
   },
   {
     id: "what",
-    text: "Whatever happened here, it was probably the work of Lord Hat. That guy really sucks.",
+    text: [
+      "Whatever happened here, it was probably the work of Lord Hat. That guy really sucks.",
+      "I can't really remember what he did, but it was definitely not good."
+    ],
     choices: STORY_BACK
   },
   {
     id: "advice",
-    text: "Monsters hit harder than they look, so keep moving. And talk to people. Everyone here knows a piece of it.",
+    text: "Jellies are these cute little gelatinous creatures that bounce around and bump into you. They're not very strong.",
     choices: STORY_BACK
   }
 ];
@@ -31,31 +34,22 @@ const STORY_MAGE_TOPICS = [
     id: "ask",
     text: "What would you like to know?",
     choices: [
-      { label: "Who is Aldric?", goto: "aldric" },
-      { label: "What are the dungeons?", goto: "seals" },
-      { label: "Why send me?", goto: "why" },
+      { label: "Who is Lord Hat?", goto: "lordhat" },
+      { label: "Why do people enjoy the dungeons?", goto: "why" },
       { label: "Goodbye", action: "end" }
     ]
   },
   {
-    id: "aldric",
+    id: "lordhat",
     text: [
-      "My last student. Fire came to him like breathing. When his sister Maren fell ill, he swore no spell would be beyond him.",
-      "She died anyway. He climbed the peak with every book I owned on death. The glow you see at night is him, still trying."
-    ],
-    choices: STORY_BACK
-  },
-  {
-    id: "seals",
-    text: [
-      "I sealed him in behind three wards: the cellars, the crypt and the vault. Every monster down there is one of his spells leaking through.",
-      "Break all three and you will reach him. Fire, ice or mind, a steady hand beats a strong spell."
+      "Lord Hat is this guy living in the dungeons, and he got that name because of his giant hat. Who would've guessed?",
+      "He is dangerous, I think. We haven't actually seen him in two years."
     ],
     choices: STORY_BACK
   },
   {
     id: "why",
-    text: "Because I am too old, and because I could not do it myself. He was like a son to me. You walked in asking. That is enough.",
+    text: "The dungeons are a hotspot for thrill-seekers, and serves as a source of monetary gain for whoever wants to go inside.",
     choices: STORY_BACK
   }
 ];
@@ -64,7 +58,6 @@ const STORY_ELDER_TOPICS = [
     id: "ask",
     text: "Ask, and I will answer what I can.",
     choices: [
-      { label: "Tell me about Thornvale", goto: "village" },
       { label: "Tell me about the dungeons", goto: "dungeons" },
       { label: "Any advice for the road?", goto: "advice" },
       { label: "May I see your Bestiary?", action: "bestiary" },
@@ -72,18 +65,13 @@ const STORY_ELDER_TOPICS = [
     ]
   },
   {
-    id: "village",
-    text: "Thornvale was a mage town once. Students came from three valleys to learn from the old Mage. Now it is three families and a trader.",
-    choices: STORY_BACK
-  },
-  {
     id: "dungeons",
-    text: "The cellars were dug for wine. The crypt holds our dead. The vault Aldric built himself, with the Smith's iron. Each is worse than the last.",
+    text: "The dungeons follow elemental themes, and the enemies inside also follow those themes.",
     choices: STORY_BACK
   },
   {
     id: "advice",
-    text: "Keep your distance from skeletons and watch for swift bats. And when you meet the boy, remember he was one of us.",
+    text: "Skulletons are these skull guys that fire projectiles at you while keeping their distance.",
     choices: STORY_BACK
   }
 ];

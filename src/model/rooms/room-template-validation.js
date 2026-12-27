@@ -332,6 +332,11 @@ function checkThinWalls(t, bad) {
   }
 }
 
+// Brambles and water can be opened with an element, so they do not cut the floor apart.
+function isReachableChar(ch) {
+  return ch === "t" || ch === "~" || isWalkableChar(ch);
+}
+
 // All the floor is connected.
 function checkFloorReachable(t, bad) {
   const cols = t.rows[0].length;
@@ -341,7 +346,7 @@ function checkFloorReachable(t, bad) {
   let first = null;
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
-      if (isWalkableChar(t.rows[r][c])) {
+      if (isReachableChar(t.rows[r][c])) {
         total++;
         first = first || { c, r };
       }
@@ -358,7 +363,7 @@ function checkFloorReachable(t, bad) {
         const nc = c + dc;
         const nr = r + dr;
         if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue;
-        if (!isWalkableChar(t.rows[nr][nc]) || seen.has(nr * cols + nc)) continue;
+        if (!isReachableChar(t.rows[nr][nc]) || seen.has(nr * cols + nc)) continue;
         seen.add(nr * cols + nc);
         stack.push({ c: nc, r: nr });
       }

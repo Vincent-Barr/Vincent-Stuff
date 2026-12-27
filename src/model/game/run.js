@@ -325,6 +325,7 @@ class Run {
       this.recordHit(target, dealt, true, sword.lifeSteal);
     }
     breakTilesIn(this, rect); // the sword smashes barrels too
+    reactTilesIn(this, rect, sword.element);
   }
 
   // The player walks into enemies with the sword held out: each one touched is hurt and shoved
@@ -511,6 +512,7 @@ class Run {
       const beforeBounds = p.getBounds();
       p.previousCenter = { x: beforeBounds.x + beforeBounds.w / 2, y: beforeBounds.y + beforeBounds.h / 2 };
       p.update(room);
+      reactTilesIn(this, p.getBounds(), p.element);
       for (const e of room.enemies) {
         const before = e.health;
         if (e.damageFromProjectile(p)) {

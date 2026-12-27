@@ -7,6 +7,9 @@
 const PLAYER_ART = Object.freeze({
   Tall: {
     sheet: "assets/player/16x32 Player.png",
+    waterShadow: "assets/player/16x32 Water Shadow.png",
+    // First floating row. From it: walking, walking with weapon, turning, hurt, knocked out.
+    floatRow: 15,
     // White layers for #23, tinted to the chosen colors and drawn over the body sheet. Each one
     // has exactly the same layout as the body sheet, so frame (col, row) lines up everywhere.
     layerSheets: {
@@ -46,6 +49,9 @@ const PLAYER_ART = Object.freeze({
   },
   Short: {
     sheet: "assets/player/16x16 Player.png",
+    waterShadow: "assets/player/16x16 Water Shadow.png",
+    // First floating row. From it: walking, walking with weapon, turning, hurt, knocked out.
+    floatRow: 14,
     layerSheets: {
       eyes: "assets/player/customization/16x16 Eyes.png",
       shirt: "assets/player/customization/16x16 Shirt.png",

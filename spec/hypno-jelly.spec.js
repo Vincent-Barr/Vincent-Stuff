@@ -142,13 +142,13 @@ describe("Hypno Jelly", () => {
     expect(enemySpriteFrame(jelly, sprite, 0)).toBe(frames[0]);
   });
 
-  it("has a room available in the second and third dungeons", () => {
+  it("has a room in the Water Dungeon alone", () => {
     const template = ROOM_TEMPLATES.find((room) => room.name === "hypno-hall");
     const room = new TemplateRoom(0, 0, parseRoomTemplate(template));
     room.spawnEnemies();
     expect(room.enemies.filter((enemy) => enemy.typeName === "HypnoJelly").length).toBe(2);
     expect(BASE_DUNGEONS.map((dungeon) => dungeon.rooms.includes("hypno-hall")))
-      .toEqual([false, true, true]);
+      .toEqual([false, true, false]);
   });
 });
 

@@ -90,7 +90,9 @@ describe("Room dressing", () => {
             }
           }
         }
-        for (const trap of room.traps) {
+        // traps drawn into a room by hand go where they were drawn
+        const drawn = (room.template?.traps || []).length > 0;
+        for (const trap of drawn ? [] : room.traps) {
           for (const t of trap.tiles) {
             expect(tilesAway(t.col, t.row, entries)).not.toBeLessThan(TRAP_CLEARANCE);
             expect(room.getTile(t.col, t.row)).toBe(TILE.FLOOR);

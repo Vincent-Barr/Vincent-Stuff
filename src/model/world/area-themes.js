@@ -10,6 +10,7 @@
 //   decals       the kinds of floor decoration the area has (drawn by dressing-view.js)
 //   decalChance  share of floor tiles that get one
 //   torches      most torches on a room's north wall
+//   waterfalls   most waterfalls on a room's north wall (optional)
 //   barrels      [fewest, most] barrels in a fighting room
 //   kegChance    share of the barrels that are powder kegs
 //   trap         "spikes", "fire" or null for an area without traps
@@ -37,6 +38,21 @@ const AREA_THEMES = Object.freeze({
     decalChance: 0.06,
     torches: 2,
     barrels: [1, 3],
+    kegChance: 0.35,
+    trap: "spikes",
+    trapChance: 0.55,
+    shrines: 2
+  }),
+  // a well-kept aquatic palace: bright, tidy, with waterfalls down the north wall
+  palace: Object.freeze({
+    darkness: 45,
+    shade: [6, 18, 40],
+    light: [190, 225, 255],
+    decals: ["puddle"],
+    decalChance: 0.02,
+    torches: 2,
+    waterfalls: 2,
+    barrels: [1, 2],
     kegChance: 0.35,
     trap: "spikes",
     trapChance: 0.55,

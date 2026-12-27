@@ -9,6 +9,10 @@ const STEP_TIME = 8; // game frames per walk frame
 const TURN_ROW = 8;
 const TURN_COLUMN = { down: 0, up: 1, right: 2, left: 3 };
 
+const FLOAT_STEP_TIME = 16; // game frames per floating frame
+const WATER_SHADOW_ALPHA = 90;
+const waterShadows = {}; // model name -> loaded image
+
 const playerSheets = {}; // model name -> loaded image
 // model name -> { pants, shirt, eyes }: white layers drawn over the body and tinted to the
 // player's chosen colors (#23).
@@ -37,6 +41,7 @@ function hasHeldAttack(weapon) {
 async function loadPlayerSheets() {
   for (const name of PLAYER_MODEL_NAMES) {
     playerSheets[name] = await loadImageFile(PLAYER_ART[name].sheet);
+    waterShadows[name] = await loadImageFile(PLAYER_ART[name].waterShadow);
     const paths = PLAYER_ART[name].layerSheets;
     appearanceLayers[name] = {};
     for (const layer of APPEARANCE_LAYER_ORDER) {
@@ -75,9 +80,36 @@ function getDeathFrame(player) {
   return { row: model.hurtRow, col: FACING_ROW[facing] };
 }
 
+// The floating frames. The rows follow model.floatRow in the order of the shadow sheet.
+function getFloatFrame(player) {
+  const floatRow = PLAYER_ART[player.modelName].floatRow;
+  const facing = FACING_ROW[player.facing];
+  if (player.isDead()) {
+    if (player.deathFrames >= DEATH_SPIN_FRAMES) {
+      return { row: floatRow + 10, col: 0 };
+    }
+    return { row: floatRow + 9, col: getDeathFrame(player).col };
+  }
+  if (player.isHurt()) {
+    return { row: floatRow + 9, col: facing };
+  }
+  const phase = player.getSlashPhase();
+  if (phase === "windup" || phase === "spin") {
+    return { row: floatRow + 8, col: TURN_COLUMN[player.facing] };
+  }
+  const armOut = phase !== null || player.isArmUp() || hasHeldAttack(getHeldAttackWeapon(player));
+  return {
+    row: floatRow + facing + (armOut ? WEAPON_ROW_OFFSET : 0),
+    col: Math.floor(player.swimFrames / FLOAT_STEP_TIME) % 2
+  };
+}
+
 // Which row and column of the player's sheet to draw.
 function getPlayerFrame(player) {
   const model = PLAYER_ART[player.modelName];
+  if (player.swimming) {
+    return getFloatFrame(player);
+  }
   if (player.isDead()) {
     return getDeathFrame(player);
   }
@@ -160,6 +192,12 @@ function drawPlayer(player) {
 
   if (depth === 0) {
     const caught = player.isStunned();
+    if (player.swimming) {
+      tint(0, 0, 0, WATER_SHADOW_ALPHA);
+      image(waterShadows[player.modelName], left, top, w, h,
+        f.col * sw, (f.row - model.floatRow) * sh, sw, sh);
+      noTint();
+    }
     drawPlayerSprite(player.modelName, player.appearance, f.col, f.row,
       left + (caught ? Math.round(Math.sin(player.stunFrames * .77)) : 0),
       top + (caught ? Math.round(Math.cos(player.stunFrames * .65)) : 0),
