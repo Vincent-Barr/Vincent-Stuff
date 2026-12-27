@@ -54,7 +54,7 @@ class PlayerMovementMethods {
   // in the middle of a sword swing.
   canJump() {
     return !this.isStunned() && !this.isHurt() && !this.isDead() && !this.isFalling() && !this.isKnockedBack()
-      && !this.isSlashing() && !this.isAirborne() && !this.isDrilling() && !this.swimming;
+      && !this.isSlashing() && !this.isAirborne() && !this.isDrilling();
   }
 
   // Starts a jump. Returns false when the player cannot jump right now.
@@ -63,6 +63,11 @@ class PlayerMovementMethods {
       return false;
     }
     this.vz = JUMP_VELOCITY * (this.hasGearUpgrade("springLegs") ? SPRING_LEGS_JUMP : 1);
+    if (this.swimming) {
+      this.swimming = false;
+      this.swimFrames = 0;
+      this.splash = this.getCenter(); // the run turns this into a splash effect
+    }
     return true;
   }
 
@@ -127,9 +132,13 @@ class PlayerMovementMethods {
   // In the water the player floats instead of falling. Not while jumping or underground.
   updateSwimming(room) {
     const center = this.getCenter();
+    const wasSwimming = this.swimming;
     this.swimming = Boolean(room && typeof room.isWaterAt === "function") && !this.isFalling()
       && !this.isAirborne() && !this.isDrilling() && room.isWaterAt(center.x, center.y);
     this.swimFrames = this.swimming ? this.swimFrames + 1 : 0;
+    if (this.swimming && !wasSwimming) {
+      this.splash = center; // dropped or walked in
+    }
   }
 
   // strafe keeps the player facing the same way while walking.

@@ -203,6 +203,7 @@ const DEBUG_ITEMS = Object.freeze([
 // New rooms to try out from the debug menu: the room's name in room-templates.js, and the dungeon
 // (0, 1 or 2) whose enemy health and tint it gets.
 const DEBUG_TEST_ROOMS = Object.freeze([
+  { name: "elevation-course", stage: 1 },
   { name: "crypt-wake", stage: 1 },
   { name: "bandage-pits", stage: 1 },
   { name: "embalming-hall", stage: 2 },

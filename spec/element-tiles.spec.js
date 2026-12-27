@@ -24,7 +24,14 @@ describe("element tiles", () => {
     player.fallIntoPit(room);
     expect(player.swimming).toBeTrue();
     expect(player.isFalling()).toBeFalse();
-    expect(player.canJump()).toBeFalse();
+    expect(player.splash).not.toBeNull();
+    player.splash = null;
+    expect(player.jump()).toBeTrue();
+    expect(player.swimming).toBeFalse();
+    expect(player.splash).not.toBeNull();
+    player.z = 0;
+    player.vz = 0;
+    player.fallIntoPit(room);
     room.setTile(Math.floor(player.getCenter().x / 16), Math.floor(player.getCenter().y / 16), TILE.ICE_BRIDGE);
     player.fallIntoPit(room);
     expect(player.swimming).toBeFalse();

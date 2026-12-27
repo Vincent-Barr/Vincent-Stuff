@@ -522,6 +522,10 @@ function drawEffects(effects) {
       drawBlast(effect.x, effect.y, t); // a keg going off (dressing-view.js)
       continue;
     }
+    if (effect.kind === "splash") {
+      drawSplash(effect.x, effect.y, t);
+      continue;
+    }
     for (let i = 0; i < 6; i++) {
       const dx = cos((i * TWO_PI) / 6);
       const dy = sin((i * TWO_PI) / 6);
@@ -539,6 +543,22 @@ function drawEffects(effects) {
     }
   }
   pop();
+}
+
+// A widening ring on the water with drops thrown up and falling back.
+function drawSplash(x, y, t) {
+  const alpha = 255 * (1 - t);
+  noFill();
+  stroke(235, 245, 255, alpha);
+  strokeWeight(1);
+  ellipse(x, y + 4, 10 + 22 * t, 5 + 10 * t);
+  noStroke();
+  fill(200, 230, 255, alpha);
+  for (let i = 0; i < 7; i++) {
+    const side = (i - 3) / 3; // from -1 on the left to 1 on the right
+    const rise = (18 - 6 * Math.abs(side)) * 4 * t * (1 - t);
+    circle(x + side * 16 * t, y + 4 - rise, 3);
+  }
 }
 
 // The damage of recent hits, floating up from where they landed (see game-feel.js).

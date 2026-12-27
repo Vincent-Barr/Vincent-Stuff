@@ -492,6 +492,10 @@ class Run {
       }
     }
     player.update(room);
+    if (player.splash) {
+      this.effects.add("splash", player.splash.x, player.splash.y);
+      player.splash = null;
+    }
     if (player.basketballProjectile !== null
       && !this.projectiles.includes(player.basketballProjectile)) {
       this.projectiles.push(player.basketballProjectile);
