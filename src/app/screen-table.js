@@ -8,11 +8,21 @@
 
 const SCREENS = {
   [GAME_STATES.TITLE]: {
-    draw: () => drawTitleScreen(titleMenu),
+    draw: () => {
+      drawTitleScreen(titleMenu);
+      drawRadio();
+    },
     key: (key, keyCode) => menuScreenKey(key, keyCode)
   },
+  [GAME_STATES.FILES]: {
+    draw: () => drawFileSelect(game, fileSummaries, eraseArmed),
+    key: (key) => fileSelectKey(key)
+  },
   [GAME_STATES.CREDITS]: {
-    draw: () => drawCreditsScreen(game.creditsScroll),
+    draw: () => {
+      drawCreditsScreen(game.creditsScroll);
+      drawRadio();
+    },
     key: (key, keyCode) => creditsKey(key, keyCode)
   },
   [GAME_STATES.EDITOR]: {

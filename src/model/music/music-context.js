@@ -63,10 +63,7 @@ function dungeonMusicContexts(run) {
 function musicContextsFor({ state, run = null, editorMusic = "editor", settingsFromPause = false }) {
   switch (state) {
     case GAME_STATES.EDITOR:
-      // Play Test runs a real room, so it gets that room's music
-      if (run !== null) {
-        return runMusicContexts(run);
-      }
+      // Play Test keeps the editor's music going, whatever room it is testing
       return editorMusic === "editor" ? ["editor"] : ["track:" + editorMusic];
     case GAME_STATES.PLAYING:
     case GAME_STATES.INVENTORY:
@@ -78,7 +75,12 @@ function musicContextsFor({ state, run = null, editorMusic = "editor", settingsF
       return ["dead", ...runMusicContexts(run)];
     case GAME_STATES.COMPLETE:
       return ["victory", ...runMusicContexts(run)];
-    default: // the title, credits and the screens before a run
+    case GAME_STATES.FILES:
+    case GAME_STATES.MODEL:
+    case GAME_STATES.MENU:
+    case GAME_STATES.CUSTOMIZE:
+      return ["file-select", "title"]; // one piece, so it carries on from screen to screen
+    default: // the title and credits
       return ["title"];
   }
 }

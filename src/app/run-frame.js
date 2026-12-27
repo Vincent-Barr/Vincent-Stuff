@@ -23,7 +23,7 @@ function readRunInput() {
 
 // Moves the run on one frame: the model, the sounds it made, the effects and the freeze frames.
 function stepRun({ inputBlocked, halted }) {
-  noteEnemies(run.room.enemies, bestiaryMet(), window.localStorage);
+  noteEnemies(run.room.enemies, bestiaryMet(), getFileStorage());
   const none = new p5.Vector(0, 0);
   const facing = run.player.facingVector();
   const idle = inputBlocked || halted;
@@ -68,8 +68,8 @@ function checkForVictory() {
     activeDialogue.close();
     debugMenu.close();
     if (game.completeRun()) {
-      deleteSave(getBrowserStorage()); // a won game cannot be continued
-      deleteCheckpoint(getBrowserStorage());
+      deleteSave(getFileStorage()); // a won game cannot be continued
+      deleteCheckpoint(getFileStorage());
       game.profile.resetAfterWin(); // the next game starts without these skills and levels
       saveBank(0);
       completionFrame = 0;
@@ -85,8 +85,8 @@ function checkForDeath() {
     activeDialogue.close();
     closeModals();
     if (game.playerDied()) {
-      usedCheckpoint = applyDeath(getBrowserStorage(), game.profile);
-      const save = usedCheckpoint ? loadSave(getBrowserStorage()) : null;
+      usedCheckpoint = applyDeath(getFileStorage(), game.profile);
+      const save = usedCheckpoint ? loadSave(getFileStorage()) : null;
       saveBank(save === null ? 0 : save.gold);
     }
   } else if (game.isPlaying() && run.bankedGold !== bankedGold) {

@@ -16,8 +16,14 @@ describe("music", function () {
 
   describe("which situation the game is in", function () {
     it("plays the title music on the title and the screens before a run", function () {
-      for (const state of [GAME_STATES.TITLE, GAME_STATES.CREDITS, GAME_STATES.MODEL, GAME_STATES.MENU, GAME_STATES.CUSTOMIZE]) {
+      for (const state of [GAME_STATES.TITLE, GAME_STATES.CREDITS]) {
         expect(contexts(state)).toEqual(["title"]);
+      }
+    });
+
+    it("plays one piece on the file select and the character creator", function () {
+      for (const state of [GAME_STATES.FILES, GAME_STATES.MODEL, GAME_STATES.MENU, GAME_STATES.CUSTOMIZE]) {
+        expect(contexts(state)).toEqual(["file-select", "title"]);
       }
     });
 
@@ -76,10 +82,12 @@ describe("music", function () {
       expect(contexts(GAME_STATES.SETTINGS, { run })).toEqual(["title"]);
     });
 
-    it("plays the editor's music in the editor, and the room's music in Play Test", function () {
+    it("plays the editor's music in the editor, and keeps it going in Play Test", function () {
       expect(contexts(GAME_STATES.EDITOR)).toEqual(["editor"]);
       expect(contexts(GAME_STATES.EDITOR, { editorMusic: "dungeon-cave" })).toEqual(["track:dungeon-cave"]);
-      expect(contexts(GAME_STATES.EDITOR, { run: fakeRun({ role: "chest" }) })[0]).toBe("dungeon:brick-dungeon:chest");
+      const run = fakeRun({ role: "chest" });
+      expect(contexts(GAME_STATES.EDITOR, { run })).toEqual(["editor"]);
+      expect(contexts(GAME_STATES.EDITOR, { run, editorMusic: "dungeon-cave" })).toEqual(["track:dungeon-cave"]);
     });
 
     it("plays boss music in the boss room of every real dungeon once the player is in, and the final room's boss", function () {
@@ -142,7 +150,7 @@ describe("music", function () {
 
   describe("the game's own table", function () {
     it("only assigns tracks that exist, to situations that are written the way the game asks", function () {
-      const shapes = /^(title|editor|house|dead|victory|final|boss|overworld|overworld:[a-z0-9-]+|dungeon|dungeon:[a-z0-9-]+|dungeon:[a-z0-9-]+:[a-z]+|boss:[A-Za-z]+)$/;
+      const shapes = /^(title|file-select|editor|house|dead|victory|final|boss|overworld|overworld:[a-z0-9-]+|dungeon|dungeon:[a-z0-9-]+|dungeon:[a-z0-9-]+:[a-z]+|boss:[A-Za-z]+)$/;
       for (const [context, id] of Object.entries(MUSIC_ASSIGNMENTS)) {
         expect(context).toMatch(shapes);
         expect(id === MUSIC_SILENT || Object.prototype.hasOwnProperty.call(MUSIC_TRACKS, id)).withContext(context).toBe(true);

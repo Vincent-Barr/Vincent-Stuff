@@ -85,7 +85,7 @@ function drawMenuTitle(accent, instruction, step) {
   textSize(30);
   fill(45, 40, 80);
   text(instruction, width / 2, 198);
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 3 && step >= 0; i++) { // no dots outside the character creator
     if (i === step) {
       fill(accent[0], accent[1], accent[2]);
       circle(width / 2 + (i - 1) * 28, 236, 13);
@@ -267,6 +267,87 @@ function drawClassMenu(game) {
     endMenuCard();
   });
   drawMenuHints(accentOfHighlighted);
+}
+
+// ---- the file select screen
+
+function drawFileCard(index, summary, accent, selected, erasing) {
+  const { w, h } = CLASS_CARD;
+  const { save, profile } = summary;
+  beginMenuCard(menuSlotCenterX(index, FILE_COUNT, w), MENU_CARD_Y, w, h, accent, selected);
+  const alpha = selected ? 255 : 160;
+  const line = (words, y, size, color = [255, 255, 255]) => {
+    textSize(size);
+    fill(color[0], color[1], color[2], alpha);
+    text(words, 0, y);
+  };
+  textAlign(CENTER, CENTER);
+  textStyle(BOLD);
+  line("FILE " + (index + 1), -h / 2 + 38, 24);
+  if (save === null) {
+    line("+", -40, 96, accent);
+    line("NEW GAME", 50, 30);
+  } else {
+    const { modelName, mageClass, appearance, health } = save.player;
+    const model = PLAYER_ART[modelName];
+    const spriteW = model.spriteW * 5;
+    const spriteH = model.spriteH * 5;
+    const bob = selected ? Math.sin(frameCount / 10) * 3 : 0;
+    fill(0, 0, 0, 90);
+    ellipse(0, 24, 80, 12);
+    drawPlayerSprite(modelName, makeAppearance(appearance), 0, 0, -spriteW / 2, 20 - spriteH - bob,
+      spriteW, spriteH, alpha);
+    line(mageClass.toUpperCase() + " MAGE", 58, 28, accent);
+    const hearts = Math.min(MAX_HEARTS, BASE_HEALTH / HEART_HEALTH + profile.bonusHearts);
+    textStyle(NORMAL);
+    // "first-meadow" -> "First Meadow"
+    const area = String(OVERWORLD_TEMPLATES[save.stage].name || "Overworld " + (save.stage + 1));
+    line(area.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), 92, 18);
+    line("Hearts: " + health / HEART_HEALTH + " / " + hearts, 120, 17);
+    line("Gold: " + save.gold + "    Thrills: " + profile.xp, 145, 17);
+  }
+  textStyle(NORMAL);
+  if (profile.wins > 0) {
+    line("Beaten " + profile.wins + (profile.wins === 1 ? " time" : " times"), 172, 15, accent);
+  }
+  if (erasing) {
+    fill(60, 8, 16, 240);
+    rect(-w / 2 + 12, -60, w - 24, 120, 10);
+    textStyle(BOLD);
+    fill(255);
+    textSize(24);
+    text("Erase File " + (index + 1) + "?", 0, -24);
+    textStyle(NORMAL);
+    textSize(17);
+    text("X: erase for good\nany other key: keep", 0, 22);
+  }
+  endMenuCard();
+}
+
+function drawFileSelect(game, summaries, erasing) {
+  const current = summaries[game.menuIndex];
+  const accent = drawMenuBackdrop(current && current.save ? current.save.player.mageClass : null);
+  drawMenuTitle(accent, "Choose a file", -1);
+  summaries.forEach((summary, i) => {
+    const selected = i === game.menuIndex;
+    const color = summary.save ? CLASS_COLORS[summary.save.player.mageClass] : MENU_ACCENT;
+    drawFileCard(i, summary, color, selected, selected && erasing);
+  });
+  push();
+  const y = 664;
+  noStroke();
+  let x = width / 2 - 330;
+  for (const [key, label, w] of [["A", "", 40], ["D", "Choose", 40], ["Enter", "Play", 84], ["X", "Erase", 40], ["Esc", "Back", 60]]) {
+    drawKeyCap(key, x + w / 2, y, w);
+    x += w + 8;
+    noStroke();
+    fill(45, 40, 80);
+    textAlign(LEFT, CENTER);
+    textSize(22);
+    text(label, x, y + 1);
+    x += label === "" ? 0 : textWidth(label) + 36;
+  }
+  pop();
 }
 
 // The character creator: the player on the left, a tab for each part of the look in the middle and

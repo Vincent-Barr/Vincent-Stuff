@@ -19,6 +19,7 @@ async function setup() {
   await loadChestSprite();
   await loadPrizeBoxSprite();
   await loadHudSheet();
+  await loadRadioSprite();
   createCanvas(CANVAS_WIDTH, CANVAS_HEIGHT);
   pixelDensity(1); // one canvas pixel per game pixel, so high density screens do not blur the art
   fitToWindow();
@@ -27,11 +28,7 @@ async function setup() {
   buildBackground();
   frameRate(60); // movement is pixels per frame, so keep the frame rate fixed
   game = new Game();
-  game.profile = loadProfile(getBrowserStorage()); // what the last visit left: experience, levels, skills
-  game.profile.onChange = saveCurrentProfile;
-  game.unlocks = loadUnlocks(getBrowserStorage());
-  saveCurrentProfile(); // records the skills an older profile already has
-  bankedGold = loadBank();
+  useFile(0); // what the last visit left, until another file is picked
   activeDialogue = new DialogueBox();
   activeShop = new ShopMenu();
   activeSkillStation = new SkillStationMenu();

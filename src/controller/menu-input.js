@@ -1,5 +1,6 @@
 // Keys on the playermodel and class screens: A and D or Left and Right move the highlight, Enter or
 // Space picks the highlighted choice, and Escape goes back. No mouse and no number keys.
+// The file select screen uses these too, plus X to erase (getFileAction).
 // Returns { type: "move", step: -1 or 1 }, { type: "confirm" }, { type: "back" }, or null for any
 // other key.
 function getMenuAction(key) {
@@ -17,4 +18,9 @@ function getMenuAction(key) {
     return { type: "back" };
   }
   return null;
+}
+
+// The file select screen: the keys above, and X to erase the highlighted file.
+function getFileAction(key) {
+  return String(key).toLowerCase() === "x" ? { type: "erase" } : getMenuAction(key);
 }

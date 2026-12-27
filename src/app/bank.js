@@ -6,7 +6,7 @@ const BANK_KEY = "mageQuest.bankedGold";
 // browsing), and then the bank just lasts until the page closes.
 function loadBank() {
   try {
-    return readBankedGold(localStorage.getItem(BANK_KEY));
+    return readBankedGold(getFileStorage().getItem(BANK_KEY));
   } catch (error) {
     return 0;
   }
@@ -15,7 +15,7 @@ function loadBank() {
 function saveBank(gold) {
   bankedGold = gold;
   try {
-    localStorage.setItem(BANK_KEY, gold);
+    getFileStorage().setItem(BANK_KEY, gold);
   } catch (error) {
     // not saved: see loadBank
   }

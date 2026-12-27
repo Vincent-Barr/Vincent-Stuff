@@ -246,6 +246,7 @@ function drawRunHud(run) {
   const { player, room } = run;
   drawHud(player, getSkillKeyNames());
   drawShrineBuff(player);
+  drawRadio();
   drawFirstBossBar(room);
   if (run.dungeon) {
     drawMinimap(run.dungeon, room); // there is no dungeon map out in the overworld

@@ -4,6 +4,7 @@
 
 const GAME_STATES = Object.freeze({
   TITLE: "title", // the first screen
+  FILES: "files", // the file select screen, opened by Play
   SETTINGS: "settings", // opened from the title or the pause menu
   CREDITS: "credits", // opened from the title
   EDITOR: "editor", // the room editor, opened from the title
@@ -39,6 +40,9 @@ class Game {
   // classes on the class menu, and the parts of the look (top to bottom) in the character creator.
   // Empty on every other screen.
   getMenuChoices() {
+    if (this.isFileSelect()) {
+      return FILE_NUMBERS;
+    }
     if (this.isModelSelect()) {
       return PLAYER_MODEL_NAMES;
     }
@@ -122,9 +126,24 @@ class Game {
     return true;
   }
 
-  // New Run on the title screen: on to the start of the character creator.
-  startNewRun() {
+  isFileSelect() {
+    return this.state === GAME_STATES.FILES;
+  }
+
+  // Play on the title screen: on to the save files, with the last one used highlighted.
+  openFiles(index = 0) {
     if (!this.isTitle()) {
+      return false;
+    }
+    this.resetChoices();
+    this.menuIndex = index;
+    this.state = GAME_STATES.FILES;
+    return true;
+  }
+
+  // A file with no saved game: on to the start of the character creator.
+  startNewRun() {
+    if (!this.isTitle() && !this.isFileSelect()) {
       return false;
     }
     this.resetChoices();
@@ -132,11 +151,11 @@ class Game {
     return true;
   }
 
-  // Continue on the title screen: takes the model, class and look from a saved game (loadSave in
+  // A file with a saved game: takes the model, class and look from a saved game (loadSave in
   // save-game.js) and goes straight to playing. The sketch makes the run. Restart Run then starts a
   // new run with the same choices.
   continueRun(save) {
-    if (!this.isTitle() || save === null || typeof save !== "object" || !save.player) {
+    if ((!this.isTitle() && !this.isFileSelect()) || save === null || typeof save !== "object" || !save.player) {
       return false;
     }
     const { modelName, mageClass, appearance } = save.player;
@@ -151,11 +170,13 @@ class Game {
     return true;
   }
 
-  // Back (Esc) in the character creator: the class menu goes to the model screen, and the model
-  // screen to the title. Returns false anywhere else.
+  // Back (Esc): the class menu goes to the model screen, the model screen to the file select, and the
+  // file select to the title. Returns false anywhere else.
   menuBack() {
-    if (this.isModelSelect()) {
+    if (this.isFileSelect()) {
       this.state = GAME_STATES.TITLE;
+    } else if (this.isModelSelect()) {
+      this.state = GAME_STATES.FILES;
     } else if (this.isMenu()) {
       this.state = GAME_STATES.MODEL;
       this.selectedModel = null;

@@ -20,6 +20,9 @@ let bindings; // the keys of the chosen controls preset (controller/key-bindings
 let gameAudio; // sound effects and music (view/audio.js)
 let titleMenu;
 let pauseMenu;
+let activeFile = 0; // the save file in use, 0 to FILE_COUNT - 1
+let fileSummaries = []; // what the file select screen shows (model/game/save-files.js)
+let eraseArmed = false; // X was pressed once on the file select screen
 let settingsMenu;
 let pauseMessage = ""; // how the last Save Game went, or why it cannot be chosen
 let worldFrame = 0; // frames the world has moved, so animations stop with it

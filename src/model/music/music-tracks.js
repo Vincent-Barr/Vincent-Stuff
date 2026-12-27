@@ -10,20 +10,42 @@
 
 // Every piece of music. id is what MUSIC_ASSIGNMENTS and the editor's music button use.
 //   name      what the editor's music button shows
+//   title, artist, source
+//             optional, what the radio shows (source is the game or album)
+//   loopStart, loopEnd
+//             optional, in seconds: after reaching loopEnd the track repeats from loopStart. Without them
+//             the whole file repeats. Use them to skip silence or a fade-out at the end of a file
+//   start     optional, in seconds: where the first play begins, to skip silence at the start
 //   file      where the audio file is
 //   gain      optional, 0 to 1: turns a loud track down so the pieces sit at about the same loudness
 const MUSIC_TRACKS = Object.freeze({
-  default: { name: "Default loop", file: "assets/audio/music.wav" },
+  default: { name: "Default loop", file: "assets/audio/music.wav",
+    title: "Default Loop", artist: "The Mage Quest team", source: "Mage Quest" },
   title: { name: "Title screen", file: "assets/music/title.mp3" },
-  editor: { name: "Room editor", file: "assets/music/editor.mp3" },
-  "overworld-first-meadow": { name: "First Meadow", file: "assets/music/overworld-first-meadow.mp3" },
-  "overworld-autumn-hollow": { name: "Autumn Hollow", file: "assets/music/overworld-autumn-hollow.mp3" },
+  "file-select": { name: "File select", file: "assets/music/file-select.mp3",
+    title: "Stage Select (Stage 2)", artist: "Masaya Matsuura, Naoto Sugai, Ryo Watanabe, Yoshihisa Suzuki", source: "Parappa the Rapper 2" },
+  editor: { name: "Room editor", file: "assets/music/editor.mp3",
+    title: "Prisma Café", artist: "Takeru Kanazaki, Fumihiro Isobe", source: "Paper Mario: Color Splash",
+    loopStart: 0.034, loopEnd: 91.546 },
+  "overworld-first-meadow": { name: "First Meadow", file: "assets/music/overworld-first-meadow.mp3",
+    title: "A Gentle Breeze at Cavi Cape", artist: "Yoko Shimomura", source: "Mario & Luigi: Bowser's Inside Story",
+    loopStart: 10.316, loopEnd: 141.2 },
+  "overworld-autumn-hollow": { name: "Autumn Hollow", file: "assets/music/overworld-autumn-hollow.mp3",
+    title: "Mission Failed", artist: "Jun Ishikawa", source: "Kirby's Dream Land 3",
+    start: 0.1, loopStart: 0.1, loopEnd: 82.3 },
   "overworld-ashen-peak": { name: "Ashen Peak", file: "assets/music/overworld-ashen-peak.mp3" },
-  dungeon: { name: "Dungeon", file: "assets/music/dungeon.mp3" },
+  dungeon: { name: "Dungeon", file: "assets/music/dungeon.mp3",
+    title: "Fortress", artist: "Tomoya Tomita, Misaki Asada", source: "Yoshi's Woolly World",
+    loopStart: 84.924, loopEnd: 156.7 },
   "dungeon-cave": { name: "Dungeon cave", file: "assets/music/dungeon-cave.mp3" },
   "dungeon-key": { name: "Key room", file: "assets/music/dungeon-key.mp3" },
   "dungeon-chest": { name: "Chest room", file: "assets/music/dungeon-chest.mp3" },
-  "water-dungeon": { name: "Water Dungeon", file: "assets/music/waterdungeon.mp3" },
+  "water-dungeon": { name: "Water Dungeon", file: "assets/music/waterdungeon.mp3",
+    title: "Dire, Dire Docks", artist: "Koji Kondo", source: "Super Mario 64",
+  },
+  "fire-dungeon": { name: "Fire Dungeon", file: "assets/music/fire-dungeon.mp3",
+    title: "Lava Path", artist: "Mahito Yokota", source: "Super Mario Galaxy",
+    loopStart: 0.0, loopEnd: 120.0 },
   boss: { name: "Boss", file: "assets/music/boss.mp3" },
   final: { name: "Final room", file: "assets/music/final.mp3" }
 });
@@ -33,7 +55,8 @@ const MUSIC_TRACKS = Object.freeze({
 // the first one that has a track with a file, so a specific key only needs adding where something
 // should sound different from the general one.
 //
-//   title                      the title screen and the menus before a run
+//   title                      the title screen and credits
+//   file-select                the file select screen and the character creator
 //   editor                     the room editor (the editor's music button can pick any other track)
 //   overworld                  walking around any overworld
 //   overworld:<name>           one overworld, by the name in its template (first-meadow, autumn-hollow,
@@ -58,6 +81,7 @@ const MUSIC_TRACKS = Object.freeze({
 //   "dead": "none",
 const MUSIC_ASSIGNMENTS = Object.freeze({
   title: "title",
+  "file-select": "file-select",
   editor: "editor",
   "overworld:first-meadow": "overworld-first-meadow",
   "overworld:autumn-hollow": "overworld-autumn-hollow",

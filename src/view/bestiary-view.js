@@ -5,9 +5,14 @@ let bestiaryBook = null; // the overlay while the book is open
 let bestiaryPage = 0;
 let bestiarySeen = null;
 
+// Another save file has its own book, so read it again when next wanted.
+function forgetBestiary() {
+  bestiarySeen = null;
+}
+
 function bestiaryMet() {
   if (bestiarySeen === null) {
-    bestiarySeen = new Set(bestiaryNames(window.localStorage));
+    bestiarySeen = new Set(bestiaryNames(getFileStorage()));
   }
   return bestiarySeen;
 }

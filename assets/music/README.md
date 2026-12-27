@@ -8,7 +8,8 @@ default loop (`assets/audio/music.wav`). So you can fill the slots one at a time
 
 |File|Plays|
 |-|-|
-|`title.mp3`|the title screen and the menus before a run|
+|`title.mp3`|the title screen and credits|
+|`file-select.mp3`|the file select screen and the character creator|
 |`editor.mp3`|the room editor (its music button can pick any other piece)|
 |`overworld-first-meadow.mp3`|the First Meadow overworld|
 |`overworld-autumn-hollow.mp3`|the Autumn Hollow overworld|
@@ -30,6 +31,8 @@ Everything is in `src/model/music/music-tracks.js`:
 1. Put the file here.
 2. Add a line for it to `MUSIC\\\_TRACKS` (an id, a name for the editor's music button, the file).
 3. Add a line to `MUSIC\\\_ASSIGNMENTS` saying where it plays.
+
+The radio in the corner of the screen shows each track's `title`, `artist` and `source` from that file.
 
 A piece can be as specific as you like: one dungeon (`dungeon:ember-vault`), one kind of room in one
 dungeon (`dungeon:sunken-crypt:key`), one boss (`boss:Ballrog`), the house you walk into, the death screen

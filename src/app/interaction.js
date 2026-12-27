@@ -101,7 +101,7 @@ const DIALOGUE_ACTION_HANDLERS = Object.freeze({
 
 // Sells a checkpoint and has the keeper say how it went.
 function sellCheckpoint(keeper) {
-  const result = buyCheckpoint(getBrowserStorage(), run, game.profile);
+  const result = buyCheckpoint(getFileStorage(), run, game.profile);
   keeper.reply = {
     bought: "Done. I will keep you as you are when you next walk into a dungeon.",
     owned: "I am already holding one for you.",

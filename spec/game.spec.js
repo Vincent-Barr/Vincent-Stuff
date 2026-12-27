@@ -872,12 +872,14 @@ describe("Title, pause, settings and credits states", function () {
     expect(game.startNewRun()).toBe(false);
   });
 
-  it("goes back from the class menu to the model screen, then to the title", function () {
+  it("goes back from the class menu to the model screen, then the files and title", function () {
     const game = newGameAtModel();
     game.selectModel("Tall");
     expect(game.menuBack()).toBe(true);
     expect(game.isModelSelect()).toBe(true);
     expect(game.selectedModel).toBeNull();
+    expect(game.menuBack()).toBe(true);
+    expect(game.isFileSelect()).toBe(true);
     expect(game.menuBack()).toBe(true);
     expect(game.isTitle()).toBe(true);
     expect(game.menuBack()).toBe(false);

@@ -340,3 +340,23 @@ describe("GameAudio music tracks", function () {
     expect(made.length).toBe(0);
   });
 });
+
+describe("GameAudio looping", function () {
+  it("hands over to a second copy at the loop's end, from the loop's start", function () {
+    const made = [];
+    const audio = new GameAudio({ ...DEFAULT_SETTINGS, musicVolume: 0.8 }, () => {
+      const sound = { paused: true, currentTime: 0, play() { this.paused = false; }, pause() { this.paused = true; } };
+      made.push(sound);
+      return sound;
+    });
+    audio.setMusicTrack("dungeon");
+    audio.playMusic();
+    made[0].currentTime = MUSIC_TRACKS.dungeon.loopEnd;
+    audio.tick();
+    expect(made.length).toBe(2);
+    expect(made[0].paused).toBe(true);
+    expect(made[1].paused).toBe(false);
+    expect(made[1].currentTime).toBe(MUSIC_TRACKS.dungeon.loopStart);
+    expect(audio.music).toBe(made[1]);
+  });
+});

@@ -3,12 +3,10 @@
 
 const VOLUME_STEP = 0.1;
 
-// actions is { continueRun, canContinue, newRun, settings, editor, credits }. Continue loads the saved
-// game, and is greyed out unless canContinue is true.
+// actions is { play, settings, editor, credits }. Play opens the file select screen.
 function buildTitleMenu(actions) {
   return new Menu([
-    { label: "Continue", action: actions.continueRun, disabled: actions.canContinue !== true },
-    { label: "New Run", action: actions.newRun },
+    { label: "Play", action: actions.play },
     { label: "Settings", action: actions.settings },
     { label: "Room Editor", action: actions.editor },
     { label: "Credits", action: actions.credits }

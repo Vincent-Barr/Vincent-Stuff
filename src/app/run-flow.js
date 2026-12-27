@@ -30,9 +30,9 @@ function makeDungeon(entrance, fromOverworld, seed) {
 
 // Saves the profile. It runs after every change to it (see Profile.onChange).
 function saveCurrentProfile() {
-  saveProfile(game.profile, getBrowserStorage());
+  saveProfile(game.profile, getFileStorage());
   if (game.unlocks.recordProfile(game.profile)) {
-    saveUnlocks(game.unlocks, getBrowserStorage());
+    saveUnlocks(game.unlocks, getFileStorage());
   }
 }
 
@@ -52,15 +52,15 @@ function startRun() {
   resetRunScreens();
 }
 
-// Continue on the title screen: carries on from the saved game (model/game/save-game.js). A save that
-// cannot be loaded leaves the title screen up, with Continue greyed out.
+// Carries on from the active file's saved game (model/game/save-game.js). A save that cannot be loaded
+// leaves the file select screen up.
 function continueGame() {
-  const save = loadSave(getBrowserStorage());
+  const save = loadSave(getFileStorage());
   releaseRoomGraphics(null);
   overworlds = createOverworlds(ROOM_X, ROOM_Y);
   const loaded = save === null ? null : runFromSave(save, overworlds, makeDungeon, makeFinalRoom(), game.profile);
   if (loaded === null || !game.continueRun(save)) {
-    showTitleMenu();
+    refreshFileSummaries();
     return;
   }
   run = loaded;
@@ -90,14 +90,14 @@ function resetRunScreens() {
 
 // A checkpoint the player holds is brought up to date on the way into a dungeon.
 function writeCheckpointIfOwned(landing) {
-  if (loadCheckpoint(getBrowserStorage()) !== null) {
-    writeCheckpoint(getBrowserStorage(), run, game.profile, landing);
+  if (loadCheckpoint(getFileStorage()) !== null) {
+    writeCheckpoint(getFileStorage(), run, game.profile, landing);
   }
 }
 
 // After a death that used a checkpoint: loads what applyDeath put in the save slot.
 function returnToCheckpoint() {
-  const save = loadSave(getBrowserStorage());
+  const save = loadSave(getFileStorage());
   releaseRoomGraphics(null);
   overworlds = createOverworlds(ROOM_X, ROOM_Y);
   run = runFromSave(save, overworlds, makeDungeon, makeFinalRoom(), game.profile);
@@ -105,28 +105,70 @@ function returnToCheckpoint() {
   resetRunScreens();
 }
 
-// Makes the title menu. Continue is greyed out unless there is a save to load, so this runs each
-// time the title screen comes up.
+// The storage of the save file in use. Settings and editor rooms use getBrowserStorage() instead.
+function getFileStorage() {
+  return fileStorage(getBrowserStorage(), activeFile);
+}
+
+// Switches to a save file: everything kept between runs is read from it.
+function useFile(index) {
+  activeFile = index;
+  game.profile = loadProfile(getFileStorage());
+  game.profile.onChange = saveCurrentProfile;
+  game.unlocks = loadUnlocks(getFileStorage());
+  saveCurrentProfile(); // records the skills an older profile already has
+  bankedGold = loadBank();
+  forgetBestiary();
+}
+
 function showTitleMenu() {
   titleMenu = buildTitleMenu({
-    continueRun: continueGame,
-    canContinue: hasSave(getBrowserStorage()),
-    newRun: () => game.startNewRun(),
+    play: openFileSelect,
     settings: openSettingsScreen,
     editor: openRoomEditor,
     credits: () => game.openCredits()
   });
 }
 
+function openFileSelect() {
+  if (game.openFiles(activeFile)) {
+    refreshFileSummaries();
+  }
+}
+
+// Reading a save builds all its items, so this is done when something changes and not every frame.
+function refreshFileSummaries() {
+  eraseArmed = false;
+  fileSummaries = FILE_NUMBERS.map((_, i) => readFileSummary(getBrowserStorage(), i));
+}
+
+// Enter on a file: carry on its game, or make a character for it.
+function chooseFile(index) {
+  useFile(index);
+  if (fileSummaries[index].save !== null) {
+    continueGame();
+    return;
+  }
+  game.appearance = makeAppearance();
+  game.paletteCells = {};
+  game.startNewRun();
+}
+
+function eraseSaveFile(index) {
+  eraseFile(getBrowserStorage(), index);
+  if (index === activeFile) {
+    useFile(index);
+  }
+  refreshFileSummaries();
+}
+
 // Ends the character creator and starts the run.
 function finishCustomizing() {
   if (game.finishCustomization()) {
-    // A New Run starts over. Done here, so backing out of the character creator loses nothing.
-    game.profile.reset();
-    deleteSave(getBrowserStorage());
-    deleteCheckpoint(getBrowserStorage());
-    saveBank(0); // no gold carries over either
+    deleteCheckpoint(getFileStorage()); // nothing left over from an earlier game in this file
+    saveBank(0);
     startRun();
+    saveGame(getFileStorage(), run); // so the file shows this character straight away
   }
 }
 
@@ -142,7 +184,7 @@ function pauseGame() {
   pauseMenu = buildPauseMenu({
     resume: resumeGame,
     save: () => {
-      pauseMessage = saveGame(getBrowserStorage(), run) ? "Game saved." : "Could not save.";
+      pauseMessage = saveGame(getFileStorage(), run) ? "Game saved." : "Could not save.";
     },
     canSave,
     settings: openSettingsScreen,

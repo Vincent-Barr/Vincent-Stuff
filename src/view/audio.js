@@ -30,6 +30,8 @@ const SFX = Object.freeze({
 });
 const SFX_GAIN = Object.freeze({widow_mechanical_footstep: .32, widow_steam: .20, widow_armor_block: .55, widow_fire_windup: .55, widow_dash_windup: .55});
 const MUSIC_FADE_FRAMES = 45; // how long a piece of music takes to fade out, in frames
+const MUSIC_LOOP_LEAD = 0.025; // seconds early the repeat starts, to cover the time play() takes
+const MUSIC_LOOP_PREPARE = 5; // seconds before the end that the repeat's copy of the file is made ready
 
 class GameAudio {
   // settings is read each time, so a changed volume counts at once. Specs pass their own
@@ -118,6 +120,7 @@ class GameAudio {
       } else if (entry.fade > target) {
         entry.fade = Math.max(target, entry.fade - 1 / this.fadeFrames);
       }
+      this.loopTrack(id, entry);
       entry.sound.volume = this.trackVolume(id, entry);
       if (entry.fade === 0 && id !== this.currentTrackId && !entry.sound.paused) {
         entry.sound.pause();
@@ -140,11 +143,48 @@ class GameAudio {
     }
     this.currentTrackId = id;
     entry.fade = 1;
-    entry.sound.currentTime = 0; // a piece always starts over when the game comes back to it
+    entry.sound.currentTime = MUSIC_TRACKS[id].start || 0; // a piece always starts over when the game comes back to it
     entry.sound.volume = this.trackVolume(id, entry);
     if (this.musicWanted) {
       this.start(entry.sound);
     }
+  }
+
+  // A browser's own looping leaves a gap, so just before the end of the loop a second copy of the file,
+  // already waiting at the loop's start, takes over. sound.loop stays on in case no frame comes in time.
+  loopTrack(id, entry) {
+    const track = MUSIC_TRACKS[id];
+    const sound = entry.sound;
+    const end = track.loopEnd || sound.duration;
+    if (sound.paused || !Number.isFinite(end)) {
+      return;
+    }
+    const left = end - sound.currentTime;
+    if (left > MUSIC_LOOP_PREPARE) {
+      return;
+    }
+    const from = track.loopStart || 0;
+    if (entry.spare === undefined) {
+      entry.spare = this.load(track.file, 0);
+      if (entry.spare !== null) {
+        entry.spare.loop = true;
+        entry.spare.currentTime = from;
+      }
+    }
+    if (left > MUSIC_LOOP_LEAD) {
+      return;
+    }
+    const next = entry.spare;
+    if (next === null) {
+      sound.currentTime = from;
+      return;
+    }
+    next.volume = this.trackVolume(id, entry);
+    this.start(next);
+    sound.pause();
+    sound.currentTime = from; // ready for the time after
+    entry.sound = next;
+    entry.spare = sound;
   }
 
   // The loop for a track, made the first time. Null when the id is not a track or no sound can be made. A

@@ -36,6 +36,37 @@ function creditsKey(key, keyCode) {
   return false;
 }
 
+// The file select screen. Erasing takes X twice; any other key calls it off.
+function fileSelectKey(key) {
+  const action = getFileAction(key);
+  if (action === null) {
+    eraseArmed = false;
+    return;
+  }
+  const index = game.menuIndex;
+  const armed = eraseArmed;
+  eraseArmed = false;
+  if (action.type === "erase") {
+    const { save, profile } = fileSummaries[index];
+    const empty = save === null && profile.wins === 0 && profile.xp === 0;
+    if (armed) {
+      eraseSaveFile(index);
+    } else {
+      eraseArmed = !empty;
+    }
+  } else if (action.type === "move") {
+    game.moveMenuCursor(action.step);
+  } else if (action.type === "back") {
+    if (!armed) {
+      game.menuBack();
+    }
+  } else if (!armed) {
+    chooseFile(index);
+  }
+  gameAudio.playSfx("menu");
+  return false; // Space would scroll the page
+}
+
 // The playermodel and class screens.
 function pickKey(key) {
   if (handleMenuKey(key)) {
@@ -195,7 +226,7 @@ function deadKey(key, keyCode) {
       returnToCheckpoint();
     } else {
       startRun(); // the same character, from nothing
-      saveGame(getBrowserStorage(), run); // so Continue is there after leaving the page
+      saveGame(getFileStorage(), run); // so the file is there after leaving the page
     }
     return false;
   }
@@ -210,7 +241,7 @@ function completeKey(key, keyCode) {
   if (keyCode === ENTER) {
     if (isCompletionIntroDone(completionFrame)) {
       game.closeCompletion(); // back to the title
-      showTitleMenu(); // rebuilt, so Continue is greyed out
+      showTitleMenu();
     } else {
       completionFrame = COMPLETION_TIMING.end; // skip the intro
     }
@@ -243,6 +274,10 @@ function handleMenuKey(key) {
     gameAudio.playSfx("menu");
   } else if (action.type === "back") {
     game.menuBack();
+    if (game.isFileSelect()) {
+      game.menuIndex = activeFile;
+      refreshFileSummaries();
+    }
   } else {
     game.confirmMenuChoice();
   }
