@@ -1,7 +1,7 @@
 describe("sidescroller rooms", () => {
   const still = { x: 0, y: 0 };
   const settle = (side, player) => {
-    for (let i = 0; i < 30; i++) side.update(player, still, false);
+    for (let i = 0; i < 30; i++) side.update(player, still);
   };
 
   it("has rows of one width and lands the player on the floor", () => {
@@ -31,7 +31,7 @@ describe("sidescroller rooms", () => {
     side.enemies = [];
     const player = new Player(0, 0);
     side.body.x = 27 * 16 + 3;
-    for (let i = 0; i < 300 && !side.done; i++) side.update(player, { x: 0, y: -1 }, false);
+    for (let i = 0; i < 300 && !side.done; i++) side.update(player, { x: 0, y: -1 });
     expect(side.done).toBeTrue();
   });
 
@@ -41,7 +41,7 @@ describe("sidescroller rooms", () => {
     const player = new Player(0, 0);
     settle(side, player);
     side.dash();
-    side.update(player, { x: -1, y: 0 }, false);
+    side.update(player, { x: -1, y: 0 });
     expect(side.onGround).toBeTrue();
   });
 
@@ -52,8 +52,25 @@ describe("sidescroller rooms", () => {
     side.body.x = 9 * 16 + 6;
     side.body.y = 18 * 16 - side.body.h;
     side.dash();
-    side.update(player, { x: 1, y: 0 }, false);
+    side.update(player, { x: 1, y: 0 });
     expect(side.body.x).toBeGreaterThan(9 * 16 + 6);
+  });
+
+  it("attacks only left or right, and leaves them in place on spikes", () => {
+    const side = new SideRoom();
+    const player = new Player(0, 0);
+    side.enemies = [];
+    settle(side, player);
+    for (let i = 0; i < 6; i++) side.update(player, still, new p5.Vector(0, -1), true);
+    expect(player.facing).toBe("right");
+    for (let i = 0; i < 40; i++) side.update(player, still);
+    for (let i = 0; i < 6; i++) side.update(player, still, new p5.Vector(-1, 0), true);
+    expect(player.facing).toBe("left");
+    side.body.x = 10 * 16;
+    side.body.y = 18 * 16 - side.body.h;
+    side.update(player, still);
+    expect(side.body.x).toBe(10 * 16);
+    expect(side.body.vy).toBeLessThan(0);
   });
 
   it("does not drop the player back in while up is still held", () => {

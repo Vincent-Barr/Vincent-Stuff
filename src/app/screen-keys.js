@@ -174,13 +174,16 @@ function playingKey(key, keyCode) {
     if (run.player.switchWeapon()) gameAudio.playSfx("switch_weapon");
     return false;
   }
-  // In a sidescroller room only jumping and Dash work so far.
+  // In a sidescroller room, of these only jumping and Dash work so far.
   if (run.side && ["interact", "skill", "item1", "item2", "item3", "jump"].includes(action)) {
     if (action === "jump") {
       if (run.side.onGround || run.side.climbing) gameAudio.playSfx("jump");
       run.side.jump();
     }
-    if (action === "skill" && run.player.getEquippedSkill() === "dash" && run.side.dash()) gameAudio.playSfx("dash");
+    if (action === "skill" && run.player.getEquippedSkill() === "dash" && run.side.dash()) {
+      run.player.slashFrames = 0; // a dash breaks off a swing
+      gameAudio.playSfx("dash");
+    }
     return false;
   }
   if (action === "interact" && interact()) {

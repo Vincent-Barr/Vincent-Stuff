@@ -436,7 +436,8 @@ class Run {
       return [];
     }
     if (this.side) {
-      this.side.update(player, move, !frozen && (melee || fire.x !== 0 || fire.y !== 0));
+      const still = new p5.Vector(0, 0);
+      this.side.update(player, move, frozen ? still : fire, !frozen && melee);
       this.sounds.push(...this.side.sounds);
       if (this.side.done || player.isDead()) {
         if (this.side.done) this.sounds.push("stairs");

@@ -8,7 +8,7 @@ const SIDE_JUMP = 4.3; // a little over two tiles high
 const SIDE_WALK = 1.6;
 const SIDE_CLIMB = 1.2;
 const SIDE_MAX_FALL = 5;
-const SIDE_SWING_FRAMES = 14;
+const SIDE_SPIKE_BOUNCE = 3.5;
 const SIDE_TREASURE = 50; // gold in the chest
 
 // Placeholder enemies, to be given real sprites later.
@@ -70,8 +70,7 @@ class SideRoom {
     this.facing = "right";
     this.onGround = false;
     this.climbing = false;
-    this.swing = 0;
-    this.attackHeld = false;
+    this.shots = []; // the player's shots
     this.dashFrames = 0;
     this.dashCooldown = 0;
     this.walkFrames = 0;
@@ -135,39 +134,58 @@ class SideRoom {
     this.dashFrames = DASH_FRAMES;
     this.dashCooldown = DASH_COOLDOWN;
     this.climbing = false;
+    this.dashDir = this.facing === "left" ? -1 : 1;
     return true;
   }
 
-  // The sword's reach, while it is out.
-  swordBox() {
-    if (this.swing <= 0) return null;
-    const b = this.body;
-    return { x: this.facing === "right" ? b.x + b.w : b.x - 16, y: b.y, w: 16, h: b.h };
+  // What a shot asks of the room it flies through.
+  collidesWithWall(box) {
+    return this.touches(box, "#");
   }
 
-  // One frame. move is the walk keys, attack is true while an attack key is held.
-  update(player, move, attack) {
+  // Keeps the player's own position on the side body, so their weapons start from the right place.
+  place(player) {
+    const b = this.body;
+    player.pos.set(b.x + b.w / 2 - player.length / 2, b.y + b.h - player.width);
+  }
+
+  // One frame. move is the walk keys. fire and melee are the attack input, the same as in the
+  // top-down rooms, and the player's own weapons handle it.
+  update(player, move, fire = new p5.Vector(0, 0), melee = false) {
     const b = this.body;
     this.sounds = [];
-    if (this.dashCooldown > 0) this.dashCooldown--;
-    if (player.invulnFrames > 0) player.invulnFrames--;
-    if (this.swing > 0) this.swing--;
-    if (attack && !this.attackHeld && this.swing === 0 && player.getMeleeWeapon()) {
-      this.swing = SIDE_SWING_FRAMES;
-      this.sounds.push("swing");
-      for (const e of this.enemies) e.struck = false;
+    player.countDownTimers();
+    this.place(player);
+    if (this.dashFrames === 0) {
+      const swinging = player.isSlashing();
+      // side on, attacks only go left or right: up and down are ignored
+      if (player.facing === "up" || player.facing === "down") player.faceToward({ x: this.facing === "left" ? -1 : 1, y: 0 });
+      const shot = player.fire(new p5.Vector(Math.sign(fire.x), 0), melee);
+      if (!swinging && player.isSlashing() && player.slashKind !== "flurry") this.sounds.push("swing");
+      if (shot) {
+        this.shots.push(...[].concat(shot));
+        this.sounds.push("shoot");
+      }
     }
-    this.attackHeld = attack;
-    if (move.x !== 0 && this.swing === 0) this.facing = move.x > 0 ? "right" : "left";
+    player.updateSlash();
+    // walking turns the player, unless an attack is holding them one way
+    if (move.x !== 0 && !player.isSlashing() && !player.holding) player.faceToward({ x: move.x, y: 0 });
+    // a spin turns the player all the way round, but only its left and right hits count
+    if (player.facing === "left" || player.facing === "right") this.facing = player.facing;
 
     const onLadder = this.touches({ x: b.x + b.w / 2, y: b.y, w: 1, h: b.h }, "HD");
     if (onLadder && move.y !== 0) this.climbing = true;
     if (!onLadder) this.climbing = false;
 
     b.vx = Math.sign(move.x) * SIDE_WALK;
-    if (this.dashFrames > 0) {
+    if (player.dashFrames > 0) { // a charged weapon that carries the player, like the Burn Ball
+      player.dashFrames--;
+      b.vx = player.dashVel.x;
+      b.vy = player.dashVel.y || (this.onGround ? SIDE_GRAVITY : 0);
+      this.climbing = false;
+    } else if (this.dashFrames > 0) {
       this.dashFrames--;
-      b.vx = (this.facing === "right" ? 1 : -1) * DASH_SPEED * 0.7;
+      b.vx = this.dashDir * DASH_SPEED * 0.7;
       // on the floor, keep pressing down so the dash still counts as standing
       b.vy = this.onGround ? SIDE_GRAVITY : 0;
     } else if (this.climbing) {
@@ -182,14 +200,15 @@ class SideRoom {
       this.done = true;
       return;
     }
-    // a dash carries the player over spikes, and only ending in them hurts
+    // spikes hurt and bounce the player up; a dash carries them over
     if (this.dashFrames === 0 && this.touches(b, "^")) {
       this.hurtPlayer(player);
-      b.x = this.start.x;
-      b.y = this.start.y;
-      b.vy = 0;
+      b.vy = -SIDE_SPIKE_BOUNCE;
+      this.onGround = false;
     }
+    this.place(player);
     this.updateEnemies(player);
+    this.updateShots();
     const chest = this.chest;
     if (chest && !chest.opened && rectsOverlap(b, chest)) {
       chest.opened = true;
@@ -208,18 +227,41 @@ class SideRoom {
     player.knockbackTimer = 0; // the top-down shove has no place here
   }
 
+  strike(e, damage) {
+    e.hurt = 12;
+    e.health -= damage;
+    this.sounds.push(e.health > 0 ? "hit" : "enemy_kill");
+  }
+
+  updateShots() {
+    for (const p of this.shots) {
+      p.update(this);
+      for (const e of this.enemies) {
+        if (!p.alive || e.health <= 0 || p.hitEnemies.includes(e) || !rectsOverlap(p.getBounds(), e)) continue;
+        p.hitEnemies.push(e);
+        this.strike(e, p.damage);
+        if (p.pierce > 0) p.pierce--;
+        else p.alive = false;
+      }
+    }
+    this.shots = this.shots.filter((p) => p.alive);
+  }
+
   updateEnemies(player) {
-    const sword = this.swordBox();
+    const sideways = player.facing === "left" || player.facing === "right";
+    const sword = sideways ? player.getSlashHitbox() : null;
+    // a new swing (or the next beat of a held attack) can hit everyone again
+    const newSwing = player.slashFrames <= 2
+      || (player.slashKind === "flurry" && player.slashFrames % HOLD_HIT_INTERVAL === 0);
     const b = this.body;
     for (const e of this.enemies) {
       const type = SIDE_ENEMIES[e.kind];
       e.age++;
       if (e.hurt > 0) e.hurt--;
+      if (newSwing) e.struck = false;
       if (sword && !e.struck && rectsOverlap(sword, e)) {
         e.struck = true;
-        e.hurt = 12;
-        e.health -= player.getMeleeWeapon().damage;
-        this.sounds.push(e.health > 0 ? "hit" : "enemy_kill");
+        this.strike(e, player.getSlashDamage());
       }
       if (e.kind === "f") {
         e.x += e.vx;

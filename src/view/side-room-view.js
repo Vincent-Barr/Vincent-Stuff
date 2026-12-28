@@ -46,18 +46,14 @@ function drawSideScene(run) {
   }
   side.enemies.forEach(drawSideEnemy);
 
-  // the usual player sprite, stood on the side body
-  const b = side.body;
-  player.pos.set(b.x - 3, b.y + b.h - player.width);
-  player.facing = side.facing;
+  // the usual player and weapons, stood on the side body
+  side.place(player);
   player.walkFrames = side.walkFrames;
   player.vz = side.onGround || side.climbing ? 0 : 0.001; // picks the jumping frame
-  drawPlayer(player);
-  const sword = side.swordBox();
-  if (sword) {
-    fill(240, 245, 255);
-    rect(side.facing === "right" ? sword.x - 2 : sword.x + 6, b.y + 6, 12, 3);
-  }
+  drawPlayerWithWeapon(player);
+  player.vz = 0; // only for the picture: attacks work in mid-air down here
+  side.shots.forEach(drawProjectile);
+  drawChargeBar(player);
   pop();
   drawRunHud(run);
 }

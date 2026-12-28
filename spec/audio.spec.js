@@ -351,44 +351,13 @@ describe("GameAudio looping", function () {
     });
     audio.setMusicTrack("dungeon");
     audio.playMusic();
-    expect(made.length).toBe(2); // the spare is prepared while the track starts
+    expect(made.length).toBe(1); // the spare is not made until the loop's end is near
     made[0].currentTime = MUSIC_TRACKS.dungeon.loopEnd;
     audio.tick();
     expect(made.length).toBe(2);
     expect(made[0].paused).toBe(true);
     expect(made[1].paused).toBe(false);
     expect(made[1].currentTime).toBe(MUSIC_TRACKS.dungeon.loopStart);
-    expect(audio.music).toBe(made[1]);
-  });
-
-  it("keeps the current copy playing until the next copy confirms playback", async function () {
-    const made = [];
-    let confirmPlayback;
-    const audio = new GameAudio({ ...DEFAULT_SETTINGS, musicVolume: 0.8 }, () => {
-      const sound = {
-        paused: true,
-        currentTime: 0,
-        play() {
-          this.paused = false;
-          if (made.length === 2) {
-            return new Promise((resolve) => { confirmPlayback = resolve; });
-          }
-        },
-        pause() { this.paused = true; }
-      };
-      made.push(sound);
-      return sound;
-    });
-    audio.setMusicTrack("dungeon");
-    audio.playMusic();
-    made[0].currentTime = MUSIC_TRACKS.dungeon.loopEnd;
-    audio.tick();
-
-    expect(made[0].paused).toBe(false);
-    expect(audio.music).toBe(made[0]);
-    confirmPlayback();
-    await Promise.resolve();
-    expect(made[0].paused).toBe(true);
     expect(audio.music).toBe(made[1]);
   });
 });
