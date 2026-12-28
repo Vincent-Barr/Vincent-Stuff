@@ -4,6 +4,12 @@
 const BESTIARY_STORAGE_KEY = "bestiary";
 
 // [name in the book, field notes]
+// The name to show a player for an enemy type: its Bestiary title.
+function enemyDisplayName(typeName) {
+  const page = BESTIARY_PAGES[typeName];
+  return page ? page[0] : typeName;
+}
+
 const BESTIARY_PAGES = Object.freeze({
   Jelly: ["Jelly", "It hops, rests, and hops again. I have watched one for an hour hoping for a third idea. None came. Do not mistake simplicity for politeness."],
   HypnoJelly: ["Hypno Jelly", "Its wobble has a rhythm that invites the eye to linger. I lingered, and lost most of an afternoon. Study it in short glances."],

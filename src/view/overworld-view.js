@@ -45,6 +45,14 @@ function tileNoise(col, row, range) {
   return (((col * 73856093) ^ (row * 19349663)) >>> 0) % range;
 }
 
+// Which of the four grass tiles a spot gets. The bits are stirred well first: tileNoise's own low
+// bits run 0, 1, 2, 3 along every row, which lays the four out as one repeating 64 pixel strip.
+function grassVariant(col, row) {
+  let h = Math.imul(col, 73856093) ^ Math.imul(row, 19349663);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return (h ^ (h >>> 16)) >>> 0 & 3;
+}
+
 // True when the tile is within a few tiles of a dungeon entrance.
 function isNearEntrance(room, col, row) {
   return room.entrances.some((e) => e.tiles.some((t) =>
@@ -172,7 +180,7 @@ function drawTreesInFront(room, box, depth) {
 
 function drawGrass(g, x, y, ts, col, row, theme = OVERWORLD_THEMES.meadow) {
   if (theme === OVERWORLD_THEMES.meadow && overworldImages.grass) {
-    g.image(overworldImages.grass, x, y, ts, ts, tileNoise(col, row, 4) * ts, 0, ts, ts);
+    g.image(overworldImages.grass, x, y, ts, ts, grassVariant(col, row) * ts, 0, ts, ts);
     return;
   }
   const shade = (col + row) % 2 === 0 ? 0 : 6; // a faint checkerboard, so scrolling is visible

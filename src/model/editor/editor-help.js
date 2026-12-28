@@ -184,12 +184,12 @@ const EDITOR_ENEMY_HELP = Object.freeze({
     use: "For boss rooms. Keep a 5x5 tile area around it clear. It is worth extra gold."
   },
   g: {
-    what: "A fast flying boss with a body of segments. It has no shots: it weaves at the player and rams. Cut its segments off one by one, since its head takes only a quarter of each hit while any are left. Below half health it lunges in straight lines. Hits never shove it.",
+    what: "A fast flying boss with a body of segments. It stops to breathe fans of small fireballs, and lunges along set lanes after a warning stripe. Cut its segments off one by one, since its head takes only a quarter of each hit while any are left. Hits never shove it.",
     use: "For boss rooms. It flies, so pits do not stop it. Keep a 5x5 tile area around it clear. It is worth extra gold."
   },
   u: {
-    what: "Walks at the player. When beaten it collapses into a pile of bandages and gets up again after a while; only a sword blow on the pile kills it.",
-    use: "For normal rooms. Fire hurts it, and shots fly over a downed one, so leave space to get close and finish it."
+    what: "Walks at the player. When beaten it unravels into a heap and rises from the same spot, unless every Wrap Artist in the room is down at once.",
+    use: "For normal rooms. Place two or more, since a lone one dies the first time it drops."
   },
   U: {
     what: "An armored mechanical spider that grapples, charges and bursts into flame. Break its two exposed arms to unlock the core.",
@@ -248,7 +248,7 @@ const EDITOR_ENEMY_HELP = Object.freeze({
     use: "Keep a 3x3 tile area around it clear. It is worth extra gold."
   },
   s: {
-    what: "A boss mirror. Nothing hurts it but its own slow orbs, which a sword swing sends back.",
+    what: "A boss mirror, pink on one side and purple on the other, that teleports around the room. Only an orb matching the side it shows, sent back with a sword swing, hurts it. The other color heals it.",
     use: "For boss rooms. Keep a 3x3 tile area around it clear and the room open."
   }
 });

@@ -471,7 +471,7 @@ const ENEMY_ATTACKS = Object.freeze({
       const c = enemy.getCenter();
       const inside = !room || (c.x > room.x + 32 && c.x < room.x + room.width - 32
         && c.y > room.y + 32 && c.y < room.y + room.height - 32);
-      if (enemy.attackTimer > 0 || !inside || !enemy.canSee(player, room)) {
+      if (enemy.attackTimer > 0 || !inside || enemy.memory.serpent?.lane || !enemy.canSee(player, room)) {
         return [];
       }
       enemy.attackTimer = attack.cooldown;

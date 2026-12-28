@@ -151,6 +151,21 @@ describe("Moss Wyrm", function () {
     expect(leftTheRoom).toBe(true);
   });
 
+  it("lunges along a set lane wherever the player is standing", function () {
+    const lanes = [40, 560].map((x) => {
+      const hunter = createEnemy("MossWyrm", 300, 180);
+      hunter.rng = makeRng(3);
+      hunter.startWakeDelay(0);
+      player.pos.x = x;
+      for (let frame = 0; frame < 600 && !hunter.memory.serpent?.lane; frame++) {
+        hunter.update(player, room);
+      }
+      return hunter.memory.serpent.lane;
+    });
+    expect(lanes[0]).toBeDefined();
+    expect(lanes[0]).toEqual(lanes[1]);
+  });
+
   it("flies over a pit and does not fall", function () {
     room.setTile(10, 5, TILE.PIT);
     const over = createEnemy("MossWyrm", 150, 70);
@@ -303,7 +318,7 @@ describe("Moss Wyrm segments", function () {
   });
 
   it("trails the head, each segment about one spacing behind the one in front", function () {
-    swim(240);
+    swim(140); // cruising, before it turns round for its first lunge
     const spacing = wyrm.type.segments.spacing;
     const head = wyrm.getCenter();
     const first = wyrm.segments[0];

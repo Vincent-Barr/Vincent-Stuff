@@ -132,11 +132,11 @@ function debugSpawnEnemy(ctx, typeName) {
   const type = ENEMY_TYPES[typeName];
   const spot = findDebugSpawnSpot(ctx.run, type.length, type.width, Math.max(DEBUG_SPAWN_DISTANCE, type.length));
   if (spot === null) {
-    return "No free spot near the player for " + typeName;
+    return "No free spot near the player for " + enemyDisplayName(typeName);
   }
   ctx.run.room.enemies.push(createEnemy(typeName, spot.x, spot.y, true));
   ctx.run.room.cleared = false;
-  return "Spawned " + typeName;
+  return "Spawned " + enemyDisplayName(typeName);
 }
 
 // Drops one piece of money, falling onto a spot near the player.
@@ -312,7 +312,7 @@ function debugEnterDungeon(ctx, index) {
 // MONEY_TYPES, WEAPON_DEFS), so a new one shows up here by itself.
 function buildDebugCategories() {
   const enemies = ENEMY_TYPE_NAMES.map((name) => ({
-    label: name,
+    label: enemyDisplayName(name),
     run: (ctx) => debugSpawnEnemy(ctx, name)
   }));
 

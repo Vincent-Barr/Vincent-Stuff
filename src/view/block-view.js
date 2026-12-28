@@ -28,6 +28,7 @@ function drawRaisedTile(g, room, col, row, x, y) {
   const h = (stair ? level - 1 : level) * ELEVATION_STEP; // a stair is built up from its foot
   const { art, custom } = roomArt(room);
   const top = room.isOverworld ? overworldImages.grass || art.floor : art.floor;
+  const sx = top === overworldImages.grass ? grassVariant(col, row) * ts : 0; // where the top sits in its sheet
   const lower = (c, r) => room.levelAt(c, r) * ELEVATION_STEP < h;
   g.push();
   if (room.tileTint && !custom) {
@@ -44,14 +45,14 @@ function drawRaisedTile(g, room, col, row, x, y) {
     g.fill(0, 0, 0, 220);
     g.rect(x, y + ts - 2, ts, 2); // where it meets the ground
   }
-  g.image(top, x, y - h, ts, ts, 0, 0, ts, ts);
+  g.image(top, x, y - h, ts, ts, sx, 0, ts, ts);
   g.fill(255, 230, 190, 22 * (h / ELEVATION_STEP)); // each level up is a little lighter
   g.rect(x, y - h, ts, ts);
   if (!stair) {
     drawLedgeLip(g, x, y - h, [lower(col - 1, row), lower(col + 1, row), lower(col, row - 1), lower(col, row + 1)]);
   }
   if (stair) {
-    drawStairSteps(g, top, room.stairUphill(col, row), x, y - h);
+    drawStairSteps(g, top, room.stairUphill(col, row), x, y - h, sx);
   }
   g.pop();
   const type = room.getTile(col, row);
@@ -78,7 +79,7 @@ function drawLedgeLip(g, x, y, [left, right, back, front]) {
 }
 
 // Four treads over a stair's foot, each a quarter of a level higher than the one before.
-function drawStairSteps(g, top, [dx, dy], x, y) {
+function drawStairSteps(g, top, [dx, dy], x, y, from = 0) {
   const size = TILE_SIZE / 4;
   const rise = ELEVATION_STEP / 4;
   for (let i = 0; i < 4; i++) {
@@ -86,11 +87,11 @@ function drawStairSteps(g, top, [dx, dy], x, y) {
     const step = dy > 0 || dx < 0 ? i : 3 - i; // 0 is the lowest tread
     const along = dx > 0 || dy > 0 ? step : 3 - step; // its place from the left or top
     const lift = (step + 1) * rise;
-    const sx = dx ? along * size : 0;
+    const sx = dx ? along * size : 0; // within the tile
     const sy = dx ? 0 : along * size;
     const w = dx ? size : TILE_SIZE;
     const d = dx ? TILE_SIZE : size;
-    g.image(top, x + sx, y + sy - lift, w, d, sx, sy, w, d);
+    g.image(top, x + sx, y + sy - lift, w, d, from + sx, sy, w, d);
     g.noStroke();
     g.fill(0, 0, 0, 120);
     g.rect(x + sx, y + sy - lift + d, w, lift); // the riser

@@ -1,8 +1,8 @@
 // A shot the player can send back. A sword swing that touches it turns it round, and it flies
 // home and hurts whoever fired it (see Run.reflectShots). Model code: no drawing.
 // Load it after projectile.js.
-const MIRROR_ORB_SCALE = 2; // bigger than a plain shot, so a swing or a shot can find it
-const MIRROR_ORB_REACH = 32; // pixels from the player's middle: farther out, a swing only whiffs
+const MIRROR_ORB_SCALE = 4; // a 32x32 orb
+const MIRROR_ORB_REACH = 40; // pixels from the player's middle: farther out, a swing only whiffs
 const MIRROR_ORB_KINDS = Object.freeze(["pink", "purple"]);
 const MIRROR_ORB_TURN = 0.25; // radians per frame a sent back orb can curve toward its owner
 
@@ -46,6 +46,7 @@ class MirrorOrb extends Projectile {
     this.vel.setMag(this.reflect.speed);
     this.homing = MIRROR_ORB_TURN;
     this.reflected = true;
+    holdStill(this.owner); // so it does not teleport away from the orb coming back
     this.wrong = this.kind !== this.owner.faceColor;
     return true;
   }

@@ -61,20 +61,19 @@ const ENEMY_TYPES_BOSSES = {
   // shrinks. Every so often it sweeps straight across the room and off the map, then curves back for another
   // pass; below half health the passes come faster.
   MossWyrm: {
-    length: 48,
-    width: 36, // the head: the body trails behind it
+    length: 32,
+    width: 32, // the head: the body trails behind it
     speed: 1.6,
     maxHealth: 90, // 16 segments of 4 health, then a head with 26
     knockbackTaken: 0,
-    segments: { count: 16, size: 28, tailSize: 12, spacing: 17, health: 4, headArmor: 0.25, speedup: 0.03 },
+    segments: { count: 16, size: 16, tailSize: 16, spacing: 14, health: 4, headArmor: 0.25, speedup: 0.03 },
     detectionRange: 420,
     contactDamage: 1,
     move: "serpent",
     flies: true,
     passesWalls: true, // it flies through walls and off the edge of the map
     serpentTurn: 0.04, // radians it can turn per frame: a wide, swooping curve
-    serpentChase: 150, // frames of curving after the player
-    serpentPass: 80, // frames of sweeping straight across, usually right off the map
+    serpentChase: 150, // frames of cruising between random spots before each lunge along a lane
     serpentBoost: 1.8,
     // Every so often it stops, opens its jaws, and breathes a few fans of small fireballs.
     attack: { kind: "breath", cooldown: 330, damage: 1, speed: 2, windup: 45, volleys: 3, interval: 32,
@@ -84,7 +83,6 @@ const ENEMY_TYPES_BOSSES = {
         below: 0.5,
         speed: 2.1,
         serpentChase: 90,
-        serpentPass: 100,
         attack: { kind: "breath", cooldown: 270, damage: 1, speed: 2.3, windup: 40, volleys: 4, interval: 26,
           count: 5, spread: 18, recover: 25, color: [255, 120, 20] }
       }
@@ -213,8 +211,8 @@ const ENEMY_TYPES_BOSSES = {
     knockbackTaken: 0,
     detectionRange: 300,
     contactDamage: 1,
-    move: "keepDistance",
-    keepRange: 150,
+    move: "blink", // it hangs in place, then teleports somewhere else
+    blinkEvery: 80, // frames it stays put between teleports
     flies: true,
     flips: { min: 1, max: 3, frames: 32 }, // throws between flips, and how long a flip takes to show
     attack: { kind: "shoot", cooldown: 170, damage: 1, speed: 1.6, windup: 50, recover: 20,

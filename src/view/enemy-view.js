@@ -131,8 +131,7 @@ function drawDownedEnemy(enemy) {
 
 // Boss health bar for the top of the screen, with a tick at each phase threshold.
 function bossBarTitle(enemy) {
-  const names = { BrassWidow: "Brass Widow", DemonKnight: "Demon Knight" };
-  return names[enemy.typeName] || enemy.typeName;
+  return enemyDisplayName(enemy.typeName);
 }
 
 function drawBossBar(enemy) {
@@ -181,6 +180,22 @@ function drawBossBar(enemy) {
   pop();
 }
 
+// A flashing stripe down the lane a serpent is about to lunge along, shown while it waits at the end.
+function drawSerpentWarning(enemy) {
+  const mem = enemy.memory.serpent;
+  if (!mem || !mem.lane || mem.passing || mem.warn >= SERPENT_WARN_FRAMES) {
+    return;
+  }
+  const { start, across, forward } = mem.lane;
+  const reach = forward ? 2000 : -2000; // well past the far wall
+  push();
+  stroke(255, 220, 80, Math.floor(mem.warn / 6) % 2 === 0 ? 120 : 50);
+  strokeWeight(enemy.width);
+  strokeCap(SQUARE);
+  line(start.x, start.y, start.x + (across ? reach : 0), start.y + (across ? 0 : reach));
+  pop();
+}
+
 // The body of a segmented enemy, tail first so each segment overlaps the one behind it. Each one
 // is turned to look at the one in front, the first at the head.
 function drawEnemySegments(enemy) {
@@ -190,13 +205,11 @@ function drawEnemySegments(enemy) {
     return;
   }
   const head = enemy.getCenter();
-  const frameIndex = Math.floor(worldFrame / art.body.frameTime);
   for (let i = segments.length - 1; i >= 0; i--) {
     const segment = segments[i];
     const ahead = i === 0 ? head : segments[i - 1];
     const frames = i === segments.length - 1 ? art.body.tail : art.body.segment;
-    const frame = frames[(frameIndex + i) % frames.length];
-    const size = segment.size * 1.15; // the art is a little smaller than its cell
+    const frame = frames[i % frames.length];
     push();
     translate(segment.x, segment.y);
     const isTail = i === segments.length - 1;
@@ -207,9 +220,8 @@ function drawEnemySegments(enemy) {
       const [r, g, b] = getElementColor(enemy.statuses.getTintElement()) || [255, 255, 255];
       tint(r, g, b);
     }
-    const wide = isTail ? size * 2 : size; // the tail art is longer than it is tall
-    const tall = isTail ? wide * frame.h / frame.w : size;
-    image(enemySheets[frame.sheet], -wide / 2, -tall / 2, wide, tall, frame.x, frame.y, frame.w, frame.h);
+    image(enemySheets[frame.sheet], -frame.w / 2, -frame.h / 2, frame.w, frame.h,
+      frame.x, frame.y, frame.w, frame.h);
     pop();
   }
 }
@@ -292,6 +304,10 @@ function drawEnemy(enemy) {
     return;
   }
   if (enemy.rig) { drawBrassWidow(enemy); return; }
+  if (blinkAlpha(enemy) < 255) {
+    drawEnemyBody(enemy, blinkAlpha(enemy)); // teleporting
+    return;
+  }
   if (enemy.isDowned()) {
     drawDownedEnemy(enemy);
     return;
@@ -310,6 +326,7 @@ function drawEnemy(enemy) {
     circle(enemy.pos.x + enemy.length / 2, enemy.pos.y + enemy.width / 2, enemy.length * 1.5);
   }
   // Facing up we see his back, so the bolt goes under the sprite. Every other side, it is on top.
+  drawSerpentWarning(enemy);
   drawEnemySegments(enemy); // behind the head
   if (enemy.facingDir === "up") {
     drawEnemyZap(enemy);
@@ -353,8 +370,7 @@ function drawShotSprite(p, sprite) {
   translate(p.pos.x + p.length / 2, p.pos.y + p.width / 2);
   rotate(turn);
   noTint();
-  const k = sprite.scale || 1;
-  image(enemySheets[frame.sheet], -w * k / 2, -h * k / 2, w * k, h * k, frame.x, frame.y, w, h);
+  image(enemySheets[frame.sheet], -w / 2, -h / 2, w, h, frame.x, frame.y, w, h);
   pop();
 }
 
@@ -603,6 +619,6 @@ function drawEnemyDebug(enemy, room, player) {
   fill(255);
   textSize(8);
   textAlign(CENTER, BOTTOM);
-  text(enemy.typeName + " " + enemy.health + "/" + enemy.maxHealth, center.x, enemy.pos.y - 2);
+  text(enemyDisplayName(enemy.typeName) + " " + enemy.health + "/" + enemy.maxHealth, center.x, enemy.pos.y - 2);
   pop();
 }

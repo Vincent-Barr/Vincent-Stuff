@@ -49,7 +49,7 @@ describe("DebugMenu", function () {
 
   it("lists every enemy type, every kind of money and every weapon", function () {
     const labels = (name) => menu.categories.find((c) => c.name === name).entries.map(debugEntryLabel);
-    expect(labels("Enemies")).toEqual(ENEMY_TYPE_NAMES);
+    expect(labels("Enemies")).toEqual(ENEMY_TYPE_NAMES.map(enemyDisplayName));
     for (const id of MONEY_IDS) {
       expect(labels("Money").some((label) => label.startsWith(MONEY_TYPES[id].name))).toBe(true);
     }
@@ -83,8 +83,8 @@ describe("DebugMenu", function () {
 
   it("keeps the message of the entry it ran", function () {
     const ctx = { run: fakeRun(), dialogue: new DialogueBox() };
-    expect(menu.activate(ctx)).toBe("Spawned " + ENEMY_TYPE_NAMES[0]);
-    expect(menu.message).toBe("Spawned " + ENEMY_TYPE_NAMES[0]);
+    expect(menu.activate(ctx)).toBe("Spawned " + enemyDisplayName(ENEMY_TYPE_NAMES[0]));
+    expect(menu.message).toBe("Spawned " + enemyDisplayName(ENEMY_TYPE_NAMES[0]));
   });
 });
 
@@ -127,8 +127,8 @@ describe("debug menu spawning", function () {
   it("spawns every enemy type as a harmless, appearing enemy clear of walls, pits and the player", function () {
     for (const name of ENEMY_TYPE_NAMES) {
       run.room.enemies = [];
-      const message = entryNamed(menu, "Enemies", name).run(ctx);
-      expect(message).toBe("Spawned " + name);
+      const message = entryNamed(menu, "Enemies", enemyDisplayName(name)).run(ctx);
+      expect(message).toBe("Spawned " + enemyDisplayName(name));
       expect(run.room.enemies.length).toBe(1);
       const enemy = run.room.enemies[0];
       expect(enemy.typeName).toBe(name);

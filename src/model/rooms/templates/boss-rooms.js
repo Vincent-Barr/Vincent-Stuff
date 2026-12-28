@@ -273,7 +273,7 @@ const ROOM_TEMPLATES_BOSS = [
   {
     name: "mirror-hall",
     role: "boss",
-    // The Mirror Sprite (s, 32x32: keep a 3x3 tile area around it clear). The four pillars stop its
+    // Duplicannon (s, 32x32: keep a 3x3 tile area around it clear). The four pillars stop its
     // orbs, so they are cover. Doors on every wall, shut until it is dead.
     decor: [
       { type: "torch", col: 8, row: 0 }, { type: "torch", col: 23, row: 0 },

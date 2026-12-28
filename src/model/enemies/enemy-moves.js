@@ -19,6 +19,95 @@
 const ENEMY_SPIN_DECELERATION_FRAMES = 60;
 const ENEMY_STOMP_STEP_SPEED_MULTIPLIER = 3;
 
+// Teleporting (Duplicannon): how long it takes to fade out or in, and how far from the player it lands.
+const BLINK_FADE_FRAMES = 18;
+const BLINK_NEAREST = 110;
+const BLINK_FARTHEST = 240;
+const BLINK_HOLD_FRAMES = 60;
+
+// A random spot clear of the walls, a fair way from both the player and where the enemy is now.
+function findBlinkSpot(enemy, player, room) {
+  const target = player.getCenter();
+  const here = enemy.getCenter();
+  for (let tries = 0; tries < 40; tries++) {
+    const x = room.x + enemy.rng() * (room.width - enemy.length);
+    const y = room.y + enemy.rng() * (room.height - enemy.width);
+    const cx = x + enemy.length / 2;
+    const cy = y + enemy.width / 2;
+    const away = Math.hypot(cx - target.x, cy - target.y);
+    const roomy = { x: x - 16, y: y - 16, w: enemy.length + 32, h: enemy.width + 32 };
+    if (away >= BLINK_NEAREST && away <= BLINK_FARTHEST && Math.hypot(cx - here.x, cy - here.y) >= 64
+        && isAreaClear(room, roomy)) {
+      return { x, y };
+    }
+  }
+  return null;
+}
+
+// True when no wall is anywhere in the box. collidesWithWall only looks at the corners, which can
+// straddle a pillar when the box is bigger than a tile, so this looks a tile at a time.
+function isAreaClear(room, box) {
+  for (let dx = 0; ; dx = Math.min(dx + TILE_SIZE, box.w - 1)) {
+    for (let dy = 0; ; dy = Math.min(dy + TILE_SIZE, box.h - 1)) {
+      if (room.isWallAt(box.x + dx, box.y + dy)) {
+        return false;
+      }
+      if (dy === box.h - 1) {
+        break;
+      }
+    }
+    if (dx === box.w - 1) {
+      return true;
+    }
+  }
+}
+
+// Keeps a teleporting enemy where it is for a moment.
+function holdStill(enemy) {
+  const memory = enemy.memory.blink;
+  if (memory && memory.fade === 0) {
+    memory.wait = Math.max(memory.wait, BLINK_HOLD_FRAMES);
+  }
+}
+
+// How solid to draw it, 0 to 255.
+function blinkAlpha(enemy) {
+  const memory = enemy.memory.blink;
+  return memory && memory.fade > 0 ? 255 * Math.abs(memory.fade - BLINK_FADE_FRAMES) / BLINK_FADE_FRAMES : 255;
+}
+
+// The Wyrm lunges along set lanes: three across the room and three down it, from either end.
+const SERPENT_LANES = Object.freeze([0.25, 0.5, 0.75]);
+const SERPENT_MARGIN = 48; // how far outside the room a lunge starts and ends
+const SERPENT_WARN_FRAMES = 40;
+const SERPENT_ARRIVE = 8;
+const SERPENT_HOMING = 90; // this close to the end of its lane it heads straight there, so it cannot circle
+
+function pickSerpentLane(enemy, room) {
+  const at = SERPENT_LANES[Math.floor(enemy.rng() * SERPENT_LANES.length)];
+  const way = Math.floor(enemy.rng() * 4); // right, down, left, up
+  const across = way % 2 === 0;
+  const forward = way < 2;
+  const near = -SERPENT_MARGIN;
+  const far = (across ? room.width : room.height) + SERPENT_MARGIN;
+  const along = forward ? near : far;
+  const start = across
+    ? { x: room.x + along, y: room.y + room.height * at }
+    : { x: room.x + room.width * at, y: room.y + along };
+  return { start, heading: way * (Math.PI / 2), across, forward };
+}
+
+function hasCrossed(center, lane, room) {
+  const gone = lane.across ? center.x - room.x : center.y - room.y;
+  const size = lane.across ? room.width : room.height;
+  return lane.forward ? gone >= size + SERPENT_MARGIN : gone <= -SERPENT_MARGIN;
+}
+
+function turnToward(heading, wanted, limit) {
+  const diff = Math.atan2(Math.sin(wanted - heading), Math.cos(wanted - heading)); // shortest way round
+  return heading + Math.sign(diff) * Math.min(Math.abs(diff), limit);
+}
+
 const ENEMY_MOVES = Object.freeze({
   // Ballrog: stalks, winds up, charges off the walls and then stands dizzy (see ballrogStep). A hit
   // to the back launches him at any point; he then bounces until a spike hit slows him to a stop.
@@ -130,6 +219,31 @@ const ENEMY_MOVES = Object.freeze({
 
   // Follows the tiles toward the player until keepRange away and backs off along a straight line
   // when closer. For shooters. (Standing still for a shot is handled by Enemy.update.)
+  blink: {
+    roams: true, // where it goes has nothing to do with closing in
+    run: function (enemy, player, room) {
+      const memory = enemy.memory.blink || (enemy.memory.blink = { wait: enemy.type.blinkEvery, fade: 0 });
+      if (!player) {
+        return;
+      }
+      if (memory.fade > 0) {
+        // fades out, moves at the halfway point, then fades back in; no throwing meanwhile
+        enemy.attackTimer = Math.max(enemy.attackTimer, 2);
+        if (--memory.fade === BLINK_FADE_FRAMES) {
+          const spot = findBlinkSpot(enemy, player, room);
+          if (spot) {
+            enemy.pos.set(spot.x, spot.y);
+          }
+        }
+        return;
+      }
+      if (enemy.state === "idle" && --memory.wait <= 0) {
+        memory.wait = enemy.type.blinkEvery;
+        memory.fade = BLINK_FADE_FRAMES * 2;
+      }
+    }
+  },
+
   keepDistance: {
     run: function (enemy, player, room) {
       const target = enemy.getTarget(player, room);
@@ -202,8 +316,6 @@ const ENEMY_MOVES = Object.freeze({
       }
       const type = enemy.type;
       const phase = enemy.getPhase() || {};
-      const toPlayer = enemy.directionTo(player);
-      const aim = Math.atan2(toPlayer.y, toPlayer.x); // radians, whatever angle mode p5 is in
       const center = enemy.getCenter();
       const randomSpot = () => ({
         x: room.x + room.width * (0.15 + enemy.rng() * 0.7),
@@ -215,28 +327,46 @@ const ENEMY_MOVES = Object.freeze({
         const spot = randomSpot();
         mem = enemy.memory.serpent = { heading: bearing(spot), spot, passing: false, timer: type.serpentChase };
       }
-      mem.timer--;
-      if (mem.timer <= 0) {
-        mem.passing = !mem.passing;
-        mem.timer = mem.passing ? (phase.serpentPass || type.serpentPass) : (phase.serpentChase || type.serpentChase);
-        if (mem.passing) {
-          mem.heading = aim; // lock on, and fly straight through wherever the player stood
+      if (!mem.lane) {
+        mem.timer--;
+        if (mem.timer <= 0) {
+          mem.lane = pickSerpentLane(enemy, room); // never looks at where the player is
+          mem.warn = SERPENT_WARN_FRAMES;
         }
       }
-      if (!mem.passing) {
+      if (mem.lane && mem.passing) {
+        mem.heading = mem.lane.heading; // dead straight until it is out the far side
+      } else if (mem.lane) {
+        const { start } = mem.lane;
+        if (Math.hypot(start.x - center.x, start.y - center.y) <= SERPENT_ARRIVE) {
+          enemy.pos.set(start.x - enemy.length / 2, start.y - enemy.width / 2);
+          enemy.facingAngle = mem.heading = mem.lane.heading;
+          if (--mem.warn <= 0) {
+            mem.passing = true;
+          }
+          return; // waits at the end of the lane while the warning shows
+        }
+        // turns twice as hard on the way there, so it cannot circle the spot for ever
+        const near = Math.hypot(start.x - center.x, start.y - center.y) < SERPENT_HOMING;
+        mem.heading = turnToward(mem.heading, bearing(start), near ? Math.PI : type.serpentTurn * 2);
+      } else {
         if (Math.hypot(mem.spot.x - center.x, mem.spot.y - center.y) < 48 || mem.timer % 90 === 0) {
           mem.spot = randomSpot();
         }
-        let diff = bearing(mem.spot) - mem.heading;
-        diff = Math.atan2(Math.sin(diff), Math.cos(diff)); // shortest way round
-        const turn = Math.min(Math.abs(diff), type.serpentTurn * enemy.statuses.getSpeedFactor());
-        mem.heading += Math.sign(diff) * turn;
+        mem.heading = turnToward(mem.heading, bearing(mem.spot),
+          type.serpentTurn * enemy.statuses.getSpeedFactor());
         // A gentle weave while it cruises, so it snakes instead of flying a flat curve.
         mem.heading += Math.sin(enemy.age / 12) * 0.02;
       }
       const speed = enemy.getSpeed() * (mem.passing ? type.serpentBoost : 1);
       enemy.facingAngle = mem.heading;
       moveWithCollision(enemy, Math.cos(mem.heading) * speed, Math.sin(mem.heading) * speed, room);
+      if (mem.passing && hasCrossed(enemy.getCenter(), mem.lane, room)) {
+        mem.passing = false;
+        mem.lane = null;
+        mem.timer = phase.serpentChase || type.serpentChase;
+        mem.spot = randomSpot();
+      }
     },
     interrupt: function () {}
   },

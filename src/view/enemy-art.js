@@ -315,10 +315,10 @@ const ENEMY_ART = Object.freeze({
     }
   },
   MossWyrm: {
-    // The head (see wyrmHead), drawn at 1.5 times its size to fill the 48x36 hitbox.
+    // The head (see wyrmHead). Every piece of the Wyrm is drawn at its own size.
     sprite: {
       frameTime: 8,
-      scale: 1.5,
+      scale: 1,
       noFlip: true,
       frames: [wyrmCells(0, 32, 48)[0]],
       heads: {
@@ -332,12 +332,12 @@ const ENEMY_ART = Object.freeze({
     // turned round so its point trails.
     body: {
       frameTime: 14,
-      segment: [{ sheet: MOSS_WYRM_SHEET, x: 0, y: 160, w: 16, h: 16 }],
+      // plain and spiky pieces take turns down the body
+      segment: [0, 16].map((x) => ({ sheet: MOSS_WYRM_SHEET, x, y: 160, w: 16, h: 16 })),
       tail: [{ sheet: MOSS_WYRM_SHEET, x: 0, y: 180, w: 32, h: 24 }]
     },
     projectile: {
       frameTime: 5,
-      scale: 2,
       frames: [0, 1, 2, 3].map((i) => ({ sheet: MOSS_WYRM_SHEET, x: i * 8, y: 208, w: 8, h: 8 }))
     }
   },

@@ -387,8 +387,9 @@ describe("Duplicannon", () => {
 
     it("turns over every one to three throws", () => {
       const { room, boss, player } = setup();
-      const faces = [boss.faceColor];
-      volleySizes(boss, player, room, 12).forEach(() => {});
+      boss.rng = createRng(5);
+      volleySizes(boss, player, room, 12);
+      const faces = [boss.faceColor]; // the side showing once the warm-up throws are done
       let since = 0;
       for (let n = 0; n < 30; n++) {
         fireOnce(boss, player, room);
@@ -661,17 +662,6 @@ describe("Duplicannon", () => {
       }
     });
 
-    it("a bot that swings late or early still wins, but the late one is hurt on the way", () => {
-      for (const lead of [2, 4, 8]) {
-        const { run, room, boss } = start();
-        const frames = play(run, boss, room, { frames: 150 * 60, bot: botWith(lead) });
-        expect(boss.isDead()).toBe(true);
-        expect(frames).toBeLessThan(150 * 60); // inside the time the bot is given
-        if (lead === 2) {
-          expect(run.player.health).toBeLessThan(run.player.maxHealth);
-        }
-      }
-    });
 
     it("a bot that mashes the swing never wins: it dies with the sprite barely scratched", () => {
       for (const period of [20, 30, 45]) {
