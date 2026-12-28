@@ -35,6 +35,43 @@ describe("sidescroller rooms", () => {
     expect(side.done).toBeTrue();
   });
 
+  it("counts as standing while dashing along the floor", () => {
+    const side = new SideRoom();
+    side.enemies = [];
+    const player = new Player(0, 0);
+    settle(side, player);
+    side.dash();
+    side.update(player, { x: -1, y: 0 }, false);
+    expect(side.onGround).toBeTrue();
+  });
+
+  it("lets a dash carry the player over spikes", () => {
+    const side = new SideRoom();
+    side.enemies = [];
+    const player = new Player(0, 0);
+    side.body.x = 9 * 16 + 6;
+    side.body.y = 18 * 16 - side.body.h;
+    side.dash();
+    side.update(player, { x: 1, y: 0 }, false);
+    expect(side.body.x).toBeGreaterThan(9 * 16 + 6);
+  });
+
+  it("does not drop the player back in while up is still held", () => {
+    const room = new NormalRoom(0, 0, 640, 400);
+    room.getPlayerSpawn = () => ({ x: 300, y: 200 });
+    room.getOverworldExitAt = () => false;
+    room.getOnwardDoorAt = () => false;
+    const run = new Run({ start: room, rooms: [room] }, "Fire", "Tall", DEFAULT_APPEARANCE);
+    room.enemies = [];
+    room.trapdoor = { col: 14, row: 8 };
+    run.enterSide();
+    run.side.body.x = 27 * 16 + 3;
+    for (let i = 0; i < 400; i++) {
+      run.update({ move: new p5.Vector(0, -1), fire: new p5.Vector(0, 0) });
+    }
+    expect(run.side).toBeNull();
+  });
+
   it("puts one trapdoor in a dungeon, in the same place for the same seed", () => {
     for (let index = 0; index < DUNGEON_DEFINITIONS.length; index++) {
       for (let seed = 1; seed <= 20; seed++) {

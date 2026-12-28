@@ -68,6 +68,14 @@ function spawnSplitEnemies(enemy, room) {
   }
 }
 
+// The sound of picking a drop up off the floor.
+function pickupSound(drop) {
+  if (drop instanceof MoneyDrop) return "coin";
+  if (drop.item instanceof HeartBerry) return "heart_berry";
+  if (drop.item.id.toLowerCase().includes("key")) return "key";
+  return "pickup";
+}
+
 class Run {
   // With just a dungeon, the run starts in the dungeon's start room. With an overworld it starts
   // there instead, and dungeon may be null: dungeonFactory(entrance, overworld, seed) makes the dungeon
@@ -172,6 +180,14 @@ class Run {
   enterSide() {
     this.side = this.room.sideRoom ??= new SideRoom();
     this.side.enter();
+    // the player is not updated down there, so nothing half done may carry over
+    const player = this.player;
+    if (player.isStunned()) player.clearStun();
+    player.dashFrames = 0;
+    player.slashFrames = 0;
+    player.hurtFrames = 0;
+    player.knockbackTimer = 0;
+    player.vel.set(0, 0);
     this.projectiles = [];
     this.enemyProjectiles = [];
   }
@@ -183,7 +199,9 @@ class Run {
     player.pos.set(this.room.x + col * 16 + 8 - player.length / 2, this.room.y + (row + 1) * 16 + 2);
     player.vz = 0;
     player.facing = "down";
+    player.walkFrames = 0;
     this.side = null;
+    this.climbedOut = true; // up is still held from the ladder, and would walk straight back in
   }
 
   // Walks the player through an exit into the next room.
@@ -303,6 +321,7 @@ class Run {
     if (feedback) enemy.lastHitFeedback = null;
     if (dealt <= 0) {
       if (feedback && feedback.blocked) {
+        this.sounds.push("block");
         this.feel.addHit(feedback.x, feedback.y, 0, false, true);
       }
       return;
@@ -381,7 +400,7 @@ class Run {
     for (const orb of this.enemyProjectiles) {
       if (orb.reflectable && orb.isInReach(this.player.getCenter())
           && rectsOverlap(swing, orb.getBounds()) && orb.sendBack()) {
-        this.sounds.push("hit");
+        this.sounds.push("reflect");
       }
     }
   }
@@ -411,16 +430,26 @@ class Run {
     const player = this.player;
     this.sounds = [];
     const healthBefore = player.health;
+    const wasFalling = player.isFalling();
     if (halted) {
       player.walkFrames = 0;
       return [];
     }
     if (this.side) {
       this.side.update(player, move, !frozen && (melee || fire.x !== 0 || fire.y !== 0));
+      this.sounds.push(...this.side.sounds);
       if (this.side.done || player.isDead()) {
+        if (this.side.done) this.sounds.push("stairs");
         this.leaveSide(); // a death plays out in the room above
       }
       return [];
+    }
+    if (this.climbedOut) {
+      if (move.y < 0) {
+        move = new p5.Vector(move.x, 0); // until up is let go
+      } else {
+        this.climbedOut = false;
+      }
     }
     const trapdoor = this.room.trapdoor;
     if (trapdoor && !player.isDead() && !player.isAirborne()) {
@@ -428,6 +457,7 @@ class Run {
       if (Math.floor((center.x - this.room.x) / 16) === trapdoor.col
           && Math.floor((center.y - this.room.y) / 16) === trapdoor.row) {
         this.enterSide();
+        this.sounds.push("stairs");
         return [];
       }
     }
@@ -447,18 +477,23 @@ class Run {
       const entrance = this.inOverworld() ? this.room.getEntranceAt(center.x, center.y) : null;
       const house = this.inOverworld() ? this.room.getHouseAt(center.x, center.y) : null;
       const exit = this.room.getExitAt(center.x, center.y);
+      let travel = null; // the sound of going through, if the player goes anywhere
       if (entrance) {
-        this.enterDungeon(entrance);
+        travel = this.enterDungeon(entrance) && "dungeon_enter";
       } else if (house) {
-        this.enterHouse(house);
+        travel = this.enterHouse(house) && "door";
       } else if (exit && this.inHouse()) {
-        this.leaveHouse();
+        travel = this.leaveHouse() && "door";
       } else if (exit) {
         this.useExit(exit);
+        travel = "door";
       } else if (this.dungeon !== null && this.room.getOverworldExitAt(center.x, center.y)) {
-        this.leaveDungeon();
+        travel = this.leaveDungeon() && "stairs";
       } else if (this.dungeon !== null && this.room.getOnwardDoorAt(center.x, center.y)) {
-        this.advance();
+        travel = this.advance() && "warp";
+      }
+      if (travel) {
+        this.sounds.push(travel);
       }
     }
     const room = this.room;
@@ -486,7 +521,7 @@ class Run {
     }
     for (const drop of pickupItemDrops(player, room)) {
       recordFoundItem(this.stats, drop.item);
-      this.sounds.push("pickup");
+      this.sounds.push(pickupSound(drop));
     }
 
     if (!player.isDead()) {
@@ -508,7 +543,7 @@ class Run {
             const centerY = shot.pos.y + shot.width / 2;
             this.effects.add("poof", centerX, centerY);
             this.feel.shake = Math.max(this.feel.shake, STOMP_SHAKE);
-            this.sounds.push("hit");
+            this.sounds.push("crash");
           }
         }
       }
@@ -532,6 +567,7 @@ class Run {
     player.update(room);
     if (player.splash) {
       this.effects.add("splash", player.splash.x, player.splash.y);
+      this.sounds.push("splash");
       player.splash = null;
     }
     if (player.basketballProjectile !== null
@@ -582,14 +618,19 @@ class Run {
     for (const p of this.enemyProjectiles) {
       if (p.isBoulder && !p.alive) {
         this.effects.add("poof", p.pos.x + p.length / 2, p.pos.y + p.width / 2 - Math.max(0, p.z));
-        this.sounds.push("hit");
+        this.sounds.push("crash");
       }
     }
     this.enemyProjectiles = this.breakWithShots(this.enemyProjectiles);
     updateHazards(this); // traps, and kegs set off by other kegs
     thawIce(this.room);
 
-    if (player.health < healthBefore) {
+    if (!wasFalling && player.isFalling()) {
+      this.sounds.push("fall");
+    }
+    if (healthBefore > 0 && player.isDead()) {
+      this.sounds.push("death");
+    } else if (player.health < healthBefore) {
       this.sounds.push("hurt");
     }
 
@@ -608,6 +649,7 @@ class Run {
         this.enemyProjectiles.push(...enemy.icicleShots());
         this.sounds.push("hit");
       }
+      this.sounds.push("enemy_kill");
       if (!enemy.fell) {
         const center = enemy.getCenter();
         if (enemy.type.explodes) {
@@ -626,6 +668,7 @@ class Run {
     const inFinalRoom = this.inFinalRoom();
     if (findDeadBosses(dead).some((boss) => !inFinalRoom || boss.typeName === FINAL_BOSS_TYPE)) {
       room.bossDefeated = true;
+      this.sounds.push("boss_defeat");
       if (inFinalRoom) {
         // The Archmage takes its minions and its shots with it.
         for (const e of room.enemies) {
@@ -648,6 +691,7 @@ class Run {
       room.onClear(); // opens the doors
       if (dead.length > 0) {
         this.stats.roomsCleared++; // rooms that never had enemies do not count
+        this.sounds.push("room_clear");
       }
     }
     return dead;

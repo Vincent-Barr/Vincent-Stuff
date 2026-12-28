@@ -76,6 +76,7 @@ class SideRoom {
     this.dashCooldown = 0;
     this.walkFrames = 0;
     this.done = false; // true once the player has climbed out
+    this.sounds = []; // names of the sounds this frame made (audio.js)
   }
 
   charAt(px, py) {
@@ -147,11 +148,13 @@ class SideRoom {
   // One frame. move is the walk keys, attack is true while an attack key is held.
   update(player, move, attack) {
     const b = this.body;
+    this.sounds = [];
     if (this.dashCooldown > 0) this.dashCooldown--;
     if (player.invulnFrames > 0) player.invulnFrames--;
     if (this.swing > 0) this.swing--;
     if (attack && !this.attackHeld && this.swing === 0 && player.getMeleeWeapon()) {
       this.swing = SIDE_SWING_FRAMES;
+      this.sounds.push("swing");
       for (const e of this.enemies) e.struck = false;
     }
     this.attackHeld = attack;
@@ -165,7 +168,8 @@ class SideRoom {
     if (this.dashFrames > 0) {
       this.dashFrames--;
       b.vx = (this.facing === "right" ? 1 : -1) * DASH_SPEED * 0.7;
-      b.vy = 0;
+      // on the floor, keep pressing down so the dash still counts as standing
+      b.vy = this.onGround ? SIDE_GRAVITY : 0;
     } else if (this.climbing) {
       b.vy = Math.sign(move.y) * SIDE_CLIMB;
     } else {
@@ -178,12 +182,12 @@ class SideRoom {
       this.done = true;
       return;
     }
-    if (this.touches(b, "^")) {
+    // a dash carries the player over spikes, and only ending in them hurts
+    if (this.dashFrames === 0 && this.touches(b, "^")) {
       this.hurtPlayer(player);
       b.x = this.start.x;
       b.y = this.start.y;
       b.vy = 0;
-      this.dashFrames = 0;
     }
     this.updateEnemies(player);
     const chest = this.chest;
@@ -191,13 +195,16 @@ class SideRoom {
       chest.opened = true;
       player.inventory.add(new Gold(), SIDE_TREASURE);
       player.heal(player.maxHealth);
+      this.sounds.push("chest", "coin");
     }
   }
 
   // Dash cannot be hit, as in the top-down rooms.
   hurtPlayer(player) {
     if (this.dashFrames > 0) return;
-    player.takeDamage(1);
+    if (player.takeDamage(1)) {
+      this.sounds.push(player.isDead() ? "death" : "hurt");
+    }
     player.knockbackTimer = 0; // the top-down shove has no place here
   }
 
@@ -212,6 +219,7 @@ class SideRoom {
         e.struck = true;
         e.hurt = 12;
         e.health -= player.getMeleeWeapon().damage;
+        this.sounds.push(e.health > 0 ? "hit" : "enemy_kill");
       }
       if (e.kind === "f") {
         e.x += e.vx;

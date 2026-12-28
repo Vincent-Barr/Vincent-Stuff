@@ -45,9 +45,17 @@ function handleModalKey(key, keyCode) {
   if (modal === undefined) {
     return false;
   }
+  const { menu } = modal;
+  const before = [menu.index, menu.mode, menu.message];
   modal.onKey(key, keyCode);
-  if (!modal.menu.isActive()) {
+  if (!menu.isActive()) {
     resumeInputBlocked = true;
+    gameAudio.playSfx(menu === activeSkillChoice ? "learn" : "pause_close");
+  } else if (menu.message && menu.message !== before[2]) {
+    const refused = /not enough|not learned|already|cannot|no use|full|sold out/i.test(menu.message);
+    gameAudio.playSfx(refused ? "error" : "coin");
+  } else if (menu.index !== before[0] || menu.mode !== before[1]) {
+    gameAudio.playSfx("menu");
   }
   return true;
 }

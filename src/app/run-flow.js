@@ -178,6 +178,7 @@ function pauseGame() {
     return;
   }
   gameAudio.pauseMusic(); // now, because draw() stops in a hidden tab
+  gameAudio.playSfx("pause_open");
   debugMenu.close();
   const canSave = canSaveRun(run);
   pauseMessage = canSave ? "" : "You can save in the overworld or in a house.";
@@ -205,6 +206,7 @@ function pauseGame() {
 function resumeGame() {
   if (game.resume()) {
     resumeInputBlocked = true; // keys still held from the menu do not move the player
+    gameAudio.playSfx("pause_close");
   }
 }
 

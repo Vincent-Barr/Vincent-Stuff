@@ -22,7 +22,7 @@ function openNearbyChest() {
     return false;
   }
   if (!chest.open(run)) {
-    gameAudio.playSfx("menu"); // locked, and no key for it
+    gameAudio.playSfx("error"); // locked, and no key for it
     return true;
   }
   gameAudio.playSfx("chest");
@@ -43,10 +43,11 @@ function interact() {
   if (npc) {
     faceNpcToward(npc, run.player.getCenter());
     activeDialogue.start(npc);
+    gameAudio.playSfx("text");
     return true;
   }
   if (useFountain(run.player, run.room)) {
-    gameAudio.playSfx("menu");
+    gameAudio.playSfx("heal");
     return true;
   }
   if (useShrine(run.player, run.room)) {
@@ -59,11 +60,11 @@ function interact() {
   const drop = findChoiceDrop(run.player, run.room);
   if (drop) {
     if (!storeChoiceDrop(run.player, run.room, drop)) {
-      gameAudio.playSfx("menu"); // no room in the bag
+      gameAudio.playSfx("error"); // no room in the bag
       return true;
     }
     recordFoundItem(run.stats, drop.item);
-    gameAudio.playSfx("pickup");
+    gameAudio.playSfx(pickupSound(drop));
     return true;
   }
   return false;
@@ -78,10 +79,13 @@ function getSkillKeyNames() {
 // When it closes, keys still held do not act, and a merchant's shop or trainer's lessons open.
 function advanceDialogue() {
   const speaker = activeDialogue.npc;
+  const typing = !activeDialogue.isPageRevealed();
   if (activeDialogue.advance()) {
+    if (!typing) gameAudio.playSfx("text"); // a new page, not the rest of this one
     return;
   }
   resumeInputBlocked = true;
+  gameAudio.playSfx("text_done");
   // What the player chose, or else what this kind of NPC does when a talk ends.
   const action = activeDialogue.takeAction() || (speaker && speaker.talkEndAction);
   if (action) {
@@ -122,7 +126,9 @@ function handleDialogueKey(action, keyCode) {
     advanceDialogue();
   } else if (MENU_KEYS.up.includes(keyCode)) {
     activeDialogue.moveChoice(-1);
+    gameAudio.playSfx("menu");
   } else if (MENU_KEYS.down.includes(keyCode)) {
     activeDialogue.moveChoice(1);
+    gameAudio.playSfx("menu");
   }
 }

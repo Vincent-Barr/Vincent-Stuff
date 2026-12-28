@@ -164,7 +164,7 @@ function burnBrambles(run, col, row) {
     run.effects.add("poof", room.x + (c + 0.5) * room.tileSize, room.y + (r + 0.5) * room.tileSize);
     waiting.push([c + 1, r], [c - 1, r], [c, r + 1], [c, r - 1]);
   }
-  run.sounds.push("hit");
+  run.sounds.push("burn");
 }
 
 // Breaks one barrel or keg. A barrel can drop a little gold; a keg blows up.
@@ -177,7 +177,7 @@ function breakTile(run, col, row, rng = Math.random) {
   room.setTile(col, row, TILE.FLOOR);
   const x = room.x + (col + 0.5) * room.tileSize;
   const y = room.y + (row + 0.5) * room.tileSize;
-  run.sounds.push("hit");
+  run.sounds.push("smash");
   if (type === TILE.KEG) {
     explode(run, x, y);
   } else {
@@ -193,6 +193,7 @@ function breakTile(run, col, row, rng = Math.random) {
 function explode(run, x, y) {
   const room = run.room;
   run.effects.add("blast", x, y);
+  run.sounds.push("explosion");
   run.feel.shake = Math.max(run.feel.shake, 6);
   for (const e of room.enemies) {
     const c = e.getCenter();

@@ -42,6 +42,11 @@ function stepRun({ inputBlocked, halted }) {
     for (const name of new Set(run.sounds)) {
       gameAudio.playSfx(name);
     }
+    // a warning beep once a second while health is a quarter or less
+    const { health, maxHealth } = run.player;
+    if (!halted && health > 0 && health <= maxHealth / 4 && worldFrame % 60 === 0) {
+      gameAudio.playSfx("low_health");
+    }
     if (!halted) {
       worldFrame++;
       if (!debugMenu.open) {
@@ -70,6 +75,7 @@ function checkForVictory() {
     if (game.completeRun()) {
       deleteSave(getFileStorage()); // a won game cannot be continued
       deleteCheckpoint(getFileStorage());
+      gameAudio.playSfx("victory");
       game.profile.resetAfterWin(); // the next game starts without these skills and levels
       saveBank(0);
       completionFrame = 0;

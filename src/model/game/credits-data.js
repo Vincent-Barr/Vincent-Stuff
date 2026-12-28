@@ -20,22 +20,10 @@ const ASSET_CREDITS = Object.freeze([
     license: "CC0 1.0"
   }),
   Object.freeze({
-    asset: "Hit and hurt sounds",
-    creator: "Kenney, Impact Sounds",
-    source: "kenney.nl/assets/impact-sounds",
-    license: "CC0 1.0"
-  }),
-  Object.freeze({
-    asset: "Swing, pickup and chest sounds",
-    creator: "Kenney, RPG Audio",
-    source: "kenney.nl/assets/rpg-audio",
-    license: "CC0 1.0"
-  }),
-  Object.freeze({
-    asset: "Shot and menu sounds",
-    creator: "Kenney, Interface Sounds",
-    source: "kenney.nl/assets/interface-sounds",
-    license: "CC0 1.0"
+    asset: "Sound effects",
+    creator: "Nintendo",
+    source: "The Legend of Zelda: Link's Awakening",
+    license: "Copyrighted, unlicensed"
   }),
   Object.freeze({
     asset: "Background music",

@@ -37,7 +37,7 @@ describe("GameAudio", function () {
 
   it("maps every event to a file", function () {
     for (const name of ["swing", "hit", "shoot", "hurt", "pickup", "chest", "menu"]) {
-      expect(SFX[name]).toMatch(/^assets\/audio\/\w+\.ogg$/);
+      expect(SFX[name]).toMatch(/^assets\/audio\/zelda\/[^\/]+\.wav$/);
     }
   });
 

@@ -2,14 +2,51 @@
 // Load after settings.js and music-tracks.js.
 
 // The file of each sound the game makes.
+const SFX_FOLDER = "assets/audio/zelda/"; // the Link's Awakening sounds, under their own file names
 const SFX = Object.freeze({
-  swing: "assets/audio/swing.ogg",
-  hit: "assets/audio/hit.ogg",
-  shoot: "assets/audio/shoot.ogg",
-  hurt: "assets/audio/hurt.ogg",
-  pickup: "assets/audio/pickup.ogg",
-  chest: "assets/audio/chest.ogg",
-  menu: "assets/audio/menu.ogg",
+  swing: SFX_FOLDER + "Owl flap - Boomerang Swing.wav",
+  hit: SFX_FOLDER + "Enemy Hit.wav",
+  shoot: SFX_FOLDER + "Master Sword Beam.wav",
+  hurt: SFX_FOLDER + "Bump.wav",
+  pickup: SFX_FOLDER + "Item get.wav",
+  chest: SFX_FOLDER + "Door unlock - Treasure Open.wav",
+  menu: SFX_FOLDER + "Menu Select.wav",
+  menu_pick: SFX_FOLDER + "Menu Pick.wav",
+  error: SFX_FOLDER + "Error.wav",
+  pause_open: SFX_FOLDER + "Pause Menu Open.wav",
+  pause_close: SFX_FOLDER + "Pause Menu Close.wav",
+  text: SFX_FOLDER + "Text.wav",
+  text_done: SFX_FOLDER + "Text complete.wav",
+  coin: SFX_FOLDER + "Rupee Get.wav",
+  heal: SFX_FOLDER + "Heart Collect.wav",
+  heart_berry: SFX_FOLDER + "Heart Container Collected.wav",
+  key: SFX_FOLDER + "Treasure Get (Small).wav",
+  drop: SFX_FOLDER + "Metal object land.wav",
+  secret: SFX_FOLDER + "Hidden Treasure.wav",
+  learn: SFX_FOLDER + "Treasure Get (Big).wav",
+  jump: SFX_FOLDER + "Jump.wav",
+  dash: SFX_FOLDER + "Land - Pegasus Boots part.wav",
+  skill: SFX_FOLDER + "Magic Sprinkle.wav",
+  switch_weapon: SFX_FOLDER + "Power Lift.wav",
+  splash: SFX_FOLDER + "Entering water.wav",
+  fall: SFX_FOLDER + "Fall 1.wav",
+  death: SFX_FOLDER + "Death.wav",
+  low_health: SFX_FOLDER + "HP Low.wav",
+  enemy_kill: SFX_FOLDER + "Enemy Kill.wav",
+  boss_defeat: SFX_FOLDER + "Heart Container (Complete Heart Pieces).wav",
+  room_clear: SFX_FOLDER + "One-Way Door.wav",
+  explosion: SFX_FOLDER + "Bomb - Intro Lightning.wav",
+  bomb_place: SFX_FOLDER + "Poke 1.wav",
+  smash: SFX_FOLDER + "Object Smash.wav",
+  burn: SFX_FOLDER + "Ignition.wav",
+  crash: SFX_FOLDER + "Wall crash - Darknut Statue Stomp.wav",
+  reflect: SFX_FOLDER + "Clank.wav",
+  block: SFX_FOLDER + "Shield.wav",
+  door: SFX_FOLDER + "Door.wav",
+  stairs: SFX_FOLDER + "Stairs.wav",
+  dungeon_enter: SFX_FOLDER + "Dungeon Opening 1.wav",
+  warp: SFX_FOLDER + "Warp Tile.wav",
+  victory: SFX_FOLDER + "Treasure Get (Big).wav",
   widow_armor_block: "assets/audio/widow_armor_block.wav",
   widow_claw_break: "assets/audio/widow_claw_break.wav",
   widow_crush: "assets/audio/widow_crush.wav",
@@ -29,6 +66,8 @@ const SFX = Object.freeze({
   widow_wall_impact: "assets/audio/widow_wall_impact.wav"
 });
 const SFX_GAIN = Object.freeze({widow_mechanical_footstep: .32, widow_steam: .20, widow_armor_block: .55, widow_fire_windup: .55, widow_dash_windup: .55});
+// Sounds cut off after this many seconds, for files too long for how often they play.
+const SFX_MAX_SECONDS = Object.freeze({swing: .3});
 const MUSIC_FADE_FRAMES = 45; // how long a piece of music takes to fade out, in frames
 const MUSIC_LOOP_LEAD = 0.025; // seconds early the repeat starts, to cover the time play() takes
 const MUSIC_LOOP_PREPARE = 5; // seconds before the end that the repeat's copy of the file is made ready
@@ -173,7 +212,11 @@ class GameAudio {
     }
     // a new one each time, so a sound can overlap itself
     const sound = this.load(path, this.settings.sfxVolume * (SFX_GAIN[name] ?? 1));
-    return this.start(sound);
+    const started = this.start(sound);
+    if (started && SFX_MAX_SECONDS[name] !== undefined) {
+      setTimeout(() => sound.pause(), SFX_MAX_SECONDS[name] * 1000);
+    }
+    return started;
   }
 
   // Says which track should be playing: an id from MUSIC_TRACKS, or null for silence. Call as often as you

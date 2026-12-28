@@ -13,6 +13,7 @@ function toggleInventoryMenu() {
     return false;
   }
   clearInventoryUiState();
+  gameAudio.playSfx(wasInventoryOpen ? "pause_close" : "pause_open");
   if (wasInventoryOpen) {
     resumeInputBlocked = true;
   }
@@ -37,16 +38,18 @@ function handleInventoryKey(keyCode) {
     const slot = inventoryCursorSlot(inventory, inventoryUi.cursor);
     const held = inventory.contents().find((c) => c.slotIndex === slot.slotIndex);
     if (held && equipQuickSlot(inventory, action.index, held.item)) {
-      gameAudio.playSfx("menu");
+      gameAudio.playSfx("menu_pick");
     }
   } else if (action.type === "use") {
-    useInventorySlot(inventory, run.player, inventoryCursorSlot(inventory, inventoryUi.cursor));
+    const used = useInventorySlot(inventory, run.player, inventoryCursorSlot(inventory, inventoryUi.cursor));
+    gameAudio.playSfx(used ? "menu_pick" : "error");
   } else {
     // the item clicked on, if there is one, else the one under the keyboard cursor
     const picked = inventoryUi.selection;
-    dropInventorySlot(inventory, run.player, run.room, picked === null
+    const dropped = dropInventorySlot(inventory, run.player, run.room, picked === null
       ? inventoryCursorSlot(inventory, inventoryUi.cursor)
       : { ...picked, kind: picked.sourceKind });
+    if (dropped) gameAudio.playSfx("drop");
   }
   // the keyboard takes over from the mouse, and the box describes the item under the cursor
   clearInventoryUiState();
@@ -67,6 +70,9 @@ function inventoryMousePressed(pointer) {
       inventory, run.player, inventoryUi.selection, contextAction.id, run.room
     );
     inventoryUi.infoLines = result.infoLines;
+    if (contextAction.id !== "view") {
+      gameAudio.playSfx(!result.success ? "error" : contextAction.id === "drop" ? "drop" : "menu_pick");
+    }
     if (result.success && contextAction.id !== "view") {
       inventoryUi.selection = null;
     }

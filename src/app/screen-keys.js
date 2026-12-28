@@ -18,9 +18,7 @@ function menuScreenKey(key, keyCode) {
   const menu = getScreenMenu();
   const selected = menu.selected;
   if (handleWidgetMenuKey(menu, keyCode)) {
-    if (menu.selected !== selected) {
-      gameAudio.playSfx("menu");
-    }
+    gameAudio.playSfx(menu.selected !== selected ? "menu" : "menu_pick");
     return false;
   }
 }
@@ -173,13 +171,16 @@ function playingKey(key, keyCode) {
     return false;
   }
   if (isWeaponSwitchKey(key, bindings)) {
-    run.player.switchWeapon();
+    if (run.player.switchWeapon()) gameAudio.playSfx("switch_weapon");
     return false;
   }
   // In a sidescroller room only jumping and Dash work so far.
   if (run.side && ["interact", "skill", "item1", "item2", "item3", "jump"].includes(action)) {
-    if (action === "jump") run.side.jump();
-    if (action === "skill" && run.player.getEquippedSkill() === "dash") run.side.dash();
+    if (action === "jump") {
+      if (run.side.onGround || run.side.climbing) gameAudio.playSfx("jump");
+      run.side.jump();
+    }
+    if (action === "skill" && run.player.getEquippedSkill() === "dash" && run.side.dash()) gameAudio.playSfx("dash");
     return false;
   }
   if (action === "interact" && interact()) {
@@ -189,22 +190,30 @@ function playingKey(key, keyCode) {
   // moves on to the next one the player knows. Not while talking: the world is halted then.
   if (action === "skill") {
     if (!activeDialogue.isActive()) {
-      run.player.useSkill(run.room);
+      if (run.player.useSkill(run.room)) {
+        gameAudio.playSfx(run.player.getEquippedSkill() === "dash" ? "dash" : "skill");
+      }
     }
     return false;
   }
   if (action === "item1" || action === "item2" || action === "item3") {
-    useQuickSlot(run, Number(action.slice(4)) - 1);
+    const index = Number(action.slice(4)) - 1;
+    const id = quickSlots(run.player.inventory)[index]; // read first: using the last one empties it
+    if (useQuickSlot(run, index)) {
+      gameAudio.playSfx(id === "bomb" ? "bomb_place" : "heal");
+    } else {
+      gameAudio.playSfx("error");
+    }
   }
   if (action === "switchSkill") {
-    run.player.switchSkill();
+    if (run.player.switchSkill()) gameAudio.playSfx("menu");
     return false;
   }
   // Jump. Not while talking: the world is halted then, so the jump would hang in the air. (The
   // shop, lessons and skill choice screens take every key before this point.)
   if (action === "jump") {
     if (!activeDialogue.isActive()) {
-      run.player.jump();
+      if (run.player.jump()) gameAudio.playSfx("jump");
     }
     return false;
   }
@@ -278,8 +287,8 @@ function handleMenuKey(key) {
       game.menuIndex = activeFile;
       refreshFileSummaries();
     }
-  } else {
-    game.confirmMenuChoice();
+  } else if (game.confirmMenuChoice()) {
+    gameAudio.playSfx("menu_pick");
   }
   return true;
 }

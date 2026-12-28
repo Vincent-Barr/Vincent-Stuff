@@ -92,6 +92,8 @@ function updateBombs(run) {
   room.bombs = room.bombs.filter((bomb) => bomb.timer > 0);
   for (const bomb of due) {
     explode(run, bomb.x, bomb.y);
-    openHiddenDoors(run, bomb.x, bomb.y);
+    if (openHiddenDoors(run, bomb.x, bomb.y)) {
+      run.sounds.push("secret");
+    }
   }
 }
