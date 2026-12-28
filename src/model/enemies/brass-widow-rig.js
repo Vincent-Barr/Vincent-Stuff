@@ -1,20 +1,22 @@
 // V10 procedural animation and state machine. All geometry is room-local.
 // No rendering, input or DOM dependencies; each instance owns its own simulation.
 const BRASS_WIDOW_META = Object.freeze({
-  image: "brass_widow_rotating_rig_sheet.png",
-  width: 96,
-  height: 48,
+  image: "Brass Widow.png",
+  width: 119,
+  height: 160,
   frames: {
-    body: { x: 0, y: 0, w: 48, h: 48, contentBounds: [7, 3, 40, 35], sourceOrigin: [5, 0] },
-    head: { x: 48, y: 0, w: 15, h: 15, cell: { x: 48, y: 0, w: 16, h: 16 }, restOffsetOnBody: [16, 26] },
-    chimney: { x: 68, y: 2, w: 8, h: 11, cell: { x: 64, y: 0, w: 16, h: 16 }, restOffsetOnBody: [13, 0] },
-    upperLeg: { x: 53, y: 18, w: 5, h: 12, cell: { x: 48, y: 16, w: 16, h: 16 } },
-    lowerLegGrapple: { x: 70, y: 20, w: 4, h: 8, cell: { x: 64, y: 16, w: 16, h: 16 } },
-    claw: { x: 52, y: 36, w: 8, h: 8, cell: { x: 48, y: 32, w: 16, h: 16 } },
-    kneeJoint: { x: 70, y: 38, w: 4, h: 4, cell: { x: 64, y: 32, w: 16, h: 16 } },
-    hipRear: { x: 82, y: 2, w: 5, h: 5 },
-    hipMiddle: { x: 82, y: 16, w: 6, h: 6 },
-    hipFront: { x: 82, y: 30, w: 7, h: 7 }
+    body: { x: 0, y: 0, w: 32, h: 32, restOffsetOnBody: [8, 3] },
+    core: { x: 0, y: 32, w: 32, h: 32 },
+    head: { x: 0, y: 64, w: 15, h: 16, restOffsetOnBody: [16, 26] },
+    upperLeg: { x: 6, y: 80, w: 4, h: 16 },
+    lowerLegGrapple: { x: 2, y: 96, w: 4, h: 8 },
+    claw: { x: 0, y: 104, w: 8, h: 8 },
+    chimney: { x: 4, y: 112, w: 8, h: 16, restOffsetOnBody: [13, -5] },
+    hipFront: { x: 0, y: 128, w: 8, h: 8 },
+    hipMiddle: { x: 8, y: 128, w: 7, h: 7 },
+    hipRear: { x: 15, y: 128, w: 6, h: 6 },
+    kneeJoint: { x: 21, y: 128, w: 5, h: 5 },
+    gear: { x: 0, y: 144, w: 15, h: 16 }
   },
   hipCentersOnBody: {
     leftRear: [9.5, 10.5],
@@ -372,7 +374,7 @@ function createBrassWidowRig(enemy) {
       Math.sin(headPhase) * (0.65 + 1.55 * t) * (overheated() ? 1.25 : 1) * startupHeadLift()
     );
   }
-  const PIPE_PIVOT = makePoint(5, 10.5),
+  const PIPE_PIVOT = makePoint(5, 15.5),
     PIPE_MOUTH = makePoint(3, 0.5);
   function chimneyBase() {
     const f = META.frames.chimney;

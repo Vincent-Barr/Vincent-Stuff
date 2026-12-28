@@ -1,5 +1,5 @@
 // Draws V10's original sprites and effects into a reusable 1:1 transparent pixel buffer.
-let brassWidowSheet, brassWidowCore, brassWidowGear, brassWidowBuffer;
+let brassWidowSheet, brassWidowBuffer;
 const WIDOW_HIT_TINTS = Object.freeze({
   hurt: [255, 110, 110],
   block: [170, 210, 255],
@@ -7,8 +7,7 @@ const WIDOW_HIT_TINTS = Object.freeze({
   transition: [255, 160, 60]
 });
 let brassWidowTinted = {};
-let brassWidowStartupSheets = [],
-  brassWidowStartupGears = [];
+let brassWidowStartupSheets = [];
 function widowTintImage(source, tint) {
   const canvas = document.createElement("canvas");
   canvas.width = source.width;
@@ -23,9 +22,7 @@ function widowTintImage(source, tint) {
   return canvas;
 }
 async function loadBrassWidowArt() {
-  brassWidowSheet = (await loadImageFile("assets/enemy/brass-widow.png")).canvas;
-  brassWidowCore = (await loadImageFile("assets/enemy/brass-widow-core.png")).canvas;
-  brassWidowGear = (await loadImageFile("assets/enemy/brass-widow-gear.png")).canvas;
+  brassWidowSheet = (await loadImageFile("assets/enemy/Brass Widow.png")).canvas;
   // Quantized brightness for a genuinely unpowered-looking chassis, without changing its art.
   brassWidowStartupSheets = Array.from({ length: 9 }, (_, i) => {
     const t = i / 8;
@@ -35,20 +32,8 @@ async function loadBrassWidowArt() {
       Math.round(112 + 143 * t)
     ]);
   });
-  brassWidowStartupGears = Array.from({ length: 9 }, (_, i) => {
-    const t = i / 8;
-    return widowTintImage(brassWidowGear, [
-      Math.round(92 + 163 * t),
-      Math.round(101 + 154 * t),
-      Math.round(112 + 143 * t)
-    ]);
-  });
   for (const [kind, tint] of Object.entries(WIDOW_HIT_TINTS)) {
-    brassWidowTinted[kind] = {
-      sheet: widowTintImage(brassWidowSheet, tint),
-      core: widowTintImage(brassWidowCore, tint),
-      gear: widowTintImage(brassWidowGear, tint)
-    };
+    brassWidowTinted[kind] = widowTintImage(brassWidowSheet, tint);
   }
 }
 function paintBrassWidow(c, rig) {
@@ -100,8 +85,7 @@ function paintBrassWidow(c, rig) {
     ai.state === "startup"
       ? brassWidowStartupSheets[Math.round(startupIgnition() * 8)] || brassWidowSheet
       : brassWidowSheet;
-  let sprite = awakeSheet,
-    openCoreArt = brassWidowCore;
+  let sprite = awakeSheet;
   const allHurt = ai.allFlash > 0,
     transition = ai.armorBreakFlash > 0.85 && Math.floor(simClock * 18) % 2 === 0;
   const bodyTint =
@@ -117,8 +101,7 @@ function paintBrassWidow(c, rig) {
           ? "weak"
           : null;
   const setTint = (kind) => {
-    sprite = brassWidowTinted[kind]?.sheet || awakeSheet;
-    openCoreArt = brassWidowTinted[kind]?.core || brassWidowCore;
+    sprite = brassWidowTinted[kind] || awakeSheet;
   };
   // Apply the same tint to the procedural flames, not to their independent sparks.
   const fireColor = (hex) => {
@@ -132,22 +115,19 @@ function paintBrassWidow(c, rig) {
     c.save();
     c.translate(Math.round(body.x + v.x), Math.round(body.y + v.y));
     c.rotate(body.a);
-    drawPart(c, "body", -ORIGIN.x, -ORIGIN.y);
+    const [x, y] = META.frames.body.restOffsetOnBody;
+    drawPart(c, "body", x - ORIGIN.x, y - ORIGIN.y);
     c.restore();
   }
   function drawOpenCore(c) {
     if (phase() !== 3 && !ai.won) return;
-    const v = bodyVisual(),
-      ang = body.a,
-      center = world(pt(0, -1), { x: Math.round(body.x + v.x), y: Math.round(body.y + v.y), a: ang });
-    const pulse = 0.04 * Math.sin(simClock * 7) + 0.02 * Math.sin(simClock * 15 + 0.6),
-      breath = 0.04 * Math.sin(simClock * 3.4),
-      w = 31 * (1 + pulse),
-      h = 30 * (1 + pulse + breath * 0.35);
+    const v = bodyVisual();
     c.save();
-    c.translate(Math.round(center.x), Math.round(center.y));
-    c.rotate(ang);
-    c.drawImage(openCoreArt, -w / 2, -h / 2, w, h);
+    c.translate(Math.round(body.x + v.x), Math.round(body.y + v.y));
+    c.rotate(body.a);
+    const [x, y] = META.frames.body.restOffsetOnBody;
+    drawPart(c, "core", x - ORIGIN.x, y - ORIGIN.y);
+    c.translate(0, -1);
     c.save();
     c.beginPath();
     c.ellipse(0, 2, 8.5, 7.2, 0, 0, TAU);
@@ -210,18 +190,14 @@ function paintBrassWidow(c, rig) {
       y: Math.round(body.y + v.y),
       a: body.a
     });
-    const art =
-      brassWidowTinted[bodyTint]?.gear ||
-      (ai.state === "startup" ? brassWidowStartupGears[Math.round(startupIgnition() * 8)] : brassWidowGear) ||
-      brassWidowGear;
-    if (!art) return;
     c.save();
     c.imageSmoothingEnabled = false;
     // Like the chimney, the accessory stays upright as its attachment orbits
     // the rotating chassis. Only the cog turns around its own axle.
     c.translate(Math.round(mount.x) + 0.5, Math.round(mount.y) - 5 + 0.5);
     c.rotate((simClock * 0.7) % TAU);
-    c.drawImage(art, -art.width / 2, -art.height / 2);
+    const g = META.frames.gear;
+    drawPart(c, "gear", -g.w / 2, -g.h / 2);
     c.restore();
   }
   function drawChimney(c) {
@@ -234,9 +210,8 @@ function paintBrassWidow(c, rig) {
     // The base orbits with the leg rig; the pipe remains upright in screen space.
     const u = clamp((phase - PRESSURE_START) / PRESSURE_TRAVEL, 0, 1),
       active = phase >= PRESSURE_START && phase < PRESSURE_START + PRESSURE_TRAVEL;
-    const wave = 9.5 - u * 10;
+    const wave = f.h - 1.5 - u * f.h;
     for (let row = 0; row < f.h; row++) {
-      const center = row < 5 ? 3 : row === 5 ? 4 : 5;
       const swell = active
         ? Math.round(
             (overheated() ? 2.8 : 2.2) *
@@ -244,9 +219,7 @@ function paintBrassWidow(c, rig) {
               Math.min(1, u * 9, (1 - u) * 9)
           )
         : 0;
-      // Stretch around the occupied row's center, not the transparent margins.
-      const left = row < 5 ? 0 : row === 5 ? 1 : 2;
-      c.drawImage(sprite, f.x + left, f.y + row, 6, 1, x + center - 3 - swell, y + row, 6 + swell * 2, 1);
+      c.drawImage(sprite, f.x, f.y + row, f.w, 1, x - swell, y + row, f.w + swell * 2, 1);
     }
   }
   function drawSteam(c) {
@@ -505,7 +478,7 @@ function paintBrassWidow(c, rig) {
     }
     segment(c, "upperLeg", h, knee);
     segment(c, "lowerLegGrapple", knee, lifted, true);
-    drawPart(c, "kneeJoint", Math.round(knee.x) - 2, Math.round(knee.y) - 2);
+    drawPart(c, "kneeJoint", Math.round(knee.x - 2.5), Math.round(knee.y - 2.5));
     c.save();
     c.translate(Math.round(lifted.x), Math.round(lifted.y));
     c.rotate(Math.atan2(lifted.y - knee.y, lifted.x - knee.x) - Math.PI / 2);
@@ -566,7 +539,7 @@ function paintBrassWidow(c, rig) {
   c.restore();
 }
 function drawBrassWidow(enemy, alpha = 255) {
-  if (!brassWidowSheet || !brassWidowCore) return;
+  if (!brassWidowSheet) return;
   const state = enemy.rig.viewState(),
     { body, ai, steam, particles, fireTrail, ox, oy } = state;
   // A single reusable buffer; include every long cable and detached effect, even off the body.
