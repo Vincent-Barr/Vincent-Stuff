@@ -64,13 +64,23 @@ class PlayerMovementMethods {
     if (!this.canJump()) {
       return false;
     }
-    this.vz = JUMP_VELOCITY * (this.hasGearUpgrade("springLegs") ? SPRING_LEGS_JUMP : 1);
+    this.vz = JUMP_VELOCITY * this.jumpBoost();
+    this.leaveWater();
+    return true;
+  }
+
+  // The Spring Legs upgrade makes every jump stronger.
+  jumpBoost() {
+    return this.hasGearUpgrade("springLegs") ? SPRING_LEGS_JUMP : 1;
+  }
+
+  // Climbs out of the water at the start of a jump of any kind.
+  leaveWater() {
     if (this.swimming) {
       this.swimming = false;
       this.swimFrames = 0;
       this.splash = this.getCenter(); // the run turns this into a splash effect
     }
-    return true;
   }
 
   // Starts falling into a pit. It costs health. While falling the player cannot steer, shoot or be

@@ -10,8 +10,8 @@ const HUD_SMALL_DIGITS = Object.freeze([0, 8, 16, 25, 34, 43, 52, 61, 70, 79]);
 
 // The column of each element on the box and pedestal rows. 0 is the plain gray one.
 const HUD_ELEMENT_COLUMNS = Object.freeze({ Fire: 1, Ice: 2, Mind: 3, Plant: 4, Water: 5, Plasma: 6 });
-const HUD_SKILL_ICONS = Object.freeze({ dash: 0, drill: 1, basketball: 2, flash: 3, mend: 4 });
-const HUD_SKILL_UPGRADES = Object.freeze({ drill: "elementDrill", flash: "elementFlash", mend: "elementMend" });
+const HUD_SKILL_ICONS = Object.freeze({ dash: 0, drill: 1, basketball: 2, flash: 3, capeJump: 4, spinJump: 5 });
+const HUD_SKILL_UPGRADES = Object.freeze({ drill: "elementDrill", flash: "elementFlash" });
 // Where each key picture is on the sheet: x, y, width.
 const HUD_KEYS = Object.freeze({
   E: [0, 880, 16], F: [16, 880, 16], Q: [32, 880, 16], I: [48, 880, 16], R: [64, 880, 16],

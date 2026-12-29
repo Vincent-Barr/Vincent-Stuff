@@ -21,8 +21,11 @@
 //   speedFactor         optional: how much of their walking speed the player has while it lasts
 
 const FLASH_EFFECT_FRAMES = 20; // how long the ring of light is drawn
-const MEND_EFFECT_FRAMES = 40; // how long the green glow of a mend is drawn
-const ELEMENT_BURST_RADIUS = 80; // pixels from the player's middle that the Element Drill and Element Mend reach
+const ELEMENT_BURST_RADIUS = 80; // pixels from the player's middle that the Element Drill reaches
+// Twice the height of a normal jump (about 32 pixels to its 16). Shared by the cape jump and the
+// leap out of the drill.
+const HIGH_JUMP_VELOCITY = 3.5;
+const BALL_CATCH_REACH = 32; // pixels between middles at which the ball can be caught
 const SKILL_CHOICE_COUNT = 3; // how many skills a locked chest offers to pick from (see rollSkillChoices)
 
 // The way the player faces during a frame of the drill's spin: two full turns over the frames.
@@ -81,7 +84,7 @@ const SKILL_DEFS = Object.freeze({
     name: "Drill",
     description: "Spin down into the ground and tunnel through the walls inside a room, slower than "
       + "you walk. Nothing can hit you, but you cannot attack either. Press the key again to dig "
-      + "back up; you also come up when you enter another room.",
+      + "back up, or jump to burst out high into the air.",
     cooldown: 480, // counted from when the player comes back up
     cooldownFromEnd: true,
     duration: Infinity, // until the player digs up, or leaves the room
@@ -151,61 +154,59 @@ const SKILL_DEFS = Object.freeze({
       return true;
     }
   }),
-  mend: Object.freeze({
-    name: "Mend",
-    description: "Knit your wounds back together and win back a little health. "
-      + "It does nothing, and does not need to recharge, while you are not hurt.",
-    cooldown: 2400,
-    duration: 0,
-    healAmount: 1, // health points restored
-    strongHealAmount: 2, // with the Strong Mend upgrade: a full heart
-    canUse: (player) => player.health < player.maxHealth,
-    start(player, room) {
-      const amount = player.hasSkillUpgrade("strongMend") ? this.strongHealAmount : this.healAmount;
-      player.heal(amount);
-      if (player.hasSkillUpgrade("elementMend")) {
-        player.applyElementAround(room, ELEMENT_BURST_RADIUS); // the Element Mend upgrade
+  capeJump: Object.freeze({
+    name: "Cape Jump",
+    description: "Leap twice as high as usual, then open your cape and float down like a feather.",
+    cooldown: 60, // counted from landing
+    cooldownFromEnd: true,
+    duration: Infinity, // until the player lands
+    fallSpeed: 0.35, // pixels per frame once the cape is open
+    // From the ground, or on the way out of the drill.
+    canUse: (player) => !player.isAirborne() || player.drillLeap,
+    start(player) {
+      player.leaveWater();
+      player.vz = HIGH_JUMP_VELOCITY * player.jumpBoost();
+      player.airFrames = 1;
+      player.drillLeap = false;
+    },
+    update(player, room) {
+      if (!player.isAirborne()) {
+        player.endSkill(room);
       }
-      player.skillEffectKind = "mend";
-      player.skillEffectTimer = MEND_EFFECT_FRAMES;
-      player.skillEffectRadius = 0;
-      return amount;
+    }
+  }),
+  spinJump: Object.freeze({
+    name: "Spin Jump",
+    description: "Twirl just above the ground for a moment, carrying yourself over wide gaps.",
+    cooldown: 90, // counted from when the twirl ends
+    cooldownFromEnd: true,
+    duration: 55, // frames of twirling
+    hoverHeight: 8, // pixels above where it began
+    riseSpeed: 2,
+    speedFactor: 1.3,
+    canUse: (player) => !player.isAirborne(),
+    start(player) {
+      player.leaveWater();
+      player.hoverZ = (player.floorZ || 0) + this.hoverHeight;
+      player.z += this.riseSpeed; // off the ground at once, so a pit cannot take them
+      player.vz = 0;
+      player.airFrames = 1;
+    },
+    update(player) {
+      player.facing = SPIN_ORDER[Math.floor(player.airFrames / 3) % 4];
     }
   }),
   basketball: Object.freeze({
     name: "Basketball",
-    description: "Launch a basketball that bounces around the room and hurts enemies until it falls in a pit or you leave.",
-    cooldown: 1200,
-    duration: Infinity,
+    description: "Hold the key to hold a basketball and let go to throw it. It bounces around the "
+      + "room and hurts enemies; press and hold the key beside it to catch it again. It is lost "
+      + "down a pit or when you leave the room.",
+    cooldown: 1200, // counted from when the ball is lost
+    duration: 0, // the ball looks after itself (see updateBall), so other skills can be used
     cooldownFromEnd: true,
-    start(player) {
-      const directions = {
-        up: new p5.Vector(0, -1),
-        right: new p5.Vector(1, 0),
-        down: new p5.Vector(0, 1),
-        left: new p5.Vector(-1, 0)
-      };
-      const center = player.getCenter();
-      player.basketballProjectile = new BasketballProjectile(
-        center.x,
-        center.y,
-        directions[player.facing]
-      );
-      if (player.hasSkillUpgrade("elementBall")) {
-        player.basketballProjectile.element = player.mageClass; // the Element Ball upgrade
-        player.basketballProjectile.statusBonus = player.getStatusBonus(player.mageClass);
-      }
-    },
-    update(player, room) {
-      if (player.basketballProjectile === null || !player.basketballProjectile.alive) {
-        player.endSkill(room);
-      }
-    },
-    end(player) {
-      if (player.basketballProjectile !== null) {
-        player.basketballProjectile.alive = false;
-        player.basketballProjectile = null;
-      }
+    start(player, room) {
+      player.ballRoom = room;
+      player.holdNewBall();
     }
   })
 });

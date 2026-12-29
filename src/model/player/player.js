@@ -23,7 +23,8 @@ const FINISHER_KNOCKBACK = 2; // the last swing of a combo shoves this many time
 const DASH_SPEED = 7; // pixels per frame
 const DASH_FRAMES = 8;
 const DASH_IFRAMES = 10;
-const DASH_COOLDOWN = 40; // frames from the start of a dash to the next one
+const DASH_COOLDOWN = 90; // frames from the start of a dash to the next one
+const DASH_TRAIL_FRAMES = 14; // how long each after-image of a dash takes to fade
 const CLASS_DURATION_BONUS = 1.25; // a weapon of the player's own element builds its effect up for longer
 
 class Player {
@@ -60,12 +61,17 @@ class Player {
     this.skillRoom = null; // the room the active skill began in; it ends if the player leaves it
     this.skillEffectTimer = 0; // frames left of the burst the view draws for a skill just used
     this.skillEffectRadius = 0; // how far that burst reaches, in pixels
-    this.basketballProjectile = null; // the basketball skill's projectile, while it is in play
+    this.basketballProjectile = null; // the basketball skill's ball, in the hands or bouncing
+    this.ballHeld = false; // true while the ball is in the player's hands
+    this.ballRoom = null; // the room the ball was thrown in; it is lost if the player leaves it
+    this.drillLeap = false; // in the air after jumping out of the drill
+    this.hoverZ = 0; // the height a spin jump twirls at
+    this.dashTrail = []; // where the player has just dashed from: { x, y, z, facing, life }
     this.drillPhase = null; // while drilling: "burying", "under" or "surfacing" (the drill in skills.js)
     this.drillFrames = 0; // frames spent in that phase
     this.hypnoTimer = 0; // frames of reversed controls left
     this.moveIntent = new p5.Vector(0, 0); // where the walk keys point right now (the run sets it); a dash goes that way
-    this.skillEffectKind = null; // which skill the burst is for: "flash" or "mend" (null when none has been used)
+    this.skillEffectKind = null; // which skill the burst is for: "flash" (null when none has been used)
 
     // Animation state. The view reads these to pick a sprite frame.
     this.facing = "down"; // "down", "up", "left" or "right"
@@ -118,6 +124,7 @@ class Player {
     }
     this.countDownTimers();
     this.updateDash(room);
+    this.updateDashTrail();
     this.updateSlash();
     if (this.isFalling()) {
       this.fallFrames = Math.min(this.fallFrames + 1, PLAYER_FALL_FRAMES);
@@ -134,13 +141,49 @@ class Player {
     if (room && room.pushOutOfBlocks && !this.isDrilling()) {
       room.pushOutOfBlocks(this);
     }
-    if (this.isAirborne()) {
-      this.airFrames++;
-      if (stepHeight(this, GRAVITY, this.floorZ)) {
-        this.airFrames = 0;
-      }
-    }
+    this.updateHeight();
     this.fallIntoPit(room);
+  }
+
+  // One frame up or down. A spin jump holds its height, and an open cape falls like a feather.
+  updateHeight() {
+    if (this.activeSkill === "spinJump") {
+      this.airFrames++;
+      this.vz = 0;
+      this.z = Math.max(this.floorZ, Math.min(this.hoverZ, this.z + SKILL_DEFS.spinJump.riseSpeed));
+      return;
+    }
+    if (!this.isAirborne()) {
+      this.airFrames = 0;
+      this.drillLeap = false;
+      return;
+    }
+    this.airFrames++;
+    let landed = false;
+    if (this.isCapeOpen()) {
+      this.z -= SKILL_DEFS.capeJump.fallSpeed;
+      this.vz = 0;
+      landed = this.z <= this.floorZ;
+      this.z = Math.max(this.z, this.floorZ);
+    } else {
+      landed = stepHeight(this, GRAVITY, this.floorZ);
+    }
+    if (landed) {
+      this.airFrames = 0;
+      this.drillLeap = false;
+    }
+  }
+
+  // Leaves an after-image behind on every frame of a dash, and fades the old ones.
+  updateDashTrail(dashing = this.dashFrames > 0) {
+    for (const ghost of this.dashTrail) {
+      ghost.life--;
+    }
+    this.dashTrail = this.dashTrail.filter((ghost) => ghost.life > 0);
+    if (dashing && !this.isDead()) {
+      this.dashTrail.push({ x: this.pos.x, y: this.pos.y, z: this.z, facing: this.facing,
+        life: DASH_TRAIL_FRAMES });
+    }
   }
 
   // The part of the hitbox that can hold the player up on a block: the middle of its lower half,

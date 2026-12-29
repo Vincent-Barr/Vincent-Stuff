@@ -35,6 +35,7 @@ function stepRun({ inputBlocked, halted }) {
       fire: idle ? none : getFireDirection(keyIsDown, bindings, facing),
       melee: !idle && isAnyKeyDown(keyIsDown, bindings.keys.melee),
       strafe: !idle && isAnyKeyDown(keyIsDown, bindings.keys.strafe),
+      skillHeld: !idle && isAnyKeyDown(keyIsDown, bindings.keys.skill),
       frozen: debugMenu.open,
       halted
     });

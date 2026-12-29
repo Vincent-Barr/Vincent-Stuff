@@ -46,18 +46,6 @@ const SKILL_UPGRADES = Object.freeze({
     description: "Coming back up bursts your element's effect onto the enemies around you.",
     cost: 120
   }),
-  strongMend: Object.freeze({
-    skill: "mend",
-    name: "Strong Mend",
-    description: "Mend restores a full heart instead of half a heart.",
-    cost: 100
-  }),
-  elementMend: Object.freeze({
-    skill: "mend",
-    name: "Element Mend",
-    description: "Mending bursts your element's effect onto the enemies around you.",
-    cost: 120
-  }),
   elementBall: Object.freeze({
     skill: "basketball",
     name: "Element Ball",

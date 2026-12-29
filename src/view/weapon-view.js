@@ -194,10 +194,23 @@ function drawPlayerWithWeapon(player) {
   translate(0, -player.z); // a jump lifts the player (and the weapon) off the ground; the shadow stays down
   if (player.burnBallAttack && player.dashFrames > 0) {
     drawBurnBallAttack(player);
+  } else if (player.ballHeld) {
+    // hands full: the ball takes the weapon's place, behind the player when they face away
+    const ball = () => {
+      push();
+      translate(0, player.z); // the ball carries its own height
+      drawProjectile(player.basketballProjectile);
+      pop();
+    };
+    if (player.facing === "up") ball();
+    drawPlayer(player);
+    if (player.facing !== "up") ball();
   } else {
+    if (player.isCapeOpen()) drawCape(player);
     drawHeldWeapon(player, true);
     drawPlayer(player);
     drawHeldWeapon(player, false);
+    if (player.activeSkill === "spinJump") drawSpinRings(player);
   }
   pop();
 }

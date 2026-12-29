@@ -50,6 +50,7 @@ function drawSideScene(run) {
   side.place(player);
   player.walkFrames = side.walkFrames;
   player.vz = side.onGround || side.climbing ? 0 : 0.001; // picks the jumping frame
+  drawDashTrail(player);
   drawPlayerWithWeapon(player);
   player.vz = 0; // only for the picture: attacks work in mid-air down here
   side.shots.forEach(drawProjectile);

@@ -177,6 +177,7 @@ function drawActors(run, followGap) {
     }
   }
   addBody(player, followed(() => {
+    drawDashTrail(player);
     if (player.floorZ) {
       drawShadow(player.pos.x + player.length / 2, player.pos.y + player.width - player.floorZ, player.length,
         player.z - player.floorZ);

@@ -184,7 +184,7 @@ describe("Player skills", function () {
     const enemyAngle = Math.atan2(Math.abs(enemyBall.vel.y), Math.abs(enemyBall.vel.x));
     expect(enemyAngle).toBeCloseTo(Math.PI / 3, 4);
 
-    player.endSkill(floor);
+    player.loseBall();
     expect(player.basketballProjectile).toBeNull();
     expect(ball.alive).toBe(false);
   });
@@ -197,14 +197,14 @@ describe("Player skills", function () {
       isPitAt: () => overPit
     };
     expect(player.useSkill(floor)).toBe(true);
-    expect(player.skillTimer).toBe(Infinity);
+    expect(player.throwBall()).toBe(true);
 
     const ball = player.basketballProjectile;
     for (let i = 0; i < 650; i++) {
       player.updateSkill(floor);
       ball.update(floor);
     }
-    expect(player.activeSkill).toBe("basketball");
+    expect(player.basketballProjectile).toBe(ball);
     expect(ball.alive).toBe(true);
 
     ball.vz = 0;
@@ -222,12 +222,12 @@ describe("Player skills", function () {
     expect(ball.alive).toBe(false);
 
     player.updateSkill(floor);
-    expect(player.activeSkill).toBe(null);
     expect(player.basketballProjectile).toBeNull();
 
     const exitingPlayer = playerWithSkills("basketball");
     const oldRoom = { collidesWithWall: () => false, isPitAt: () => false };
     exitingPlayer.useSkill(oldRoom);
+    exitingPlayer.throwBall();
     const exitingBall = exitingPlayer.basketballProjectile;
     exitingPlayer.updateSkill({});
     expect(exitingBall.alive).toBe(false);
@@ -243,8 +243,8 @@ describe("Player skills", function () {
     run.player.facing = "right";
     expect(run.player.useSkill(floor)).toBe(true);
 
+    run.update({ move: new p5.Vector(0, 0), fire: new p5.Vector(0, 0) }); // the key is let go
     const ball = run.player.basketballProjectile;
-    run.update({ move: new p5.Vector(0, 0), fire: new p5.Vector(0, 0) });
 
     expect(run.projectiles).toContain(ball);
     expect(ball.age).toBe(1);
@@ -347,21 +347,20 @@ describe("Player skills", function () {
     });
 
     it("tracks each skill's cooldown independently, and counts down both while switched away", function () {
-      const player = playerWithSkills("flash", "mend");
+      const player = playerWithSkills("flash", "dash");
       player.useSkill(room());
       expect(player.getSkillCooldown("flash")).toBe(SKILL_DEFS.flash.cooldown);
       player.switchSkill();
-      player.health -= 1;
       expect(player.canUseSkill()).toBe(true);
       expect(player.useSkill(room())).toBe(true);
-      expect(player.getSkillCooldown("mend")).toBe(SKILL_DEFS.mend.cooldown);
+      expect(player.getSkillCooldown("dash")).toBe(SKILL_DEFS.dash.cooldown);
       player.switchSkill();
       expect(player.canUseSkill()).toBe(false);
-      for (let i = 0; i < 100; i++) {
+      for (let i = 0; i < 50; i++) {
         player.update(room());
       }
-      expect(player.getSkillCooldown("flash")).toBe(SKILL_DEFS.flash.cooldown - 100);
-      expect(player.getSkillCooldown("mend")).toBe(SKILL_DEFS.mend.cooldown - 100);
+      expect(player.getSkillCooldown("flash")).toBe(SKILL_DEFS.flash.cooldown - 50);
+      expect(player.getSkillCooldown("dash")).toBe(SKILL_DEFS.dash.cooldown - 50);
     });
   });
 });
@@ -959,5 +958,102 @@ describe("skill keys and the debug menu", function () {
     expect(run.player.getEquippedSkill()).toBe(null);
     entryNamed(menu, "Player & Room", "Add 500 XP").run(ctx);
     expect(run.player.xp).toBe(500);
+  });
+});
+
+describe("holding the basketball", function () {
+  const still = () => new p5.Vector(0, 0);
+  function ballRun() {
+    const floor = new NormalRoom(0, 0, 320, 320);
+    floor.getPlayerSpawn = () => ({ x: 160, y: 160 });
+    const run = new Run({ start: floor }, "Fire");
+    learnSkill(run.player.profile, "basketball");
+    run.player.profile.equipSkill("basketball");
+    run.player.facing = "right";
+    run.player.useSkill(floor);
+    return run;
+  }
+
+  it("stays in the hands while the key is held, and is thrown when it is let go", function () {
+    const run = ballRun();
+    run.update({ move: still(), fire: still(), skillHeld: true });
+    expect(run.player.ballHeld).toBe(true);
+    expect(run.projectiles.length).toBe(0);
+    run.update({ move: still(), fire: still() });
+    expect(run.player.ballHeld).toBe(false);
+    expect(run.projectiles).toContain(run.player.basketballProjectile);
+  });
+
+  it("can be caught when close, and not from far away", function () {
+    const run = ballRun();
+    run.update({ move: still(), fire: still() });
+    const ball = run.player.basketballProjectile;
+    ball.pos.set(20, 20);
+    expect(run.player.useSkill(run.room)).toBe(false);
+    ball.pos.set(run.player.pos.x, run.player.pos.y);
+    expect(run.player.useSkill(run.room)).toBe(true);
+    expect(run.player.ballHeld).toBe(true);
+  });
+
+  it("lets the player switch skills while the ball is out", function () {
+    const run = ballRun();
+    run.update({ move: still(), fire: still() });
+    expect(run.player.switchSkill()).toBe(true);
+    expect(run.player.useSkill(run.room)).toBe(true); // the dash
+  });
+});
+
+describe("the high jumps", function () {
+  function jumper(skill) {
+    const player = playerWithSkills(skill);
+    player.pos.set(160, 160);
+    return player;
+  }
+  function highest(player, floor) {
+    let top = 0;
+    let frames = 0;
+    while ((player.isAirborne() || player.activeSkill !== null) && frames < 600) {
+      player.update(floor);
+      top = Math.max(top, player.z);
+      frames++;
+    }
+    return { top, frames };
+  }
+
+  it("cape jumps twice as high as a jump, and comes down slowly", function () {
+    const floor = new NormalRoom(0, 0, 320, 320);
+    const plain = jumper("dash");
+    plain.jump();
+    const normal = highest(plain, floor);
+    const player = jumper("capeJump");
+    expect(player.useSkill(floor)).toBe(true);
+    const cape = highest(player, floor);
+    expect(cape.top / normal.top).toBeCloseTo(2, 0);
+    expect(cape.frames).toBeGreaterThan(normal.frames * 3);
+    expect(player.z).toBe(0);
+    expect(player.activeSkill).toBe(null);
+  });
+
+  it("spin jumps just off the ground, then comes down", function () {
+    const floor = new NormalRoom(0, 0, 320, 320);
+    const player = jumper("spinJump");
+    expect(player.useSkill(floor)).toBe(true);
+    const spin = highest(player, floor);
+    expect(spin.top).toBe(SKILL_DEFS.spinJump.hoverHeight);
+    expect(spin.frames).toBeGreaterThanOrEqual(SKILL_DEFS.spinJump.duration);
+    expect(player.z).toBe(0);
+  });
+
+  it("jumps out of the drill higher than a normal jump, only once buried", function () {
+    const floor = new NormalRoom(0, 0, 320, 320);
+    const player = jumper("drill");
+    player.useSkill(floor);
+    expect(player.leapFromDrill(floor)).toBe(false);
+    for (let i = 0; i < SKILL_DEFS.drill.buryFrames; i++) {
+      player.update(floor);
+    }
+    expect(player.leapFromDrill(floor)).toBe(true);
+    expect(player.isDrilling()).toBe(false);
+    expect(highest(player, floor).top).toBeGreaterThan(28);
   });
 });

@@ -155,7 +155,9 @@ class SideRoom {
     const b = this.body;
     this.sounds = [];
     player.countDownTimers();
+    if (this.dashCooldown > 0) this.dashCooldown--;
     this.place(player);
+    player.updateDashTrail(this.dashFrames > 0);
     if (this.dashFrames === 0) {
       const swinging = player.isSlashing();
       // side on, attacks only go left or right: up and down are ignored

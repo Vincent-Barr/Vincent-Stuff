@@ -112,6 +112,9 @@ class PlayerSkillsMethods {
     if (this.isDead() || this.isFalling() || this.isKnockedBack()) {
       return false;
     }
+    if (this.ballHeld || (id === "basketball" && this.basketballProjectile !== null)) {
+      return false; // hands full, or the ball is already out
+    }
     if (this.swimming && id === "drill") {
       return false; // there is no ground to dig into
     }
@@ -131,12 +134,15 @@ class PlayerSkillsMethods {
       const active = SKILL_DEFS[this.activeSkill];
       return active.reuse !== undefined && active.reuse(this, room) === true;
     }
+    if (this.getEquippedSkill() === "basketball" && this.basketballProjectile !== null) {
+      return this.catchBall();
+    }
     if (!this.canUseSkill()) {
       return false;
     }
     const id = this.getEquippedSkill();
     const def = SKILL_DEFS[id];
-    if (!def.cooldownFromEnd) {
+    if (!def.cooldownFromEnd && def.cooldown > 0) {
       this.skillCooldowns[id] = def.cooldown;
     }
     if (def.duration > 0) {
@@ -178,6 +184,116 @@ class PlayerSkillsMethods {
     this.skillRoom = null;
   }
 
+  // Puts a fresh ball in the player's hands.
+  holdNewBall() {
+    const center = this.getCenter();
+    const ball = new BasketballProjectile(center.x, center.y, this.facingVector());
+    if (this.hasSkillUpgrade("elementBall")) {
+      ball.element = this.mageClass; // the Element Ball upgrade
+      ball.statusBonus = this.getStatusBonus(this.mageClass);
+    }
+    this.basketballProjectile = ball;
+    this.ballHeld = true;
+    this.carryBall();
+  }
+
+  // Keeps a held ball in front of the player, at the height of their hands.
+  carryBall() {
+    const ball = this.basketballProjectile;
+    const center = this.getCenter();
+    const dir = this.facingVector();
+    ball.pos.set(center.x + dir.x * 8 - ball.length / 2, center.y + dir.y * 4 - ball.width / 2);
+    ball.z = this.z + 4;
+    ball.trail.length = 0;
+  }
+
+  // Catches the bouncing ball when it is close enough. Returns true when it was caught.
+  catchBall() {
+    const ball = this.basketballProjectile;
+    if (ball === null || this.ballHeld || !ball.alive || ball.fallingIntoPit
+        || this.isDead() || this.isFalling() || this.isDrilling()) {
+      return false;
+    }
+    const middle = this.getCenter();
+    if (Math.hypot(ball.pos.x + ball.length / 2 - middle.x,
+      ball.pos.y + ball.width / 2 - middle.y) > BALL_CATCH_REACH) {
+      return false;
+    }
+    this.ballHeld = true;
+    this.carryBall();
+    return true;
+  }
+
+  // Throws the held ball the way the player faces. Called when the skill key is let go.
+  throwBall() {
+    if (!this.ballHeld) {
+      return false;
+    }
+    this.holdNewBall(); // a fresh ball has its speed and bounce back
+    this.ballHeld = false;
+    const ball = this.basketballProjectile;
+    const center = this.getCenter();
+    ball.pos.set(center.x - ball.length / 2, center.y - ball.width / 2);
+    ball.z = this.z;
+    ball.ground = this.floorZ || 0;
+    return true;
+  }
+
+  // The ball is gone, and the skill starts to recharge.
+  loseBall() {
+    if (this.basketballProjectile === null) {
+      return;
+    }
+    this.basketballProjectile.alive = false;
+    this.basketballProjectile = null;
+    this.ballHeld = false;
+    this.ballRoom = null;
+    this.skillCooldowns.basketball = SKILL_DEFS.basketball.cooldown;
+  }
+
+  // Run every frame: carries a held ball, and notices a ball that has been lost.
+  updateBall(room) {
+    if (this.basketballProjectile === null) {
+      return;
+    }
+    if (this.isDead() || this.isFalling()) {
+      this.loseBall();
+    } else if (this.ballHeld) {
+      this.ballRoom = room; // a held ball comes along through a door
+      if (this.isStunned() || this.isHurt() || this.isDrilling()) {
+        this.throwBall(); // knocked out of their hands
+      } else {
+        this.carryBall();
+      }
+    } else if (!this.basketballProjectile.alive || room !== this.ballRoom) {
+      this.loseBall();
+    }
+  }
+
+  // True while the cape is out: on the way down from a cape jump.
+  isCapeOpen() {
+    return this.activeSkill === "capeJump" && this.vz <= 0 && this.airFrames > 1;
+  }
+
+  // Bursts out of the ground high into the air. Only once fully buried. Returns false when it
+  // cannot be done (no open floor near enough to come out on).
+  leapFromDrill(room) {
+    if (!this.isUnderground() || !room || this.isStunned() || this.isHurt() || this.isDead()) {
+      return false;
+    }
+    this.endSkill(room); // moves the player out of any wall, or holds them down
+    if (this.activeSkill !== null) {
+      return false;
+    }
+    if (this.hasSkillUpgrade("elementDrill")) {
+      this.applyElementAround(room, ELEMENT_BURST_RADIUS);
+    }
+    this.vz = HIGH_JUMP_VELOCITY * this.jumpBoost();
+    this.airFrames = 1;
+    this.drillLeap = true;
+    return true;
+  }
+
   // Counts the cooldown down and runs the active skill. Called every frame from update.
   updateSkill(room) {
     for (const id of Object.keys(this.skillCooldowns)) {
@@ -185,6 +301,7 @@ class PlayerSkillsMethods {
     }
     this.skillEffectTimer = Math.max(0, this.skillEffectTimer - 1);
     this.applyDashElement(room);
+    this.updateBall(room);
     if (this.activeSkill === null) {
       return;
     }

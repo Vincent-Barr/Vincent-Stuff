@@ -32,7 +32,7 @@ describe("SKILL_UPGRADES", function () {
     expect(getUpgradesForSkill("dash")).toEqual(["airDash", "elementDash"]);
     expect(getUpgradesForSkill("flash")).toEqual(["airFlash", "elementFlash"]);
     expect(getUpgradesForSkill("drill")).toEqual(["airDrill", "elementDrill"]);
-    expect(getUpgradesForSkill("mend")).toEqual(["strongMend", "elementMend"]);
+    expect(getUpgradesForSkill("capeJump")).toEqual([]);
     expect(getUpgradesForSkill("basketball")).toEqual(["elementBall"]);
     expect(getUpgradesForSkill("noSuchSkill")).toEqual([]);
   });
@@ -299,40 +299,6 @@ describe("the Drill upgrades", function () {
       expect(player.isDrilling()).toBe(false);
       expect(near.statuses.has("Ice")).toBe(bought);
       expect(far.statuses.has("Ice")).toBe(false);
-    }
-  });
-});
-
-describe("the Mend upgrades", function () {
-  it("restores half a heart, or a full heart with the Strong Mend upgrade", function () {
-    for (const [bought, expected] of [[false, 1], [true, 2]]) {
-      const floor = new NormalRoom(0, 0, 400, 208);
-      floor.enemies = [];
-      const player = upgradePlayerWith("mend");
-      if (bought) {
-        player.profile.addSkillUpgrade("strongMend");
-      }
-      player.health = 3;
-      expect(player.useSkill(floor)).toBe(true);
-      expect(player.health).toBe(3 + expected);
-    }
-  });
-
-  it("gives the enemies around the player the player's element with the Element Mend upgrade", function () {
-    for (const bought of [false, true]) {
-      const floor = new NormalRoom(0, 0, 400, 208);
-      const player = upgradePlayerWith("mend", "Fire");
-      player.pos.set(150, 80);
-      if (bought) {
-        player.profile.addSkillUpgrade("elementMend");
-      }
-      const near = upgradeEnemy(150 + 40, 80);
-      const far = upgradeEnemy(150 + ELEMENT_BURST_RADIUS + 60, 80);
-      floor.enemies = [near, far];
-      player.health = 3;
-      player.useSkill(floor);
-      expect(near.statuses.has("Fire")).toBe(bought);
-      expect(far.statuses.has("Fire")).toBe(false);
     }
   });
 });

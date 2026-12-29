@@ -168,6 +168,7 @@ class Run {
     this.effects.clear();
     if (this.player) {
       this.player.dashFrames = 0; // a dash ends at the door
+      this.player.dashTrail = [];
     }
     room.onEnter();
     if (this.player && typeof room.placeBerries === "function") {
@@ -184,6 +185,7 @@ class Run {
     const player = this.player;
     if (player.isStunned()) player.clearStun();
     player.dashFrames = 0;
+    player.dashTrail = [];
     player.slashFrames = 0;
     player.hurtFrames = 0;
     player.knockbackTimer = 0;
@@ -426,7 +428,7 @@ class Run {
   //   halted  true while the whole world stands still (pause, dialogue): nothing moves at all
   // Returns the enemies that died this frame, so the view can play their death.
   update({ move, fire, melee = false, strafe = false, frozen = false,
-    halted = false }) {
+    halted = false, skillHeld = false }) {
     const player = this.player;
     this.sounds = [];
     const healthBefore = player.health;
@@ -435,7 +437,13 @@ class Run {
       player.walkFrames = 0;
       return [];
     }
+    if (player.ballHeld && !skillHeld && !frozen && player.throwBall()) {
+      this.sounds.push("shoot"); // the skill key was let go
+    }
     if (this.side) {
+      player.loseBall(); // there is no basketball in side view
+      player.dashFrames = 0;
+    player.dashTrail = [];
       const still = new p5.Vector(0, 0);
       this.side.update(player, move, frozen ? still : fire, !frozen && melee);
       this.sounds.push(...this.side.sounds);
@@ -571,7 +579,10 @@ class Run {
       this.sounds.push("splash");
       player.splash = null;
     }
-    if (player.basketballProjectile !== null
+    // Only the ball that is bouncing belongs to the room: not a held one, or an old one.
+    this.projectiles = this.projectiles.filter((p) => p.art !== "basketball"
+      || (p === player.basketballProjectile && !player.ballHeld));
+    if (player.basketballProjectile !== null && !player.ballHeld
       && !this.projectiles.includes(player.basketballProjectile)) {
       this.projectiles.push(player.basketballProjectile);
     }

@@ -230,7 +230,9 @@ class Profile {
     }
     if (Array.isArray(data.unlockedSkills)) {
       for (const skillId of data.unlockedSkills) {
-        if (typeof skillId === "string" && skillId !== "" && !profile.hasSkill(skillId)) {
+        // Mend was removed from the game, so older saves drop it.
+        if (typeof skillId === "string" && skillId !== "" && skillId !== "mend"
+            && !profile.hasSkill(skillId)) {
           profile.unlockedSkills.push(skillId);
         }
       }

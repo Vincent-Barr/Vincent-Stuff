@@ -92,7 +92,7 @@ class PlayerWeaponsMethods {
       this.swordCharge = 0;
       return null; // can't attack, so don't turn either
     }
-    if (this.isAirborne() || this.isDrilling()) {
+    if (this.isAirborne() || this.isDrilling() || this.ballHeld) {
       // A held attack key through a jump does not trigger on landing; release and press again.
       this.holding = false;
       this.cancelCharge();

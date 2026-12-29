@@ -1,25 +1,55 @@
 // Drawing code for skills: the slot on the HUD, the burst of the flash, the dirt where the player
 // drilled in, and the stars over a stunned enemy. Reads the player and enemies, never changes them.
 
+// Placeholder until the player has cape sprites: a red canopy over their head, gently rocking.
+// Drawn in the same space as the player.
+function drawCape(player) {
+  const middle = player.pos.x + player.length / 2;
+  const top = player.pos.y - 14;
+  push();
+  translate(middle, top);
+  rotate(Math.sin(player.airFrames * 0.08) * 0.15);
+  stroke(60, 10, 20);
+  strokeWeight(1);
+  line(-11, 0, -5, 12);
+  line(11, 0, 5, 12);
+  fill(190, 40, 60);
+  arc(0, 0, 26, 18, Math.PI, Math.PI * 2, CHORD);
+  pop();
+}
+
+// The twirl of a spin jump: two white arcs going round the player's middle.
+function drawSpinRings(player) {
+  const center = player.getCenter();
+  push();
+  noFill();
+  stroke(255, 255, 255, 190);
+  strokeWeight(2);
+  const turn = player.airFrames * 0.5;
+  arc(center.x, center.y, 28, 10, turn, turn + 2);
+  arc(center.x, center.y, 28, 10, turn + Math.PI, turn + Math.PI + 2);
+  pop();
+}
+
+// The streak a dash leaves: fading, element-coloured shapes of where the player just was.
+function drawDashTrail(player) {
+  const [r, g, b] = getElementColor(player.mageClass) || [255, 255, 255];
+  push();
+  noStroke();
+  for (const ghost of player.dashTrail) {
+    const strength = ghost.life / DASH_TRAIL_FRAMES;
+    const x = ghost.x + player.length / 2;
+    const y = ghost.y - ghost.z;
+    fill(r, g, b, 150 * strength);
+    ellipse(x, y + 4, player.length * strength, 22 * strength);
+    fill(255, 255, 255, 170 * strength);
+    ellipse(x, y + 4, player.length * 0.4 * strength, 12 * strength);
+  }
+  pop();
+}
+
 // What the skills leave in the room, drawn where the player is (room coordinates).
 function drawSkillEffects(player) {
-  if (player.skillEffectTimer > 0 && player.skillEffectKind === "mend") {
-    // The mend: a green glow round the player, with a few sparks rising and fading.
-    const progress = 1 - player.skillEffectTimer / MEND_EFFECT_FRAMES;
-    const center = player.getCenter();
-    push();
-    noStroke();
-    fill(110, 235, 150, 110 * (1 - progress));
-    circle(center.x, center.y, 30 + 18 * progress);
-    fill(200, 255, 215, 255 * (1 - progress));
-    for (let i = 0; i < 5; i++) {
-      const sx = center.x + (i - 2) * 6;
-      const sy = center.y + 8 - progress * 26 - (i % 2) * 5;
-      rect(sx - 1, sy - 3, 2, 6); // a small plus sign
-      rect(sx - 3, sy - 1, 6, 2);
-    }
-    pop();
-  }
   if (player.skillEffectTimer > 0 && player.skillEffectKind === "flash") {
     // The flash: a ring of light spreading out from the player, fading as it goes.
     const progress = 1 - player.skillEffectTimer / FLASH_EFFECT_FRAMES;

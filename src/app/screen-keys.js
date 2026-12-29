@@ -216,7 +216,8 @@ function playingKey(key, keyCode) {
   // shop, lessons and skill choice screens take every key before this point.)
   if (action === "jump") {
     if (!activeDialogue.isActive()) {
-      if (run.player.jump()) gameAudio.playSfx("jump");
+      // while buried, the jump key bursts out of the drill
+      if (run.player.leapFromDrill(run.room) || run.player.jump()) gameAudio.playSfx("jump");
     }
     return false;
   }

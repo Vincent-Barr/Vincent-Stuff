@@ -1,5 +1,5 @@
 // Locked chests and keys: the Key item, a locked chest and its key, the choice of skills it offers,
-// the Mend skill, the choice screen's state and keys, and the keys and chests a dungeon is
+// the choice screen's state and keys, and the keys and chests a dungeon is
 // stocked with. Shared helpers live in helpers.js.
 
 function lockedRun(stage = 0) {
@@ -16,7 +16,7 @@ const LEARNABLE_SKILLS = SKILL_IDS.filter((id) => id !== STARTING_SKILL);
 
 // A player who knows just these skills, the first of them on E (skills.spec.js has the same helper,
 // but this file stands alone). Not even the dash, so the skill under test is the one on E.
-function mendPlayer(...ids) {
+function skilledPlayer(...ids) {
   const profile = new Profile();
   profile.unlockedSkills = [];
   profile.equippedSkill = null;
@@ -184,7 +184,7 @@ describe("a locked chest", function () {
     const chest = new Chest(100, 100, "green");
     giveKey(run, "green");
     chest.open(run, createRng(1));
-    expect(chest.skillChoices).toEqual(["flash", "drill", "basketball"]);
+    expect(chest.skillChoices).toEqual(["drill", "capeJump", "basketball"]);
     expect(chest.skillChoices.length).toBe(SKILL_CHOICE_COUNT);
     expect(chest.isOfferingSkills()).toBe(true);
     expect(run.room.items.length).toBe(0);
@@ -206,7 +206,7 @@ describe("a locked chest", function () {
     const chest = new Chest(100, 100, "red");
     giveKey(run, "red");
     chest.open(run, createRng(1));
-    expect(chest.skillChoices).toEqual(["flash", "mend", "basketball"]);
+    expect(chest.skillChoices).toEqual(["flash", "capeJump", "basketball"]);
   });
 
   it("teaches the skill that is picked, once", function () {
@@ -379,7 +379,7 @@ describe("rollSkillChoices", function () {
   it("leaves out the skills that are known, and is empty when all are", function () {
     const profile = new Profile();
     learnSkill(profile, "flash");
-    expect(rollSkillChoices(profile, createRng(1))).toEqual(["drill", "mend", "basketball"]);
+    expect(rollSkillChoices(profile, createRng(1))).toEqual(["drill", "capeJump", "basketball"]);
     for (const id of SKILL_IDS) {
       learnSkill(profile, id);
     }
@@ -399,86 +399,6 @@ describe("rollSkillChoices", function () {
       seen.add(picks.join());
     }
     expect(seen.size).toBeGreaterThan(1);
-  });
-});
-
-describe("the Mend", function () {
-  const mend = SKILL_DEFS.mend;
-  const room = () => new NormalRoom(0, 0, 320, 320);
-
-  function hurtMender(health) {
-    const player = mendPlayer("mend");
-    player.health = health;
-    return player;
-  }
-
-  it("is a skill with a name, a description and a long recharge", function () {
-    expect(SKILL_IDS).toContain("mend");
-    expect(mend.name).toBe("Mend");
-    expect(mend.description.length).toBeGreaterThan(0);
-    expect(mend.cooldown).toBeGreaterThan(SKILL_DEFS.flash.cooldown);
-    expect(mend.duration).toBe(0);
-  });
-
-  it("gives back health, and then has to recharge", function () {
-    const player = hurtMender(2);
-    expect(player.useSkill(room())).toBe(true);
-    expect(player.health).toBe(2 + mend.healAmount);
-    expect(player.getSkillCooldown("mend")).toBe(mend.cooldown);
-    expect(player.canUseSkill()).toBe(false);
-    expect(player.activeSkill).toBe(null);
-  });
-
-  it("never heals past full health", function () {
-    const player = hurtMender(player_max() - 0.5);
-    player.useSkill(room());
-    expect(player.health).toBe(player.maxHealth);
-  });
-
-  function player_max() {
-    return new Player(0, 0, "Fire").maxHealth;
-  }
-
-  it("cannot be used at full health, so the recharge is not wasted", function () {
-    const player = mendPlayer("mend");
-    expect(player.health).toBe(player.maxHealth);
-    expect(player.canUseSkill()).toBe(false);
-    expect(player.useSkill(room())).toBe(false);
-    expect(player.getSkillCooldown("mend")).toBe(0);
-  });
-
-  it("cannot be used by the dead", function () {
-    const player = hurtMender(1);
-    player.takeDamage(player.maxHealth);
-    expect(player.isDead()).toBe(true);
-    expect(player.useSkill(room())).toBe(false);
-  });
-
-  it("starts the glow the view draws, which fades", function () {
-    const floor = room();
-    const player = hurtMender(1);
-    player.useSkill(floor);
-    expect(player.skillEffectKind).toBe("mend");
-    expect(player.skillEffectTimer).toBe(MEND_EFFECT_FRAMES);
-    for (let i = 0; i < MEND_EFFECT_FRAMES; i++) {
-      player.update(floor);
-    }
-    expect(player.skillEffectTimer).toBe(0);
-  });
-
-  it("is told apart from the flash's ring, which it does not start", function () {
-    const floor = room();
-    floor.enemies = [];
-    const player = mendPlayer("flash");
-    expect(player.skillEffectKind).toBe(null);
-    player.useSkill(floor);
-    expect(player.skillEffectKind).toBe("flash");
-  });
-
-  it("can be switched to like any skill", function () {
-    const player = mendPlayer("flash", "mend");
-    expect(player.switchSkill()).toBe(true);
-    expect(player.getEquippedSkill()).toBe("mend");
   });
 });
 
@@ -509,7 +429,7 @@ describe("SkillChoiceMenu", function () {
     expect(opened).toBe(true);
     expect(menu.isActive()).toBe(true);
     expect(menu.index).toBe(0);
-    expect(menu.getRows().map((r) => r.id)).toEqual(["flash", "drill", "basketball"]);
+    expect(menu.getRows().map((r) => r.id)).toEqual(["drill", "capeJump", "basketball"]);
     for (const row of menu.getRows()) {
       expect(row.name).toBe(SKILL_DEFS[row.id].name);
       expect(row.description).toBe(SKILL_DEFS[row.id].description);
@@ -525,7 +445,7 @@ describe("SkillChoiceMenu", function () {
     const fresh = new Chest(0, 0, "red");
     expect(menu.open(fresh, profile)).toBe(false); // still shut
     const { chest, run } = openMenu();
-    chest.chooseSkill(run.player.profile, "flash");
+    chest.chooseSkill(run.player.profile, "drill");
     expect(menu.open(chest, run.player.profile)).toBe(false);
     expect(menu.isActive()).toBe(false);
   });
@@ -533,10 +453,10 @@ describe("SkillChoiceMenu", function () {
   it("moves the highlight round and round", function () {
     const { menu } = openMenu();
     expect(menu.moveCursor(1)).toBe(true);
+    expect(menu.getHighlightedId()).toBe("capeJump");
+    menu.moveCursor(1);
+    menu.moveCursor(1);
     expect(menu.getHighlightedId()).toBe("drill");
-    menu.moveCursor(1);
-    menu.moveCursor(1);
-    expect(menu.getHighlightedId()).toBe("flash");
     menu.moveCursor(-1);
     expect(menu.getHighlightedId()).toBe("basketball");
   });
@@ -566,7 +486,7 @@ describe("SkillChoiceMenu", function () {
 
   it("says how to switch to a skill when another is on the E key already", function () {
     const { menu } = openMenu(["flash"]);
-    expect(menu.getRows().map((r) => r.id)).toEqual(["drill", "mend", "basketball"]);
+    expect(menu.getRows().map((r) => r.id)).toEqual(["drill", "capeJump", "basketball"]);
     menu.confirmHighlighted();
     expect(menu.noticeText).toContain("Drill");
     expect(menu.noticeText).toContain("Shift");
@@ -598,7 +518,7 @@ describe("SkillChoiceMenu", function () {
     const { menu, run } = openMenu();
     run.player.profile.onChange = () => saveProfile(run.player.profile, storage);
     menu.confirmHighlighted();
-    expect(loadProfile(storage).unlockedSkills).toEqual([STARTING_SKILL, "flash"]);
+    expect(loadProfile(storage).unlockedSkills).toEqual([STARTING_SKILL, "drill"]);
   });
 });
 
@@ -631,9 +551,9 @@ describe("skill choice keys", function () {
     menu.open(chest, run.player.profile);
     expect(performSkillChoiceAction(menu, null)).toBe(false);
     expect(performSkillChoiceAction(menu, getSkillChoiceAction("d", 68))).toBe(true);
-    expect(menu.getHighlightedId()).toBe("drill");
+    expect(menu.getHighlightedId()).toBe("capeJump");
     expect(performSkillChoiceAction(menu, getSkillChoiceAction(" ", 32))).toBe(true);
-    expect(run.player.profile.hasSkill("drill")).toBe(true);
+    expect(run.player.profile.hasSkill("capeJump")).toBe(true);
     expect(menu.isActive()).toBe(false);
   });
 });
