@@ -216,7 +216,8 @@ function drawEntranceNames(room) {
   stroke(0);
   strokeWeight(2);
   fill(255);
-  entrancesLeftToRight(room).forEach((entrance, i) => {
+  room.entrances.forEach((entrance) => {
+    const i = entrancePosition(room, entrance);
     const definition = DUNGEON_DEFINITIONS[dungeonsForLevel(room.index)[i]];
     if (definition) {
       const cols = entrance.tiles.map((t) => t.col);

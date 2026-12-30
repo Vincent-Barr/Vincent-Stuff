@@ -6,7 +6,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1,
-    maxHealth: 14,
+    maxHealth: 9,
     rewardHealth: 6, // what its gold and Thrills are worked out from
     knockbackTaken: 1.25,
     detectionRange: 200,
@@ -27,7 +27,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1,
-    maxHealth: 14,
+    maxHealth: 9,
     rewardHealth: 6, // what its gold and Thrills are worked out from
     knockbackTaken: 1.25,
     detectionRange: 200,
@@ -58,7 +58,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0.6,
-    maxHealth: 16,
+    maxHealth: 10,
     rewardHealth: 10, // what its gold and Thrills are worked out from
     knockbackTaken: 0,
     detectionRange: 200,
@@ -92,7 +92,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1,
-    maxHealth: 16,
+    maxHealth: 9,
     rewardHealth: 8, // what its gold and Thrills are worked out from
     knockbackTaken: 1.25,
     detectionRange: 200,
@@ -114,7 +114,7 @@ const ENEMY_TYPES_BASIC = {
     length: 32,
     width: 32,
     speed: 0.7,
-    maxHealth: 32,
+    maxHealth: 18,
     rewardHealth: 18, // what its gold and Thrills are worked out from
     knockbackTaken: 0.5,
     detectionRange: 200,
@@ -134,7 +134,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16, // the art is 16x32, but he is tall rather than wide, so the hitbox stays 16x16
     speed: 0.75,
-    maxHealth: 20,
+    maxHealth: 12,
     rewardHealth: 10, // what its gold and Thrills are worked out from
     knockbackTaken: 1,
     detectionRange: 160,
@@ -153,7 +153,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0.6,
-    maxHealth: 14,
+    maxHealth: 9,
     rewardHealth: 6, // what its gold and Thrills are worked out from
     knockbackTaken: 1.25,
     detectionRange: 260,
@@ -170,7 +170,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1.4,
-    maxHealth: 8,
+    maxHealth: 6,
     rewardHealth: 4, // what its gold and Thrills are worked out from
     knockbackTaken: 1.75,
     detectionRange: 220,
@@ -187,7 +187,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1.7,
-    maxHealth: 8,
+    maxHealth: 3,
     rewardHealth: 4, // what its gold and Thrills are worked out from
     knockbackTaken: 1.75,
     detectionRange: 240,
@@ -205,7 +205,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 1,
-    maxHealth: 8,
+    maxHealth: 6,
     rewardHealth: 4, // what its gold and Thrills are worked out from
     knockbackTaken: 1.75,
     detectionRange: 220,
@@ -225,7 +225,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0,
-    maxHealth: 18,
+    maxHealth: 12,
     rewardHealth: 8, // what its gold and Thrills are worked out from
     knockbackTaken: 1,
     detectionRange: 280,
@@ -249,7 +249,7 @@ const ENEMY_TYPES_BASIC = {
     length: 32,
     width: 32,
     speed: 0.9, // it bounces after the player the whole time, along one axis at a time
-    maxHealth: 32,
+    maxHealth: 24,
     rewardHealth: 10, // what its gold and Thrills are worked out from
     knockbackTaken: 0,
     detectionRange: 220,
@@ -287,7 +287,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0.5,
-    maxHealth: 18,
+    maxHealth: 9,
     rewardHealth: 8, // what its gold and Thrills are worked out from
     knockbackTaken: 0.5,
     detectionRange: 0, // it never notices the player: it just walks its route
@@ -310,7 +310,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0.5,
-    maxHealth: 18,
+    maxHealth: 9,
     rewardHealth: 8, // what its gold and Thrills are worked out from
     knockbackTaken: 0.5,
     detectionRange: 0,
@@ -331,7 +331,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0.4,
-    maxHealth: 14,
+    maxHealth: 12,
     rewardHealth: 6, // what its gold and Thrills are worked out from
     knockbackTaken: 1,
     detectionRange: 200,
@@ -352,7 +352,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0.4,
-    maxHealth: 24,
+    maxHealth: 18,
     rewardHealth: 16, // what its gold and Thrills are worked out from
     knockbackTaken: 0.75,
     detectionRange: 200,
@@ -393,7 +393,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16, // the art is 16x32, tall rather than wide, like the Ghoul
     speed: 0.5,
-    maxHealth: 14,
+    maxHealth: 15,
     rewardHealth: 6, // what its gold and Thrills are worked out from
     knockbackTaken: 1,
     detectionRange: 240,
@@ -414,7 +414,7 @@ const ENEMY_TYPES_BASIC = {
     length: 32,
     width: 32,
     speed: 0.3,
-    maxHealth: 28,
+    maxHealth: 24,
     rewardHealth: 12, // what its gold and Thrills are worked out from
     knockbackTaken: 0.5,
     detectionRange: 220,
@@ -436,7 +436,7 @@ const ENEMY_TYPES_BASIC = {
     length: 16,
     width: 16,
     speed: 0.7,
-    maxHealth: 20,
+    maxHealth: 12,
     rewardHealth: 12, // what its gold and Thrills are worked out from
     knockbackTaken: 0.75,
     detectionRange: 220,

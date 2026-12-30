@@ -206,6 +206,20 @@ class Run {
     this.climbedOut = true; // up is still held from the ladder, and would walk straight back in
   }
 
+  // Walks the player from one section of an overworld into the next, level with where they left.
+  useSectionExit({ side, to }) {
+    const center = this.player.getCenter();
+    const inset = 1.5 * to.tileSize;
+    const spot = {
+      x: side === "W" ? to.x + to.width - inset : side === "E" ? to.x + inset : center.x,
+      y: side === "N" ? to.y + to.height - inset : side === "S" ? to.y + inset : center.y
+    };
+    this.overworld = to;
+    this.enterRoom(to);
+    this.slideSide = side;
+    this.placePlayer(spot);
+  }
+
   // Walks the player through an exit into the next room.
   useExit(exit) {
     const next = this.dungeon.rooms[exit.toId];
@@ -232,8 +246,7 @@ class Run {
         return false;
       }
       dungeon = this.dungeonFactory(entrance, this.overworld, // each entrance of an overworld gets a seed of its own, made from the overworld's
-        (this.dungeonSeeds[this.stage] + 1009 * Math.max(0, entrancesLeftToRight(this.overworld)
-          .findIndex((e) => e.id === entrance.id))) % 4294967296);
+        (this.dungeonSeeds[this.stage] + 1009 * entrancePosition(this.overworld, entrance)) % 4294967296);
       this.dungeons.set(key, dungeon);
     }
     this.overworldReturn = this.overworld.getEntranceLanding(entrance);
@@ -486,8 +499,11 @@ class Run {
       const entrance = this.inOverworld() ? this.room.getEntranceAt(center.x, center.y) : null;
       const house = this.inOverworld() ? this.room.getHouseAt(center.x, center.y) : null;
       const exit = this.room.getExitAt(center.x, center.y);
+      const way = this.inOverworld() ? this.room.getSectionExitAt(center.x, center.y) : null;
       let travel = null; // the sound of going through, if the player goes anywhere
-      if (entrance) {
+      if (way) {
+        this.useSectionExit(way);
+      } else if (entrance) {
         travel = this.enterDungeon(entrance) && "dungeon_enter";
       } else if (house) {
         travel = this.enterHouse(house) && "door";

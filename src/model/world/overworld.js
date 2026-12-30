@@ -326,6 +326,16 @@ class Overworld extends Room {
     };
   }
 
+  // The way to a neighboring section this pixel is on ({ side, to }), or null.
+  getSectionExitAt(px, py) {
+    if (!this.links) return null;
+    const col = Math.floor((px - this.x) / this.tileSize);
+    const row = Math.floor((py - this.y) / this.tileSize);
+    const side = row <= 0 ? "N" : row >= this.template.rows - 1 ? "S"
+      : col <= 0 ? "W" : col >= this.template.cols - 1 ? "E" : null;
+    return side !== null && side in this.links ? { side, to: this.area.sections[this.links[side]] } : null;
+  }
+
   // The entrance whose tiles cover this pixel, or null.
   getEntranceAt(px, py) {
     const col = Math.floor((px - this.x) / this.tileSize);
@@ -365,7 +375,12 @@ class Overworld extends Room {
 
 // All the overworlds, in the order the player gets to them: the first one is where a run starts.
 // screenX and screenY are where the screen area is, for the interiors of the houses (see Overworld).
-function createOverworlds(screenX = 0, screenY = 0) {
+// With a seed, each is generated in sections (overworld-generator.js) and the list holds the section
+// the player arrives in. Without one, they are the hand-drawn maps, which older saves use.
+function createOverworlds(screenX = 0, screenY = 0, seed = null) {
+  if (seed !== null) {
+    return OVERWORLD_TEMPLATES.map((t, index) => createOverworldArea(t, index, seed, screenX, screenY));
+  }
   return OVERWORLD_TEMPLATES.map((template, index) =>
     new Overworld(0, 0, { template: parseOverworldTemplate(template), index, screenX, screenY })
   );

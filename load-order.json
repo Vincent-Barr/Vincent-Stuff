@@ -137,6 +137,7 @@
     "src/model/world/overworld-ashen-peak.js",
     "src/model/world/overworld-map.js",
     "src/model/world/overworld.js",
+    "src/model/world/overworld-generator.js",
     "src/model/world/cave-generator.js",
     "src/model/world/dungeon-generator.js",
     "src/model/world/dungeon-locks.js",

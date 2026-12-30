@@ -192,7 +192,7 @@ function canSaveRun(run) {
 // across the whole game: house ids repeat from one overworld to the next, so it starts with the
 // overworld's id.
 function forEachSavedNpc(overworlds, visit) {
-  for (const overworld of overworlds) {
+  for (const overworld of allOverworldSections(overworlds)) {
     for (const room of [overworld, ...overworld.houses]) {
       const where = room === overworld ? overworld.id : overworld.id + "/" + room.id;
       for (const npc of room.npcs) {
@@ -234,6 +234,8 @@ function runToSave(run) {
   return {
     version: SAVE_VERSION,
     stage: run.stage,
+    overworldSeed: run.overworld.area?.seed, // left out for the hand-drawn maps
+    section: run.overworld.sectionIndex,
     house: run.inHouse() ? run.room.template.id : null, // null for out in the overworld
     player: {
       x: player.pos.x,
@@ -345,6 +347,10 @@ function validateSave(data) {
       && !(Array.isArray(data.dungeonSeeds) && data.dungeonSeeds.every(isWholeNumber))) {
     return false;
   }
+  if ((data.overworldSeed !== undefined && !isWholeNumber(data.overworldSeed))
+      || (data.section !== undefined && !isWholeNumber(data.section))) {
+    return false;
+  }
   if (!Array.isArray(data.talked) || !data.talked.every((key) => typeof key === "string")) {
     return false;
   }
@@ -358,7 +364,11 @@ function runFromSave(data, overworlds, dungeonFactory = null, finalRoom = null, 
   if (!validateSave(data) || overworlds[data.stage] === undefined) {
     return null;
   }
-  const overworld = overworlds[data.stage];
+  const start = overworlds[data.stage];
+  const overworld = start.area ? start.area.sections[data.section ?? 0] : start;
+  if (overworld === undefined) {
+    return null;
+  }
   let room = overworld;
   if (data.house !== null) {
     room = overworld.houses.find((h) => h.template.id === data.house);

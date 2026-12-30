@@ -19,8 +19,8 @@ function generateDungeonWithCustomRooms(index, seed) {
 // Makes the dungeon behind the entrance the player is walking into. The run calls this the first time the
 // player walks onto the dungeon entrance in an overworld.
 function makeDungeon(entrance, fromOverworld, seed) {
-  releaseRoomGraphics(overworlds); // the last dungeon's pictures go, the overworlds' stay
-  const position = entrancesLeftToRight(fromOverworld).findIndex((e) => e.id === entrance.id);
+  releaseRoomGraphics(allOverworldSections(overworlds)); // the last dungeon's pictures go, the overworlds' stay
+  const position = entrancePosition(fromOverworld, entrance);
   const dungeon = generateDungeonWithCustomRooms(dungeonsForLevel(fromOverworld.index)[position], seed);
   console.log(dungeon.name + " seed:", dungeon.seed); // pass this as seed to replay a dungeon
   dungeon.start.items = []; // nothing lies in the starting room
@@ -40,7 +40,8 @@ function saveCurrentProfile() {
 // overworld; each dungeon is made when the player first walks into it.
 function startRun() {
   releaseRoomGraphics(null); // free the old run's pictures
-  overworlds = createOverworlds(ROOM_X, ROOM_Y); // houses sit where a dungeon room would
+  // houses sit where a dungeon room would
+  overworlds = createOverworlds(ROOM_X, ROOM_Y, Math.floor(Math.random() * 4294967296));
   run = new Run(
     null, game.selectedClass, game.selectedModel, game.appearance, overworlds, makeDungeon, makeFinalRoom(),
     game.profile, bankedGold
@@ -57,7 +58,7 @@ function startRun() {
 function continueGame() {
   const save = loadSave(getFileStorage());
   releaseRoomGraphics(null);
-  overworlds = createOverworlds(ROOM_X, ROOM_Y);
+  overworlds = createOverworlds(ROOM_X, ROOM_Y, save?.overworldSeed ?? null);
   const loaded = save === null ? null : runFromSave(save, overworlds, makeDungeon, makeFinalRoom(), game.profile);
   if (loaded === null || !game.continueRun(save)) {
     refreshFileSummaries();
@@ -99,7 +100,7 @@ function writeCheckpointIfOwned(landing) {
 function returnToCheckpoint() {
   const save = loadSave(getFileStorage());
   releaseRoomGraphics(null);
-  overworlds = createOverworlds(ROOM_X, ROOM_Y);
+  overworlds = createOverworlds(ROOM_X, ROOM_Y, save.overworldSeed ?? null);
   run = runFromSave(save, overworlds, makeDungeon, makeFinalRoom(), game.profile);
   saveBank(run.bankedGold);
   resetRunScreens();

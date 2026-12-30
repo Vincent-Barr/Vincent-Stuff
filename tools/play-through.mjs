@@ -195,7 +195,7 @@ export async function playThrough() {
     if (!npc) return false;
     run.player.pos.x = npc.pos ? npc.pos.x : npc.x; run.player.pos.y = (npc.pos ? npc.pos.y : npc.y) + 8; return true; })()`);
   ev(`(() => {
-    const house = overworlds.flatMap((o) => o.houses).find((h) => h.npcs.some((n) => n instanceof Shopkeeper));
+    const house = allOverworldSections(overworlds).flatMap((o) => o.houses).find((h) => h.npcs.some((n) => n instanceof Shopkeeper));
     if (house) run.enterHouse(house);
   })()`);
   if (goToNpc("Shopkeeper")) {

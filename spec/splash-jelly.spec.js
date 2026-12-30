@@ -2,8 +2,8 @@ describe("Splash Jelly", () => {
   const open = () => new NormalRoom(0, 0, 320, 160);
   const jelly = (x = 100, y = 80) => createEnemy("SplashJelly", x, y);
 
-  it("is a Jelly with a little more health", () => {
-    expect(ENEMY_TYPES.SplashJelly.maxHealth).toBeGreaterThan(ENEMY_TYPES.Jelly.maxHealth);
+  it("is a hopping Jelly that takes as many swings as a plain one", () => {
+    expect(ENEMY_TYPES.SplashJelly.maxHealth).toBe(ENEMY_TYPES.Jelly.maxHealth);
     expect(ENEMY_TYPES.SplashJelly.move).toBe("hop");
   });
 
