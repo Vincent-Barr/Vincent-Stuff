@@ -37,9 +37,21 @@ const OVERWORLD_PLANS = Object.freeze([
 const GRID_SIDES = Object.freeze({ N: [0, -1], S: [0, 1], W: [-1, 0], E: [1, 0] });
 const OPPOSITE_SIDE = Object.freeze({ N: "S", S: "N", W: "E", E: "W" });
 
+// The outlines a section's clearing can have. Each says whether a tile is inside it, with x and y
+// running from -1 to 1 across the section.
+const SECTION_SHAPES = Object.freeze({
+  rectangle: () => true,
+  // a true circle, as wide as the section is tall
+  circle: (x, y) => (x * SECTION_COLS / SECTION_ROWS) ** 2 + y ** 2 <= 1,
+  oval: (x, y) => x ** 2 + y ** 2 <= 1,
+  octagon: (x, y) => Math.abs(x) + Math.abs(y) <= 1.45,
+  cross: (x, y) => Math.abs(x) <= 0.5 || Math.abs(y) <= 0.5,
+  clover: (x, y) => [-1, 1].some((i) => [-1, 1].some((j) => (x - i * 0.36) ** 2 + (y - j * 0.34) ** 2 <= 0.4))
+});
+
 // Draws one section. Returns { template, player, entranceIds }, or null when the facilities did not
 // fit this time.
-function drawOverworldSection(base, part, sides, isStart, rng) {
+function drawOverworldSection(base, part, sides, isStart, rng, shape = "rectangle") {
   const cols = SECTION_COLS;
   const rows = SECTION_ROWS;
   const map = Array.from({ length: rows }, () => Array(cols).fill("."));
@@ -64,16 +76,32 @@ function drawOverworldSection(base, part, sides, isStart, rng) {
     }
   }
 
-  // the ways to the neighboring sections, with clear ground in front of each
+  // forest outside the shape
+  const inside = SECTION_SHAPES[shape];
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      if (!inside((c + 0.5) / cols * 2 - 1, (r + 0.5) / rows * 2 - 1)) map[r][c] = "#";
+    }
+  }
+
+  // The ways to the neighboring sections. Each is a path in from the edge, as long as it takes to
+  // reach the clearing, with clear ground in front of it.
   const taken = [];
   const midCol = (cols - SECTION_GAP) / 2;
   const midRow = (rows - SECTION_GAP) / 2;
-  const gaps = {
-    N: [midCol, 0, SECTION_GAP, 7], S: [midCol, rows - 7, SECTION_GAP, 7],
-    W: [0, midRow, 7, SECTION_GAP], E: [cols - 7, midRow, 7, SECTION_GAP]
+  const strips = {
+    N: (depth) => [midCol, 0, SECTION_GAP, depth], S: (depth) => [midCol, rows - depth, SECTION_GAP, depth],
+    W: (depth) => [0, midRow, depth, SECTION_GAP], E: (depth) => [cols - depth, midRow, depth, SECTION_GAP]
+  };
+  const reached = ([x, y, w, h], side) => {
+    const line = side === "N" ? map[y + h - 1].slice(x, x + w) : side === "S" ? map[y].slice(x, x + w)
+      : map.slice(y, y + h).map((row) => row[side === "W" ? x + w - 1 : x]);
+    return line.every((ch) => ch === ".");
   };
   for (const side of sides) {
-    const [x, y, w, h] = gaps[side];
+    let depth = 5;
+    while (!reached(strips[side](depth), side)) depth++;
+    const [x, y, w, h] = strips[side](depth + 2);
     fill(x, y, w, h, ".");
     taken.push({ x, y, w, h });
   }
@@ -82,7 +110,8 @@ function drawOverworldSection(base, part, sides, isStart, rng) {
   const reserve = (w, h) => {
     for (let tries = 0; tries < 300; tries++) {
       const spot = { x: randInt(5, cols - 5 - w, rng), y: randInt(5, rows - 5 - h, rng), w, h };
-      if (!taken.some((other) => overlaps(spot, other))) {
+      const clear = map.slice(spot.y, spot.y + h).every((row) => row.slice(spot.x, spot.x + w).every((ch) => ch === "."));
+      if (clear && !taken.some((other) => overlaps(spot, other))) {
         taken.push(spot);
         return spot;
       }
@@ -166,15 +195,20 @@ function drawOverworldSection(base, part, sides, isStart, rng) {
 // stage, same overworld.
 function generateOverworldSections(base, plan, seed, stage) {
   const rng = createRng((seed + 7919 * (stage + 1)) >>> 0);
+  // Every overworld gets a circle and a rectangle, and no two of its sections look alike.
+  const others = shuffled(["oval", "octagon", "cross", "clover"], rng);
+  const shapes = shuffled(["circle", "rectangle", ...others.slice(0, plan.length - 2)], rng);
   return plan.map((part, index) => {
     const links = {};
     for (const [side, [dc, dr]] of Object.entries(GRID_SIDES)) {
       const other = plan.findIndex((p) => p.at[0] === part.at[0] + dc && p.at[1] === part.at[1] + dr);
       if (other >= 0) links[side] = other;
     }
-    for (let tries = 0; tries < 50; tries++) {
-      const drawn = drawOverworldSection(base, part, Object.keys(links), index === 0, rng);
-      if (drawn) return { ...drawn, links };
+    for (let tries = 0; tries < 100; tries++) {
+      // a shape that will not hold everything gives way to the rectangle, which always has room
+      const shape = tries < 60 ? shapes[index] : "rectangle";
+      const drawn = drawOverworldSection(base, part, Object.keys(links), index === 0, rng, shape);
+      if (drawn) return { ...drawn, links, shape };
     }
     throw new Error(base.name + ": section " + index + " has more in it than fits");
   });

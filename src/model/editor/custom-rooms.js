@@ -3,7 +3,7 @@
 // Load after template-room.js, room-templates.js and dungeon-definitions.js.
 //
 // A saved room is its template (name, role, rows and maybe patrols or wall spikes, see
-// room-templates.js) plus dungeons: one true or false for each dungeon, saying whether that dungeon
+// room-templates.js) plus dungeons: one true or false for each dungeon (at most one is true), saying whether that dungeon
 // may use the room.
 
 const CUSTOM_ROOMS_KEY = "mageQuest.customRooms";
@@ -127,9 +127,11 @@ function loadCustomRooms(storage) {
     const entry = customRoomTemplate(saved);
     migrateLockedChests(entry);
     // Rooms saved before this ticked whole levels, so each of that level's dungeons gets the tick.
-    entry.dungeons = DUNGEON_DEFINITIONS.map((definition, i) => (Array.isArray(saved.dungeons)
+    // A room belongs to one dungeon, so one saved with several keeps the first.
+    const ticks = DUNGEON_DEFINITIONS.map((definition, i) => (Array.isArray(saved.dungeons)
       ? saved.dungeons[i] === true
       : Array.isArray(saved.stages) && saved.stages[definition.level] === true));
+    entry.dungeons = ticks.map((on, i) => on && ticks.indexOf(true) === i);
     rooms.push(entry);
   }
   return rooms;

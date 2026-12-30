@@ -54,3 +54,16 @@ describe("generated overworlds", function () {
     expect(run.overworld).toBe(start);
   });
 });
+
+describe("overworld section shapes", () => {
+  it("gives every overworld a circle, a rectangle and no two sections alike", () => {
+    for (let seed = 0; seed < 50; seed++) {
+      OVERWORLD_TEMPLATES.forEach((template, stage) => {
+        const shapes = generateOverworldSections(template, OVERWORLD_PLANS[stage], seed, stage).map((s) => s.shape);
+        expect(shapes).withContext("seed " + seed).toContain("circle");
+        expect(shapes).withContext("seed " + seed).toContain("rectangle");
+        expect(new Set(shapes).size).withContext("seed " + seed).toBe(shapes.length);
+      });
+    }
+  });
+});

@@ -46,3 +46,15 @@ describe("Checkpoint", () => {
     expect(loadCheckpoint(store)).toBe(null); // one use only
   });
 });
+
+describe("Thrills and saving", () => {
+  it("are recorded by a save, so anything earned after it can be taken back", () => {
+    const profile = new Profile();
+    profile.gainXp(30);
+    const run = new Run(null, "Fire", PLAYER_MODEL_NAMES[0], makeAppearance(), createOverworlds()[0], null, null, profile);
+    const data = runToSave(run);
+    profile.gainXp(50);
+    profile.restore(data.progress);
+    expect(profile.xp).toBe(30);
+  });
+});

@@ -253,6 +253,8 @@ function runToSave(run) {
     bag,
     equipment,
     gold: inventory.gold,
+    // Thrills and what they bought, so that leaving without saving loses them as it does gold.
+    progress: player.profile.toJSON(),
     dungeonSeeds: run.dungeonSeeds.slice(),
     chestsSinceRare: run.chestsSinceRare,
     stats: {

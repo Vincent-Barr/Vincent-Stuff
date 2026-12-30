@@ -151,8 +151,10 @@ class EditorSessionToolsMethods {
     }
   }
 
+  // A room belongs to one dungeon: ticking one unticks the rest, and ticking it again clears it.
   toggleStage(index) {
-    this.dungeons[index] = !this.dungeons[index];
+    const ticked = this.dungeons[index] === true;
+    this.dungeons = DUNGEON_DEFINITIONS.map((definition, i) => i === index && !ticked);
   }
 
   // The music button: the next (step 1) or previous (step -1) choice, kept for next time.

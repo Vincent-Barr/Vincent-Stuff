@@ -65,6 +65,9 @@ function continueGame() {
     return;
   }
   run = loaded;
+  if (save.progress) { // older saves have none, and keep the profile as it is
+    game.profile.restore(save.progress);
+  }
   saveBank(run.bankedGold); // the save's gold is the gold now
   resetRunScreens();
 }

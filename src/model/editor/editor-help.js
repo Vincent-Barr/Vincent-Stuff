@@ -362,7 +362,7 @@ function editorWidgetHelp(id) {
     "rows-": ["Shorter", "One tile shorter, down to 8. Tiles and doors keep their place counted from the top left."],
     "rows+": ["Taller", "One tile taller, up to " + ROOM_MAX_ROWS + ". Tiles and doors keep their place counted from the top left."],
     test: ["Play Test", "Play this room now in the real game, with doors shut. Nothing you do there changes your saved progress. In a chest room you are given a red key, so you can open the chest. Press Esc to come back. It needs a room with no problems."],
-    save: ["Save", "Keep this room in your browser (Ctrl+S). A saved room is used in runs only for the dungeons ticked below, and only when it has no problems."],
+    save: ["Save", "Keep this room in your browser (Ctrl+S). A saved room is used in runs only for the dungeon ticked below, and only when it has no problems."],
     export: ["Export", "Copy this room as text to paste into the ROOM_TEMPLATES list in room-templates.js, to make it a permanent room for the whole team."],
     "export-all": ["Export all", "Copy every saved room as text, ready to paste into room-templates.js."],
     undo: ["Undo", "Take back the last stroke or change (Ctrl+Z)."],

@@ -44,6 +44,7 @@ function buyCheckpoint(storage, run, profile) {
     profile.gainXp(CHECKPOINT_PRICE);
     return "failed";
   }
+  saveGame(storage, run); // or leaving without saving would give the price back and keep the checkpoint
   return "bought";
 }
 

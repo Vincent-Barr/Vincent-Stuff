@@ -304,7 +304,7 @@ function drawFileCard(index, summary, accent, selected, erasing) {
     const area = String(OVERWORLD_TEMPLATES[save.stage].name || "Overworld " + (save.stage + 1));
     line(area.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), 92, 18);
     line("Hearts: " + health / HEART_HEALTH + " / " + hearts, 120, 17);
-    line("Gold: " + save.gold + "    Thrills: " + profile.xp, 145, 17);
+    line("Gold: " + save.gold + "    Thrills: " + (save.progress?.xp ?? profile.xp), 145, 17);
   }
   textStyle(NORMAL);
   if (profile.wins > 0) {
