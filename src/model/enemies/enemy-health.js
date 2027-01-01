@@ -70,6 +70,7 @@ class EnemyHealthMethods {
     favored = false, // true when statusElement is the attacking player's class element
     source = "player",
     reflected = false,
+    interrupts = true, // false for a light hit that leaves a windup or dash going
     at = null, // { x, y }: the middle of what struck, for aiming a spinner
     part
   } = {}) {
@@ -114,7 +115,7 @@ class EnemyHealthMethods {
     if (amount > 0 && fromDir) {
       this.applyKnockback(fromDir, ENEMY_KNOCKBACK_SPEED * push);
     }
-    if (amount > 0 && !this.type.boss) {
+    if (amount > 0 && interrupts && !this.type.boss) {
       this.interrupt(); // a hit breaks a windup or a dash. Bosses are heavy and keep going.
     }
     if (amount > 0) {
@@ -348,7 +349,7 @@ class EnemyHealthMethods {
       ? projectile.element
       : projectile.statusElement;
     const hurt = this.takeDamage(projectile.damage, projectile.vel, projectile.element,
-      { push: projectile.knockback, duration: projectile.statusBonus, favored: projectile.favored, statusElement, part: this.hitPart(projectile.getBounds()),
+      { push: projectile.knockback, duration: projectile.statusBonus, favored: projectile.favored, statusElement, interrupts: projectile.interrupts, part: this.hitPart(projectile.getBounds()),
         at: rectMiddle({ x: projectile.pos.x, y: projectile.pos.y, w: projectile.length, h: projectile.width }) });
     if (hurt && projectile.pierce > 0) {
       projectile.pierce--; // passes through, and will not hurt this enemy again

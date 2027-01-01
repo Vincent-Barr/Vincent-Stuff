@@ -36,6 +36,21 @@ const COMPLETION_THEMES = Object.freeze({
     color: [185, 120, 255],
     line: "Every mind in the dungeon bows to yours. Long live the Mind King.",
     particles: "runes"
+  },
+  Plant: {
+    color: [120, 210, 90],
+    line: "The whole dungeon blooms in your honor. Long live the Plant King.",
+    particles: "embers"
+  },
+  Water: {
+    color: [70, 140, 255],
+    line: "The rain falls only for you now. Long live the Water King.",
+    particles: "snow"
+  },
+  Plasma: {
+    color: [80, 255, 170],
+    line: "Every spark in the dungeon answers to you. Long live the Plasma King.",
+    particles: "runes"
   }
 });
 

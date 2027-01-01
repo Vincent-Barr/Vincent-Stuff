@@ -581,8 +581,8 @@ class Run {
         this.sounds.push("swing");
       }
       if (shot) {
-        this.sounds.push("shoot");
         const fired = [].concat(shot); // one shot, or a fan of them
+        this.sounds.push(fired[0].fireSound || "shoot");
         for (const p of fired) {
           p.ground = player.floorZ; // fired from high ground, it flies over anything that high or lower
         }
@@ -608,6 +608,7 @@ class Run {
       player.respawnAt(this.entrySpot.x, this.entrySpot.y); // back at the door they came in through
     }
 
+    const petals = []; // thrown by blooming flowers, added after the loop
     for (const p of this.projectiles) {
       if (p.homing > 0) {
         const target = nearestEnemy(room.enemies, p);
@@ -625,7 +626,11 @@ class Run {
           this.recordHit(e, before - e.health, false, p.lifeSteal);
         }
       }
+      if (p.spawned) {
+        petals.push(...p.spawned.splice(0));
+      }
     }
+    this.projectiles.push(...petals);
     this.reflectShots();
     this.enemyProjectiles.push(...this.projectiles.filter((p) => p.reflected));
     this.projectiles = this.breakWithShots(this.projectiles.filter((p) => !p.reflected));

@@ -275,7 +275,12 @@ class PlayerWeaponsMethods {
   // A new shot from the player toward dir. The equipped ranged weapon decides its damage, speed,
   // element and picture. With none, the class shoots a plain bolt.
   makeShot(dir, weapon) {
-    const shot = new Projectile(
+    const Shot = weapon !== null && weapon.shotType === "drop" ? DropProjectile : Projectile;
+    if (weapon !== null && weapon.scatter > 0) {
+      const angle = Math.atan2(dir.y, dir.x) + weapon.scatter * (Math.random() - 0.5);
+      dir = new p5.Vector(Math.cos(angle), Math.sin(angle));
+    }
+    const shot = new Shot(
       this.pos.x + this.length / 2,
       this.pos.y + this.width / 2,
       dir,
@@ -291,6 +296,8 @@ class PlayerWeaponsMethods {
     shot.favored = this.matchesClass(shot.statusElement);
     if (weapon !== null) {
       shot.knockback = weapon.knockback;
+      shot.interrupts = weapon.interrupts !== false;
+      shot.fireSound = weapon.fireSound;
       shot.range = weapon.range;
       shot.pierce = weapon.pierce;
       shot.lifeSteal = weapon.lifeSteal || 0;

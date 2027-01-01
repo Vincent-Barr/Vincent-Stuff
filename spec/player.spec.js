@@ -427,8 +427,8 @@ describe("Player health, speed and damage", () => {
   });
 
   it("fires projectiles with the weapon's own damage, whatever the class", () => {
-    const base = WEAPON_DEFS.Fireballer.options.damage; // all three starters hit for the same
-    for (const mageClass of ELEMENTS) {
+    const base = WEAPON_DEFS.Fireballer.options.damage; // the charge wands and the Dropper hit for the same
+    for (const mageClass of ELEMENTS.filter((e) => e !== "Plasma")) { // Needler hits lighter, but faster
       expect(new Player(0, 0, mageClass).fire(new p5.Vector(1, 0)).damage).toBeCloseTo(base);
     }
   });

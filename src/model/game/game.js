@@ -19,7 +19,7 @@ const GAME_STATES = Object.freeze({
 });
 
 // Order matters: it is the order shown on the menu, left to right.
-const MAGE_CLASSES = Object.freeze(["Fire", "Ice", "Mind"]);
+const MAGE_CLASSES = Object.freeze(["Fire", "Ice", "Mind", "Plant", "Water", "Plasma"]);
 
 class Game {
   constructor() {

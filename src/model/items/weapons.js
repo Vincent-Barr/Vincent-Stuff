@@ -67,6 +67,15 @@ const CHARGE_EFFECTS = Object.freeze({
   // Curves toward the nearest enemy.
   seek: (shot) => {
     shot.homing = CHARGE_MAX_HOMING;
+  },
+  // A slow flower that spins where it ends up, throwing petals four ways (see Projectile.bloomStep).
+  bloom: (shot) => {
+    shot.startBloom();
+  },
+  // A big drop that turns into a puddle the first time it lands (see DropProjectile).
+  splash: (shot) => {
+    shot.resize(2);
+    shot.splashes = true;
   }
 });
 
@@ -209,6 +218,56 @@ const WEAPON_DEFS = Object.freeze({
       description: "Shoots icy sparks. Hold on after shooting to charge a faster spark that pierces enemies. The Ice mage's starting weapon."
     }
   },
+  Pollinator: {
+    type: ProjectileWeapon,
+    options: {
+      id: "pollinator",
+      name: "Pollinator",
+      damage: 2,
+      knockback: 0.75,
+      element: "Plant",
+      art: "pollinator",
+      projectileSpeed: 4,
+      range: 120,
+      cooldown: 32,
+      charge: { frames: 50, delay: 15, effect: "bloom" },
+      description: "Scatters petals a medium distance. Hold on after shooting to charge a spinning flower that throws petals four ways. The Plant mage's starting weapon."
+    }
+  },
+  Dropper: {
+    type: ProjectileWeapon,
+    options: {
+      id: "dropper",
+      name: "Dropper",
+      damage: 2,
+      knockback: 0.75,
+      element: "Water",
+      art: "dropper",
+      shotType: "drop",
+      projectileSpeed: 3.5,
+      cooldown: 32,
+      charge: { frames: 50, delay: 15, effect: "splash" },
+      description: "Flicks bouncing drops of water. Hold on after shooting to charge a big drop that splashes into a puddle. The Water mage's starting weapon."
+    }
+  },
+  Needler: {
+    type: ProjectileWeapon,
+    options: {
+      id: "needler",
+      name: "Needler",
+      damage: 0.5,
+      knockback: 0.1,
+      element: "Plasma",
+      art: "needler",
+      interrupts: false, // so a stream of needles cannot hold an enemy in place
+      fireSound: "needle",
+      scatter: Math.PI / 6, // a 30 degree cone
+      range: 72,
+      projectileSpeed: 7,
+      cooldown: 7,
+      description: "Hold attack to spray short-range Plasma needles. The Plasma mage's starting weapon."
+    }
+  },
   Dreamcatcher: {
     type: ProjectileWeapon,
     options: {
@@ -230,7 +289,10 @@ const WEAPON_DEFS = Object.freeze({
 const STARTING_RANGED_WEAPON = Object.freeze({
   Fire: "Fireballer",
   Ice: "Freezer",
-  Mind: "Dreamcatcher"
+  Mind: "Dreamcatcher",
+  Plant: "Pollinator",
+  Water: "Dropper",
+  Plasma: "Needler"
 });
 const STARTING_MELEE_WEAPON = "DefaultSword";
 

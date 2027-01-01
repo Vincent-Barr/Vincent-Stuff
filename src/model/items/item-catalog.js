@@ -137,7 +137,10 @@ const ITEM_CATALOG = Object.freeze({
   BrainstormFist: { price: 900, make: () => createWeapon("BrainstormFist") },
   Fireballer: { price: 750, make: () => createWeapon("Fireballer") },
   Freezer: { price: 750, make: () => createWeapon("Freezer") },
-  Dreamcatcher: { price: 750, make: () => createWeapon("Dreamcatcher") }
+  Dreamcatcher: { price: 750, make: () => createWeapon("Dreamcatcher") },
+  Pollinator: { price: 750, make: () => createWeapon("Pollinator") },
+  Dropper: { price: 750, make: () => createWeapon("Dropper") },
+  Needler: { price: 750, make: () => createWeapon("Needler") }
 });
 
 // A new copy of a catalog item, by its name in ITEM_CATALOG.

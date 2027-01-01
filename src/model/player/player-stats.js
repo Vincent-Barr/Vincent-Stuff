@@ -2,9 +2,9 @@
 // weapon, and max health grows only from heart berries (see Profile). No p5 drawing calls, so Jasmine
 // can test it without a canvas. Load this before player.js in index.html.
 
-// The three elements. A class is one of them, and so is a weapon's element, a status effect and an
+// The elements. A class is one of them, and so is a weapon's element, a status effect and an
 // enemy's weakness or resistance.
-const ELEMENTS = Object.freeze(["Fire", "Ice", "Mind"]);
+const ELEMENTS = Object.freeze(["Fire", "Ice", "Mind", "Plant", "Water", "Plasma"]);
 
 const HEART_HEALTH = 2; // one heart is this much health
 const BASE_HEALTH = 8; // every player starts with four hearts

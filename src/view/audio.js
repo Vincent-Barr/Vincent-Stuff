@@ -7,6 +7,7 @@ const SFX = Object.freeze({
   swing: SFX_FOLDER + "Owl flap - Boomerang Swing.wav",
   hit: SFX_FOLDER + "Enemy Hit.wav",
   shoot: SFX_FOLDER + "Master Sword Beam.wav",
+  needle: SFX_FOLDER + "Text (Part).wav", // a tiny low tick, since it repeats very fast
   hurt: SFX_FOLDER + "Bump.wav",
   pickup: SFX_FOLDER + "Item get.wav",
   chest: SFX_FOLDER + "Door unlock - Treasure Open.wav",
@@ -65,7 +66,7 @@ const SFX = Object.freeze({
   widow_swing: "assets/audio/widow_swing.wav",
   widow_wall_impact: "assets/audio/widow_wall_impact.wav"
 });
-const SFX_GAIN = Object.freeze({widow_mechanical_footstep: .32, widow_steam: .20, widow_armor_block: .55, widow_fire_windup: .55, widow_dash_windup: .55});
+const SFX_GAIN = Object.freeze({widow_mechanical_footstep: .32, widow_steam: .20, widow_armor_block: .55, widow_fire_windup: .55, widow_dash_windup: .55, needle: .35});
 // Sounds cut off after this many seconds, for files too long for how often they play.
 const SFX_MAX_SECONDS = Object.freeze({swing: .3});
 const MUSIC_FADE_FRAMES = 45; // how long a piece of music takes to fade out, in frames

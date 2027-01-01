@@ -7,6 +7,20 @@ const PROJECTILE_DAMAGE = 1;
 const PROJECTILE_HEIGHT = 8; // pixels tall, flying along the ground: short enough to jump over
 const TRAIL_LENGTH = 10; // past positions a shot remembers, for the view's trail
 
+// The Pollinator's charged flower: how often it throws four petals, and the farthest it can get if
+// it never meets a wall.
+const BLOOM_INTERVAL = 12;
+const BLOOM_MAX_TRAVEL = 2000;
+
+// The Dropper's water.
+const DROP_HOP_SPEED = 1.8; // upward speed each bounce starts with
+const DROP_BOUNCES = 3; // a normal drop breaks on this landing
+const SPLASH_BOUNCES = 2; // a big drop bounces once, and this landing makes the puddle
+const DROP_SQUASH_FRAMES = 8; // how long a drop shows its landing picture
+const PUDDLE_SIZE = 40;
+const PUDDLE_FRAMES = 150;
+const PUDDLE_INTERVAL = 30; // frames between the puddle's hits on the same enemy
+
 const BASKETBALL_SIZE = 16;
 const BASKETBALL_BOUNCE_SPEED = 3.5;
 const BASKETBALL_MIN_DEFLECTION = Math.PI / 6;
@@ -68,7 +82,45 @@ class Projectile {
     this.vel.set(Math.cos(angle) * speed, Math.sin(angle) * speed);
   }
   
+  // Turns this shot into a spinning flower. It passes through everything it touches.
+  startBloom() {
+    this.bloom = true;
+    this.resize(2);
+    this.vel.mult(0.5);
+    this.petalRange = this.range; // petals fly as far as the weapon's own shots
+    this.range = 0;
+    this.pierce = Infinity;
+    this.spawned = []; // petals thrown this frame, for the run to pick up
+  }
+
+  bloomStep(room) {
+    this.age++;
+    this.pos.add(this.vel);
+    this.travelled += this.vel.mag();
+    if (this.travelled >= BLOOM_MAX_TRAVEL || room.collidesWithWall(this.getBounds(), false, Math.max(this.z || 0, this.ground || 0))) {
+      this.alive = false;
+      return;
+    }
+    if (this.age % BLOOM_INTERVAL === 0) {
+      this.hitEnemies = [];
+      const turn = (this.age / BLOOM_INTERVAL) * Math.PI / 8;
+      for (let i = 0; i < 4; i++) {
+        const angle = turn + i * Math.PI / 2;
+        const petal = new Projectile(this.pos.x + this.length / 2, this.pos.y + this.width / 2,
+          new p5.Vector(Math.cos(angle), Math.sin(angle)), this.damage / 2, 3);
+        Object.assign(petal, { element: this.element, statusElement: this.statusElement, art: this.art,
+          favored: this.favored, statusBonus: this.statusBonus, knockback: this.knockback,
+          ground: this.ground, range: this.petalRange });
+        this.spawned.push(petal);
+      }
+    }
+  }
+  
   update(room) {
+    if (this.bloom) {
+      this.bloomStep(room);
+      return;
+    }
     this.age++;
     this.trail.push({ x: this.pos.x + this.length / 2, y: this.pos.y + this.width / 2 });
     if (this.trail.length > TRAIL_LENGTH) {
@@ -108,6 +160,74 @@ class Projectile {
   // The way the shot shoves the player. A plain shot pushes along its flight.
   hitDirection(player) {
     return this.vel;
+  }
+}
+
+// A drop of water that hops along the floor. A splashing (charged) drop becomes a puddle on its
+// first landing, which lies there and hurts whatever stands in it.
+class DropProjectile extends Projectile {
+  constructor(x, y, dir, damage, speed) {
+    super(x, y, dir, damage, speed);
+    this.isDrop = true;
+    this.vz = DROP_HOP_SPEED;
+    this.bounces = 0;
+    this.splashes = false;
+    this.puddle = false;
+    this.puddleAge = 0;
+    this.squash = 0; // frames left showing the landing picture
+    this.breaking = false; // true on its last landing, while that picture shows
+  }
+
+  update(room) {
+    if (this.squash > 0) {
+      this.squash--;
+    }
+    if (this.breaking) {
+      this.alive = this.squash > 0;
+      return;
+    }
+    if (this.puddle) {
+      this.age++;
+      this.puddleAge++;
+      if (this.puddleAge % PUDDLE_INTERVAL === 0) {
+        this.hitEnemies = [];
+      }
+      if (this.puddleAge >= PUDDLE_FRAMES) {
+        this.alive = false;
+      }
+      return;
+    }
+    super.update(room);
+    if (!this.alive || !stepHeight(this)) {
+      return;
+    }
+    const x = this.pos.x + this.length / 2;
+    const y = this.pos.y + this.width / 2;
+    this.bounces++;
+    this.squash = DROP_SQUASH_FRAMES;
+    if (typeof room.isPitAt === "function" && room.isPitAt(x, y)) {
+      this.alive = false;
+    } else if (this.splashes && this.bounces >= SPLASH_BOUNCES) {
+      this.becomePuddle(x, y);
+    } else if (this.bounces >= DROP_BOUNCES) {
+      this.breaking = true;
+      this.vel.mult(0);
+    } else {
+      this.vz = DROP_HOP_SPEED;
+    }
+  }
+
+  becomePuddle(x, y) {
+    this.puddle = true;
+    this.length = PUDDLE_SIZE;
+    this.width = PUDDLE_SIZE;
+    this.pos.set(x - PUDDLE_SIZE / 2, y - PUDDLE_SIZE / 2);
+    this.vel.mult(0);
+    this.damage /= 2;
+    this.knockback = 0;
+    this.pierce = Infinity;
+    this.interrupts = false;
+    this.trail = [];
   }
 }
 

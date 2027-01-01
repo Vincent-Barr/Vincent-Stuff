@@ -2,6 +2,15 @@
 // Reads the model, never changes it.
 
 const weaponIcons = {}; // art key -> image
+const weaponIconFrames = {}; // art key -> images, for an animated weapon
+
+// Call once a frame: puts each animated weapon's current picture in weaponIcons.
+function animateWeaponIcons() {
+  for (const key of Object.keys(weaponIconFrames)) {
+    const frames = weaponIconFrames[key];
+    weaponIcons[key] = frames[Math.floor(frameCount / WEAPON_ART[key].iconFrameTime) % frames.length];
+  }
+}
 const weaponShotSheets = {}; // art key -> image
 const weaponChargedSheets = {}; // art key -> image, for weapons with a charged picture
 const weaponHeldSheets = {}; // art key -> image, when a held weapon uses a separate picture
@@ -14,6 +23,12 @@ async function loadWeaponSprites() {
   for (const key of Object.keys(WEAPON_ART)) {
     const art = WEAPON_ART[key];
     weaponIcons[key] = await loadImageFile(art.icon);
+    if (art.iconFrames) {
+      const strip = weaponIcons[key];
+      const frameW = strip.width / art.iconFrames;
+      weaponIconFrames[key] = Array.from({ length: art.iconFrames }, (_, i) => strip.get(i * frameW, 0, frameW, strip.height));
+      weaponIcons[key] = weaponIconFrames[key][0];
+    }
     if (art.projectile) {
       weaponShotSheets[key] = await loadImageFile(art.projectile.sheet);
     }
@@ -41,12 +56,12 @@ function drawWeaponShot(p) {
   }
   const shot = getShotArt(art, p);
   const sheet = shot === art.chargedProjectile ? weaponChargedSheets[p.art] : weaponShotSheets[p.art];
-  const col = getShotFrame(shot, p.age);
+  const col = shot.landing ? (p.squash > 0 ? 1 : 0) : getShotFrame(shot, p.age);
   const cx = p.pos.x + p.length / 2;
-  const cy = p.pos.y + p.width / 2;
+  const cy = p.pos.y + p.width / 2 - (p.isDrop ? p.z : 0); // a drop hops off the ground
   push();
   translate(cx, cy);
-  rotate(getShotAngle(shot, p.vel));
+  rotate(shot.spin ? p.age * shot.spin : getShotAngle(shot, p.vel));
   const scale = getShotDrawScale(art, p);
   const w = shot.frameW * scale;
   const h = shot.frameH * scale;

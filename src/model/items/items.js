@@ -135,6 +135,10 @@ class ProjectileWeapon extends Weapon {
     const cooldown = options.cooldown === undefined ? 15 : options.cooldown;
     requireNonNegativeNumber(speed, "projectileSpeed");
     requireNonNegativeNumber(cooldown, "cooldown");
+    this.shotType = options.shotType || null; // "drop" for a bouncing shot
+    this.interrupts = options.interrupts !== false; // false leaves an enemy's windup or dash alone
+    this.fireSound = options.fireSound || null; // null plays the usual shot sound
+    this.scatter = options.scatter || 0; // radians: each shot strays at random inside a cone this wide
     this.projectileSpeed = speed; // pixels per frame
     this.cooldown = cooldown; // frames after a shot before the next one can be charged
     const { range = 0, count = 1, spread = 0, pierce = 0 } = options;

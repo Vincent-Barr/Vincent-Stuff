@@ -22,8 +22,8 @@ describe("Game state", function () {
     expect(game.selectedClass).toBeNull();
   });
 
-  it("offers Fire, Ice and Mind as the classes", function () {
-    expect(MAGE_CLASSES).toEqual(["Fire", "Ice", "Mind"]);
+  it("offers all six elements as classes", function () {
+    expect(MAGE_CLASSES).toEqual(["Fire", "Ice", "Mind", "Plant", "Water", "Plasma"]);
   });
 
   it("saves the chosen class and moves on to customization", function () {

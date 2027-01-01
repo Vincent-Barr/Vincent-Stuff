@@ -10,19 +10,26 @@ const MENU_CARD_Y = 420; // center y of the cards
 const MODEL_CARD = { w: 270, h: 340 };
 const CLASS_CARD = { w: 300, h: 400 };
 const MODEL_PREVIEW_SCALE = 6;
+const CLASS_GRID_SCALE = 0.49;
+const CLASS_GRID_Y = 428; // middle of the grid, clear of the title above and the key hints below
 
 // What each element does to enemies, shown at the bottom of the class cards.
 const CLASS_BLURBS = Object.freeze({
   Fire: "Burns enemies over time",
   Ice: "Slows enemies down",
-  Mind: "Stuns enemies"
+  Mind: "Stuns enemies",
+  Plant: "Effect not decided yet",
+  Water: "Effect not decided yet",
+  Plasma: "Effect not decided yet"
 });
 
 // What a full charge does for each wand, shown on the class cards.
 const CHARGE_BLURB = {
   power: "Charge: a huge fireball",
   pierce: "Charge: a piercing spark",
-  seek: "Charge: seeking rings"
+  seek: "Charge: seeking rings",
+  bloom: "Charge: a spinning flower",
+  splash: "Charge: a puddle drop"
 };
 
 // Center x of the ith of count cards that are cardW wide, centered on the canvas.
@@ -205,7 +212,7 @@ function drawClassWeapons(mageClass, accent, selected) {
   fill(150, 150, 190, alpha);
   text("STARTING WEAPONS", -112, 28);
   const rows = [
-    { art: wand.art, name: wand.name, note: CHARGE_BLURB[wand.charge.effect], y: 80 },
+    { art: wand.art, name: wand.name, note: wand.charge ? CHARGE_BLURB[wand.charge.effect] : "Hold: rapid needles", y: 80 },
     { art: sword.art, name: sword.name, note: "Hold after a swing to spin", y: 144 }
   ];
   for (const row of rows) {
@@ -234,7 +241,11 @@ function drawClassMenu(game) {
     const selected = mageClass === highlighted;
     const accent = CLASS_COLORS[mageClass];
     const { w, h } = CLASS_CARD;
-    beginMenuCard(menuSlotCenterX(i, count, w), MENU_CARD_Y, w, h, accent, selected);
+    // two rows of three, each card shrunk to fit
+    push();
+    translate(menuSlotCenterX(i % 3, 3, w * CLASS_GRID_SCALE), CLASS_GRID_Y + (i < 3 ? -1 : 1) * (h * CLASS_GRID_SCALE / 2 + 7));
+    scale(CLASS_GRID_SCALE);
+    beginMenuCard(0, 0, w, h, accent, selected);
     // The class's starting wand, big, bobbing when selected, over a glow in the class colour.
     const wand = WEAPON_DEFS[STARTING_RANGED_WEAPON[mageClass]].options;
     const bob = selected ? Math.sin(frameCount / 10) * 4 : 0;
@@ -265,6 +276,7 @@ function drawClassMenu(game) {
     fill(255, 255, 255, selected ? 255 : 160);
     text(CLASS_BLURBS[mageClass] || "", 0, 182);
     endMenuCard();
+    pop();
   });
   drawMenuHints(accentOfHighlighted);
 }

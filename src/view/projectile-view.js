@@ -39,6 +39,25 @@ function drawTrail(p) {
   pop();
 }
 
+// The Dropper's puddle, drawn with shapes, with the big drop's landing picture as it splashes down.
+function drawPuddle(p) {
+  const [r, g, b] = getElementColor(p.element);
+  const fade = Math.min(1, (PUDDLE_FRAMES - p.puddleAge) / 30);
+  const ripple = (p.puddleAge % 30) / 30;
+  push();
+  translate(p.pos.x + p.length / 2, p.pos.y + p.width / 2);
+  noStroke();
+  fill(r, g, b, 120 * fade);
+  ellipse(0, 0, p.length, p.width * 0.7);
+  noFill();
+  stroke(255, 255, 255, 110 * fade);
+  ellipse(0, 0, p.length * ripple, p.width * 0.7 * ripple);
+  pop();
+  if (p.squash > 0) {
+    drawWeaponShot(p);
+  }
+}
+
 function drawProjectile(p) {
   const basketball = p.art === "basketball";
   if (basketball) {
@@ -47,7 +66,10 @@ function drawProjectile(p) {
     }
     push();
     translate(0, -p.z);
-  } else {
+  } else if (p.puddle) {
+    drawPuddle(p);
+    return;
+  } else if (!p.isDrop && p.art !== "needler") {
     drawTrail(p);
   }
   if (drawWeaponShot(p)) {

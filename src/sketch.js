@@ -49,6 +49,7 @@ async function setup() {
 }
 
 function draw() {
+  animateWeaponIcons();
   // p5 starts calling draw() while the async setup() is still loading images. If draw()
   // throws, p5 stops its loop for good, so nothing is ever drawn.
   // Skip frames until setup() has finished.

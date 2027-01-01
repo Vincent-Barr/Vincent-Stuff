@@ -81,6 +81,24 @@ const WEAPON_ART = Object.freeze({
     icon: "assets/weapon/Freezer.png",
     projectile: { sheet: "assets/weapon/Freezer Spark.png", frameW: 16, frameH: 16, frames: 1, frameTime: 1 }
   },
+  pollinator: {
+    icon: "assets/weapon/Pollinator.png",
+    projectile: { sheet: "assets/weapon/Pollinator Petal.png", frameW: 8, frameH: 8, frames: 1, frameTime: 1, directional: true, turn: Math.PI },
+    chargedProjectile: { sheet: "assets/weapon/Pollinator Flower.png", frameW: 16, frameH: 16, frames: 1, frameTime: 1, spin: 0.2 }
+  },
+  dropper: {
+    icon: "assets/weapon/Dropper.png",
+    iconFrames: 2, // the icon file is a strip of 16x16 pictures
+    iconFrameTime: 20,
+    // The second frame of each drop is the moment it hits the ground.
+    projectile: { sheet: "assets/weapon/Dropper Drop.png", frameW: 16, frameH: 16, frames: 2, landing: true },
+    chargedProjectile: { sheet: "assets/weapon/Dropper Big Drop.png", frameW: 32, frameH: 32, frames: 2, landing: true }
+  },
+  needler: {
+    icon: "assets/weapon/Needler.png",
+    // the needle picture points up, so it is turned a quarter further
+    projectile: { sheet: "assets/weapon/Needler Needle.png", frameW: 8, frameH: 8, frames: 1, frameTime: 1, directional: true, turn: Math.PI / 2 }
+  },
   dreamcatcher: {
     icon: "assets/weapon/Dreamcatcher.png",
     projectile: { sheet: "assets/weapon/Dreamcatcher PSI.png", frameW: 16, frameH: 16, frames: 2, frameTime: 8 }
@@ -194,7 +212,7 @@ function getShotDrawScale(weaponArt, shot) {
 // Radians clockwise the shot's picture is turned: 0 for a picture that is not directional, else the
 // angle of the way the shot flies (a picture facing right is 0, down is a quarter turn).
 function getShotAngle(shotArt, vel) {
-  return shotArt.directional ? Math.atan2(vel.y, vel.x) : 0;
+  return shotArt.directional ? Math.atan2(vel.y, vel.x) + (shotArt.turn || 0) : 0;
 }
 
 // Which picture of an animated shot to show at a given age (frames flown).
@@ -208,7 +226,10 @@ const SWORD_CHARGE_COLOR = Object.freeze([150, 190, 255]); // the bar while the 
 const ELEMENT_COLORS = Object.freeze({
   Fire: Object.freeze([255, 140, 40]),
   Ice: Object.freeze([120, 210, 255]),
-  Mind: Object.freeze([230, 110, 230])
+  Mind: Object.freeze([230, 110, 230]),
+  Plant: Object.freeze([120, 210, 90]),
+  Water: Object.freeze([70, 140, 255]),
+  Plasma: Object.freeze([80, 255, 170])
 });
 
 // The colour of an element, or null for no element.

@@ -178,7 +178,7 @@ describe("Completion screen intro", function () {
 
   it("has its own colour, line and particles for each class", function () {
     const kinds = MAGE_CLASSES.map((c) => getCompletionTheme(c).particles);
-    expect(kinds).toEqual(["embers", "snow", "runes"]);
+    expect(kinds).toEqual(["embers", "snow", "runes", "embers", "snow", "runes"]);
     for (const mageClass of MAGE_CLASSES) {
       const theme = getCompletionTheme(mageClass);
       expect(theme.color.length).toBe(3);
