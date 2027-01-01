@@ -225,7 +225,7 @@ function createOverworldArea(base, stage, seed, screenX, screenY) {
     // entrances are found left to right, top to bottom; number them by the dungeon they lead to
     parsed.entrances.forEach((entrance, i) => { entrance.id = section.entranceIds[i]; });
     const room = new Overworld(0, 0, { template: parsed, index: stage, screenX, screenY });
-    room.area = area;
+    room.sectionGroup = area; // not room.area, which is a dungeon's lighting theme
     room.sectionIndex = index;
     room.links = section.links;
     return room;
@@ -235,11 +235,11 @@ function createOverworldArea(base, stage, seed, screenX, screenY) {
 
 // Every section of every overworld in the list a run holds.
 function allOverworldSections(overworlds) {
-  return overworlds.flatMap((o) => (o.area ? o.area.sections : [o]));
+  return overworlds.flatMap((o) => (o.sectionGroup ? o.sectionGroup.sections : [o]));
 }
 
 // Which of its level's dungeons an entrance leads to.
 function entrancePosition(overworld, entrance) {
-  if (overworld.area) return entrance.id;
+  if (overworld.sectionGroup) return entrance.id;
   return Math.max(0, entrancesLeftToRight(overworld).findIndex((e) => e.id === entrance.id));
 }

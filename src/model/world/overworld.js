@@ -333,7 +333,7 @@ class Overworld extends Room {
     const row = Math.floor((py - this.y) / this.tileSize);
     const side = row <= 0 ? "N" : row >= this.template.rows - 1 ? "S"
       : col <= 0 ? "W" : col >= this.template.cols - 1 ? "E" : null;
-    return side !== null && side in this.links ? { side, to: this.area.sections[this.links[side]] } : null;
+    return side !== null && side in this.links ? { side, to: this.sectionGroup.sections[this.links[side]] } : null;
   }
 
   // The entrance whose tiles cover this pixel, or null.

@@ -20,7 +20,7 @@ describe("generated overworlds", function () {
   it("puts every NPC, house and entrance of a level in exactly one section", function () {
     const sorted = (list) => list.slice().sort();
     createOverworlds(0, 0, 5).forEach((start, stage) => {
-      const sections = start.area.sections;
+      const sections = start.sectionGroup.sections;
       const base = OVERWORLD_TEMPLATES[stage];
       expect(sorted(sections.flatMap((s) => s.npcs.map((n) => n.name))))
         .toEqual(sorted(base.npcs.map((n) => n.name)));
@@ -32,7 +32,7 @@ describe("generated overworlds", function () {
   });
 
   it("is the same for the same seed and different for another", function () {
-    const rows = (seed) => createOverworlds(0, 0, seed)[0].area.sections.map((s) => s.tileGrid);
+    const rows = (seed) => createOverworlds(0, 0, seed)[0].sectionGroup.sections.map((s) => s.tileGrid);
     expect(rows(11)).toEqual(rows(11));
     expect(rows(11)).not.toEqual(rows(12));
   });
@@ -44,7 +44,7 @@ describe("generated overworlds", function () {
     const still = new p5.Vector(0, 0);
     run.player.pos.set(start.width / 2 - run.player.length / 2, 2);
     run.update({ move: still, fire: still });
-    expect(run.overworld).toBe(start.area.sections[start.links.N]);
+    expect(run.overworld).toBe(start.sectionGroup.sections[start.links.N]);
     expect(run.inOverworld()).toBeTrue();
     const data = runToSave(run);
     const loaded = runFromSave(data, createOverworlds(0, 0, data.overworldSeed));
@@ -64,6 +64,12 @@ describe("overworld section shapes", () => {
         expect(shapes).withContext("seed " + seed).toContain("rectangle");
         expect(new Set(shapes).size).withContext("seed " + seed).toBe(shapes.length);
       });
+    }
+  });
+
+  it("leaves the sections unlit, since the sun is up", function () {
+    for (const section of createOverworlds(0, 0, 1)[0].sectionGroup.sections) {
+      expect(section.area).toBeNull();
     }
   });
 });

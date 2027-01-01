@@ -234,7 +234,7 @@ function runToSave(run) {
   return {
     version: SAVE_VERSION,
     stage: run.stage,
-    overworldSeed: run.overworld.area?.seed, // left out for the hand-drawn maps
+    overworldSeed: run.overworld.sectionGroup?.seed, // left out for the hand-drawn maps
     section: run.overworld.sectionIndex,
     house: run.inHouse() ? run.room.template.id : null, // null for out in the overworld
     player: {
@@ -367,7 +367,7 @@ function runFromSave(data, overworlds, dungeonFactory = null, finalRoom = null, 
     return null;
   }
   const start = overworlds[data.stage];
-  const overworld = start.area ? start.area.sections[data.section ?? 0] : start;
+  const overworld = start.sectionGroup ? start.sectionGroup.sections[data.section ?? 0] : start;
   if (overworld === undefined) {
     return null;
   }
