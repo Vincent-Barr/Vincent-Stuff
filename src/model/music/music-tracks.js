@@ -54,6 +54,8 @@ const MUSIC_TRACKS = Object.freeze({
     title: "Lava Path", artist: "Mahito Yokota", source: "Super Mario Galaxy",
     loopStart: 2.856, loopEnd: 71.427 },
   boss: { name: "Boss", file: "assets/music/boss.mp3" },
+  bosspuzzle: { name: "Puzzling Boss", file: "assets/music/bosspuzzle.mp3" },
+  bossdifficult: { name: "Threatening Boss", file: "assets/music/bossdifficult.mp3" },
   final: { name: "Final room", file: "assets/music/final.mp3" }
 });
 
@@ -103,7 +105,15 @@ const MUSIC_ASSIGNMENTS = Object.freeze({
   "dungeon:cave": "dungeon-cave",
   "dungeon:key": "dungeon-key",
   "dungeon:chest": "dungeon-chest",
+  // Each boss's own piece. A boss whose file is missing gets "boss" instead.
   boss: "boss",
+  "boss:Guardener": "boss",
+  "boss:MossWyrm": "boss",
+  "boss:DemonKnight": "boss",
+  "boss:Ballrog": "bosspuzzle",
+  "boss:Duplicannon": "bosspuzzle",
+  "boss:BrassWidow": "bossdifficult",
+  "boss:Archmage": "bossdifficult",
   final: "final"
 });
 

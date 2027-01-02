@@ -192,6 +192,15 @@ describe("music", function () {
       }
     });
 
+    it("gives every boss a line of its own, falling back to the plain boss piece", function () {
+      for (const name of Object.keys(ENEMY_TYPES).filter((key) => ENEMY_TYPES[key].boss)) {
+        const id = MUSIC_ASSIGNMENTS["boss:" + name];
+        expect(id).withContext(name).toBeDefined();
+        const missing = new Set(id === "boss" ? [] : [id]);
+        expect(resolveMusicTrack(["boss:" + name, "boss"], missing)).withContext(name).toBe("boss");
+      }
+    });
+
     it("gives each overworld its own music", function () {
       const ids = OVERWORLD_TEMPLATES.map((template) => {
         const run = fakeRun({ where: "overworld", overworldName: template.name });
