@@ -47,6 +47,7 @@ class Hitbox {
           push: this.knockback,
           duration: this.duration,
           statusElement: this.statusElement,
+          interrupts: this.interrupts,
           attacker: this.owner
         })) {
         this.hit.add(target);

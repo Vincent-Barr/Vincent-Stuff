@@ -28,15 +28,19 @@ const MUSIC_TRACKS = Object.freeze({
   editor: { name: "Room editor", file: "assets/music/editor.mp3",
     title: "Prisma Café", artist: "Takeru Kanazaki, Fumihiro Isobe", source: "Paper Mario: Color Splash",
     loopStart: 7.094, loopEnd: 88.761 },
-  "overworld-first-meadow": { name: "First Meadow", file: "assets/music/overworld-first-meadow.mp3",
+  "overworld1": { name: "Overworld 1", file: "assets/music/overworld1.mp3",
     title: "A Gentle Breeze at Cavi Cape", artist: "Yoko Shimomura", source: "Mario & Luigi: Bowser's Inside Story",
     loopStart: 7.621, loopEnd: 73.058 },
-  "overworld-autumn-hollow": { name: "Autumn Hollow", file: "assets/music/overworld-autumn-hollow.mp3",
+  "overworld2": { name: "Overworld 2", file: "assets/music/overworld2.mp3",
     title: "Mission Failed", artist: "Jun Ishikawa", source: "Kirby's Dream Land 3",
     loopStart: 0.0, loopEnd: 36.476 },
-  "overworld-ashen-peak": { name: "Ashen Peak", file: "assets/music/overworld-ashen-peak.mp3",
+  "overworld3": { name: "Overworld 3", file: "assets/music/overworld3.mp3",
     title: "Iceberg Map", artist: "Jun Ishikawa", source: "Kirby's Dream Land 3",
     loopStart: 0.0, loopEnd: 34.855 },
+  // Night versions. Until a file is there, that overworld keeps its daytime music after dark.
+  "overworld1-night": { name: "Overworld 1 (night)", file: "assets/music/overworld1-night.mp3" },
+  "overworld2-night": { name: "Overworld 2 (night)", file: "assets/music/overworld2-night.mp3" },
+  "overworld3-night": { name: "Overworld 3 (night)", file: "assets/music/overworld3-night.mp3" },
   dungeon: { name: "Dungeon", file: "assets/music/dungeon.mp3",
     title: "Fortress", artist: "Tomoya Tomita, Misaki Asada", source: "Yoshi's Woolly World",
     loopStart: 13.458, loopEnd: 85.233 },
@@ -62,8 +66,10 @@ const MUSIC_TRACKS = Object.freeze({
 //   file-select                the file select screen and the character creator
 //   editor                     the room editor (the editor's music button can pick any other track)
 //   overworld                  walking around any overworld
-//   overworld:<name>           one overworld, by the name in its template (first-meadow, autumn-hollow,
-//                              ashen-peak)
+//   overworld:<name>           one overworld, by the name in its template (overworld-1, overworld-2,
+//                              overworld-3)
+//   overworld:<name>:night     that overworld after dark
+//   overworld:night            any overworld after dark that has no night piece of its own
 //   house                      inside a house (otherwise the overworld's music carries on)
 //   dungeon                    any dungeon room
 //   dungeon:<kind>             one kind of dungeon room: start, normal, key, chest, boss or cave
@@ -86,9 +92,12 @@ const MUSIC_ASSIGNMENTS = Object.freeze({
   title: "title",
   "file-select": "file-select",
   editor: "editor",
-  "overworld:first-meadow": "overworld-first-meadow",
-  "overworld:autumn-hollow": "overworld-autumn-hollow",
-  "overworld:ashen-peak": "overworld-ashen-peak",
+  "overworld:overworld-1": "overworld1",
+  "overworld:overworld-2": "overworld2",
+  "overworld:overworld-3": "overworld3",
+  "overworld:overworld-1:night": "overworld1-night",
+  "overworld:overworld-2:night": "overworld2-night",
+  "overworld:overworld-3:night": "overworld3-night",
   dungeon: "dungeon",
   "dungeon:water-dungeon": "water-dungeon",
   "dungeon:cave": "dungeon-cave",

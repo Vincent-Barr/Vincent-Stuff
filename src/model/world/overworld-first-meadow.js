@@ -78,7 +78,7 @@ const STORY_ELDER_TOPICS = [
 
 // The first overworld, where the run starts. See overworld-map.js for what a template holds and the legend for drawing one.
 const OVERWORLD_FIRST_MEADOW = {
-  name: "first-meadow",
+  name: "Overworld 1",
   theme: "meadow",
   rows: [
     "####################################################################################################",

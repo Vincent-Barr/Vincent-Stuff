@@ -312,7 +312,7 @@ function drawFileCard(index, summary, accent, selected, erasing) {
     line(mageClass.toUpperCase() + " MAGE", 58, 28, accent);
     const hearts = Math.min(MAX_HEARTS, BASE_HEALTH / HEART_HEALTH + profile.bonusHearts);
     textStyle(NORMAL);
-    // "first-meadow" -> "First Meadow"
+    // "autumn-hollow" style names -> "Autumn Hollow"
     const area = String(OVERWORLD_TEMPLATES[save.stage].name || "Overworld " + (save.stage + 1));
     line(area.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()), 92, 18);
     line("Hearts: " + health / HEART_HEALTH + " / " + hearts, 120, 17);

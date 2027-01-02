@@ -37,7 +37,12 @@ function runMusicContexts(run) {
 
 function overworldMusicContexts(run) {
   const name = run.overworld && run.overworld.name ? musicSlug(run.overworld.name) : null;
-  return name === null ? ["overworld"] : ["overworld:" + name, "overworld"];
+  const day = name === null ? ["overworld"] : ["overworld:" + name, "overworld"];
+  if (!run.isNight?.()) { // the specs pass plain objects as runs
+    return day;
+  }
+  const night = name === null ? ["overworld:night"] : ["overworld:" + name + ":night", "overworld:night"];
+  return [...night, ...day];
 }
 
 function dungeonMusicContexts(run) {

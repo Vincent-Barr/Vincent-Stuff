@@ -234,6 +234,7 @@ function runToSave(run) {
   return {
     version: SAVE_VERSION,
     stage: run.stage,
+    dayClock: run.dayClock,
     overworldSeed: run.overworld.sectionGroup?.seed, // left out for the hand-drawn maps
     section: run.overworld.sectionIndex,
     house: run.inHouse() ? run.room.template.id : null, // null for out in the overworld
@@ -383,6 +384,7 @@ function runFromSave(data, overworlds, dungeonFactory = null, finalRoom = null, 
     dungeonFactory, finalRoom, profile);
   const player = run.player;
   run.stage = data.stage;
+  run.dayClock = data.dayClock || 0;
   run.overworld = overworld;
   run.enterRoom(room);
   if (room !== overworld) {

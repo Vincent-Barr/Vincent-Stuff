@@ -10,7 +10,7 @@ const STORY_BOOK_OFFER = {
 
 // The second overworld. See overworld-map.js for what a template holds and the legend for drawing one.
 const OVERWORLD_AUTUMN_HOLLOW = {
-  name: "autumn-hollow",
+  name: "Overworld 2",
   theme: "autumn",
   rows: [
     "####################################################################################################",

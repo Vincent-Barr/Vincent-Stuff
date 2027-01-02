@@ -107,10 +107,14 @@ function addShotLights(lights, shots, fallback) {
   }
 }
 
-// Lights up the room. Rooms without a theme (the overworld, houses) are left alone.
+// Moonlight: how an overworld is lit after dark.
+const NIGHT_AREA = Object.freeze({ darkness: 160, shade: Object.freeze([12, 18, 52]), light: Object.freeze([255, 200, 120]) });
+
+// Lights up the room. Rooms without a theme (houses, and the overworld by day) are left alone.
 function drawLighting(run) {
   const room = run.room;
-  if (!room.area) {
+  const area = room.area || (room.isOverworld && run.isNight() ? NIGHT_AREA : null);
+  if (!area) {
     return;
   }
   const saved = currentSettings();
@@ -119,9 +123,9 @@ function drawLighting(run) {
   if (mode !== "off") {
     const lights = collectLights(run, frameCount);
     if (mode === "simple") {
-      drawSimpleLighting(room, lights);
+      drawSimpleLighting(room, area, lights);
     } else {
-      drawFullLighting(room, lights, glow);
+      drawFullLighting(room, area, lights, glow);
     }
   }
 }
@@ -146,11 +150,11 @@ function makeLayer(old, w, h) {
   return g;
 }
 
-function drawFullLighting(room, lights, glow) {
+function drawFullLighting(room, area, lights, glow) {
   if (lightField === null || lightField.room !== room) {
     lightField = new LightField(room);
   }
-  lightField.compute(lights.map(raisedLight), room.area, frameCount);
+  lightField.compute(lights.map(raisedLight), area, frameCount);
   levelLayer = makeLayer(levelLayer, lightField.cols, lightField.rows);
   glowLayer = makeLayer(glowLayer, lightField.cols, lightField.rows);
   overlayLayer = makeLayer(overlayLayer, lightField.cols, lightField.rows);
@@ -176,7 +180,7 @@ function drawFullLighting(room, lights, glow) {
   floorImage(overlayLayer);
   if (inset > 0) {
     blendMode(MULTIPLY);
-    drawWallLighting(room, lights);
+    drawWallLighting(room, area, lights);
   }
   blendMode(ADD);
   floorImage(glowLayer);
@@ -188,7 +192,7 @@ function drawFullLighting(room, lights, glow) {
 
 // Tall walls are 2 tiles deep on screen, and that depth is their height: the inner edge is the foot.
 // Each cell of the wall band is lit as a point that far up the wall.
-function drawWallLighting(room, lights) {
+function drawWallLighting(room, area, lights) {
   const bounds = viewBounds(room);
   const ts = room.tileSize;
   const left = room.x + ts;
@@ -204,7 +208,7 @@ function drawWallLighting(room, lights) {
       const x = bounds.x + (col + 0.5) * LIGHT_CELL;
       const h = Math.max(left - x, x - right, top - y, y - bottom);
       const level = h <= 0 ? [1, 1, 1] // floor: leave it as it is
-        : wallLightLevel(lights, room.area, Math.min(right, Math.max(left, x)),
+        : wallLightLevel(lights, area, Math.min(right, Math.max(left, x)),
           Math.min(bottom, Math.max(top, y)), h, frameCount);
       px[i] = level[0] * 255;
       px[i + 1] = level[1] * 255;
@@ -241,12 +245,12 @@ function drawBloom(room, lights) {
 }
 
 // The old look: flat darkness with a soft hole around each light. No walls in the way.
-function drawSimpleLighting(room, lights) {
+function drawSimpleLighting(room, area, lights) {
   simpleLayer = makeLayer(simpleLayer, room.width, room.height);
   const g = simpleLayer;
   g.clear();
   g.noStroke();
-  g.fill(...room.area.shade, room.area.darkness);
+  g.fill(...area.shade, area.darkness);
   g.rect(0, 0, room.width, room.height);
   g.erase(255 / SIMPLE_STEPS + 12, 0);
   for (const light of lights) {
@@ -259,7 +263,7 @@ function drawSimpleLighting(room, lights) {
   const pad = wallPadding(room);
   if (pad > 0) {
     noStroke();
-    fill(...room.area.shade, room.area.darkness);
+    fill(...area.shade, area.darkness);
     rect(room.x - pad, room.y - pad, room.width + 2 * pad, pad);
     rect(room.x - pad, room.y + room.height, room.width + 2 * pad, pad);
     rect(room.x - pad, room.y, pad, room.height);

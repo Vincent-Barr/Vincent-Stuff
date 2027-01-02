@@ -20,11 +20,29 @@ describe("Weapon knockback against enemy knockbackTaken", function () {
 
   it("gives every weapon a knockback of its own", function () {
     for (const name of Object.keys(WEAPON_DEFS)) {
-      expect(WEAPON_DEFS[name].options.knockback).withContext(name).toBeGreaterThan(0);
+      const options = WEAPON_DEFS[name].options;
+      if (options.interrupts === false) {
+        expect(options.knockback).withContext(name).toBe(0); // rapid-fire: no shove, no stunlock
+      } else {
+        expect(options.knockback).withContext(name).toBeGreaterThan(0);
+      }
     }
     for (const base of WEAPON_BASES) {
       expect(base.knockback).withContext(base.id).toBeGreaterThan(0);
     }
+  });
+
+  it("lets an enemy carry on through a rapid-fire punch", function () {
+    const fist = createWeapon("BrainstormFist");
+    const enemy = new Enemy(100, 100, "Bouncer");
+    spyOn(enemy, "interrupt");
+    spyOn(enemy, "applyKnockback").and.callThrough();
+    const area = new Hitbox({ owner: null });
+    Object.assign(area, { rect: enemy.getBounds(), dir: right(), damage: 1, knockback: fist.knockback,
+      element: fist.element, statusElement: fist.element, interrupts: fist.interrupts, life: 1 });
+    area.resolve([enemy]);
+    expect(enemy.interrupt).not.toHaveBeenCalled();
+    expect(enemy.knockbackTimer || 0).toBe(0);
   });
 
   it("carries a weapon's knockback on its shots and swings", function () {

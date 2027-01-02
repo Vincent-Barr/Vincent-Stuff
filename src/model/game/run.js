@@ -76,6 +76,8 @@ function pickupSound(drop) {
   return "pickup";
 }
 
+const HALF_DAY_FRAMES = 3 * 60 * 60; // day and night each last three minutes at 60 frames a second
+
 class Run {
   // With just a dungeon, the run starts in the dungeon's start room. With an overworld it starts
   // there instead, and dungeon may be null: dungeonFactory(entrance, overworld, seed) makes the dungeon
@@ -117,12 +119,17 @@ class Run {
     // respawns them here.
     this.entrySpot = { x: spawn.x, y: spawn.y };
     this.winFrames = 0; // counts up once the final boss is dead
+    this.dayClock = 0; // frames spent outdoors in this overworld, which turns day to night and back
     this.wasInVictoryPortal = false;
     this.won = false;
     this.bankedGold = bankedGold; // gold that is safe: a death cannot take it
     if (bankedGold > 0) {
       this.player.inventory.add(new Gold(), bankedGold);
     }
+  }
+
+  isNight() {
+    return Math.floor(this.dayClock / HALF_DAY_FRAMES) % 2 === 1;
   }
 
   // The gold the player starts the next run with if they die now: the bank, plus what is left of the
@@ -282,6 +289,7 @@ class Run {
     const next = this.overworlds[this.stage + 1];
     if (next) {
       this.stage += 1;
+      this.dayClock = 0; // a new overworld starts in the morning
       this.overworld = next;
       this.dungeon = null; // the dungeon is behind them now
       this.enterRoom(next);
@@ -367,6 +375,7 @@ class Run {
       knockback: player.getSlashKnockback(),
       element: sword.element,
       statusElement: player.statusElementFor(sword, sword.element),
+      interrupts: sword.interrupts,
       duration: player.getStatusBonus(player.statusElementFor(sword, sword.element)),
       onHit: null
     });
@@ -525,6 +534,7 @@ class Run {
     if (!player.isDead() && (this.inOverworld() || this.inHouse())) {
       player.heal(player.maxHealth); // the overworld is safe: a trip starts at full health
       this.bankedGold = player.inventory.gold; // out of the dungeon, everything carried is safe
+      this.dayClock++;
     }
 
     player.moveIntent.set(frozen ? 0 : move.x, frozen ? 0 : move.y); // the dash skill goes this way

@@ -1,6 +1,6 @@
 describe("music", function () {
   // A stand-in for a Run: just what musicContextsFor asks of one.
-  function fakeRun({ where = "dungeon", role = "normal", isCave = false, stage = 0, overworldName = "first-meadow", enemies = [] } = {}) {
+  function fakeRun({ where = "dungeon", role = "normal", isCave = false, stage = 0, overworldName = "overworld-1", enemies = [] } = {}) {
     return {
       room: { role, isCave, enemies },
       stage,
@@ -28,13 +28,13 @@ describe("music", function () {
     });
 
     it("names the overworld, from the most specific to the most general", function () {
-      const run = fakeRun({ where: "overworld", overworldName: "autumn-hollow" });
-      expect(contexts(GAME_STATES.PLAYING, { run })).toEqual(["overworld:autumn-hollow", "overworld"]);
+      const run = fakeRun({ where: "overworld", overworldName: "overworld-2" });
+      expect(contexts(GAME_STATES.PLAYING, { run })).toEqual(["overworld:overworld-2", "overworld"]);
     });
 
     it("names a house, with the overworld's music behind it", function () {
-      const run = fakeRun({ where: "house", overworldName: "ashen-peak" });
-      expect(contexts(GAME_STATES.PLAYING, { run })).toEqual(["house", "overworld:ashen-peak", "overworld"]);
+      const run = fakeRun({ where: "house", overworldName: "overworld-3" });
+      expect(contexts(GAME_STATES.PLAYING, { run })).toEqual(["house", "overworld:overworld-3", "overworld"]);
     });
 
     it("names a dungeon room by its dungeon and its kind", function () {
@@ -69,7 +69,7 @@ describe("music", function () {
 
     it("keeps the room's music behind the pause menu, the inventory and the death screen", function () {
       const run = fakeRun({ where: "overworld" });
-      const room = ["overworld:first-meadow", "overworld"];
+      const room = ["overworld:overworld-1", "overworld"];
       expect(contexts(GAME_STATES.PAUSED, { run })).toEqual(room);
       expect(contexts(GAME_STATES.INVENTORY, { run })).toEqual(room);
       expect(contexts(GAME_STATES.DEAD, { run })).toEqual(["dead", ...room]);
@@ -78,7 +78,7 @@ describe("music", function () {
 
     it("treats the settings like the pause menu when they were opened from it", function () {
       const run = fakeRun({ where: "overworld" });
-      expect(contexts(GAME_STATES.SETTINGS, { run, settingsFromPause: true })).toEqual(["overworld:first-meadow", "overworld"]);
+      expect(contexts(GAME_STATES.SETTINGS, { run, settingsFromPause: true })).toEqual(["overworld:overworld-1", "overworld"]);
       expect(contexts(GAME_STATES.SETTINGS, { run })).toEqual(["title"]);
     });
 
@@ -150,7 +150,7 @@ describe("music", function () {
 
   describe("the game's own table", function () {
     it("only assigns tracks that exist, to situations that are written the way the game asks", function () {
-      const shapes = /^(title|file-select|editor|house|dead|victory|final|boss|overworld|overworld:[a-z0-9-]+|dungeon|dungeon:[a-z0-9-]+|dungeon:[a-z0-9-]+:[a-z]+|boss:[A-Za-z]+)$/;
+      const shapes = /^(title|file-select|editor|house|dead|victory|final|boss|overworld|overworld:night|overworld:[a-z0-9-]+(:night)?|dungeon|dungeon:[a-z0-9-]+|dungeon:[a-z0-9-]+:[a-z]+|boss:[A-Za-z]+)$/;
       for (const [context, id] of Object.entries(MUSIC_ASSIGNMENTS)) {
         expect(context).toMatch(shapes);
         expect(id === MUSIC_SILENT || Object.prototype.hasOwnProperty.call(MUSIC_TRACKS, id)).withContext(context).toBe(true);
@@ -174,7 +174,7 @@ describe("music", function () {
     });
 
     it("names an assigned overworld, dungeon and boss that really exist", function () {
-      const overworlds = OVERWORLD_TEMPLATES.map((template) => template.name);
+      const overworlds = OVERWORLD_TEMPLATES.map((template) => musicSlug(template.name));
       const dungeons = DUNGEON_DEFINITIONS.map((definition) => musicSlug(definition.name));
       for (const context of Object.keys(MUSIC_ASSIGNMENTS)) {
         const [kind, name] = context.split(":");

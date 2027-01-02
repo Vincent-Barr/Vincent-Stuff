@@ -22,7 +22,7 @@ const STORY_HERMIT_TOPICS = [
 
 // The third overworld. See overworld-map.js for what a template holds and the legend for drawing one.
 const OVERWORLD_ASHEN_PEAK = {
-  name: "ashen-peak",
+  name: "Overworld 3",
   theme: "ashen",
   rows: [
     "####################################################################################################",

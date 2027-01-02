@@ -98,6 +98,7 @@ class Weapon extends Item {
     const knockback = options.knockback === undefined ? 1 : options.knockback;
     requireNonNegativeNumber(knockback, "knockback");
     this.knockback = knockback;
+    this.interrupts = options.interrupts !== false; // false leaves an enemy's windup or dash alone
     this.elementalType = elementalType === undefined ? null : elementalType;
     this.element = this.elementalType;
     this.attackType = options.attackType === undefined ? "Weapon" : options.attackType;
@@ -136,7 +137,6 @@ class ProjectileWeapon extends Weapon {
     requireNonNegativeNumber(speed, "projectileSpeed");
     requireNonNegativeNumber(cooldown, "cooldown");
     this.shotType = options.shotType || null; // "drop" for a bouncing shot
-    this.interrupts = options.interrupts !== false; // false leaves an enemy's windup or dash alone
     this.fireSound = options.fireSound || null; // null plays the usual shot sound
     this.scatter = options.scatter || 0; // radians: each shot strays at random inside a cone this wide
     this.projectileSpeed = speed; // pixels per frame

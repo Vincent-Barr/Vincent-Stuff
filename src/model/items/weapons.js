@@ -173,7 +173,8 @@ const WEAPON_DEFS = Object.freeze({
       id: "brainstorm-fist",
       name: "Brainstorm Fist",
       damage: 1,
-      knockback: 0.25,
+      knockback: 0,
+      interrupts: false, // so a flurry cannot hold an enemy in place
       element: "Mind",
       art: "brainstormFist",
       swing: Object.freeze({
@@ -256,7 +257,7 @@ const WEAPON_DEFS = Object.freeze({
       id: "needler",
       name: "Needler",
       damage: 0.5,
-      knockback: 0.1,
+      knockback: 0,
       element: "Plasma",
       art: "needler",
       interrupts: false, // so a stream of needles cannot hold an enemy in place
